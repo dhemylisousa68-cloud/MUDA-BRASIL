@@ -1,41 +1,57 @@
-# 🌎 Muda Brasil
+# 🌎 Muda Brasil 3D
 
-Jogo de tabuleiro animado, feito para o navegador, sobre investir em cidades do Brasil. É para 2 a 4 jogadores no mesmo aparelho, e cada um pode ser humano ou computador.
+Jogo de tabuleiro de negócios em 3D, feito para o navegador. É para 2 a 4 jogadores no mesmo aparelho, e cada um pode ser humano ou computador.
 
-Ele é um único arquivo (`index.html`), sem servidor nem instalação, e por isso roda direto no **GitHub Pages**.
+- Tabuleiro 3D com 32 casas. A câmera pode girar e dar zoom.
+- Personagens low-poly andam casa a casa, comemoram e caem quando vão à falência.
+- Os prédios crescem com as estrelas: casa, prédio, torre e arranha-céu.
+- Dados 3D com física simulada. Sons gerados pelo próprio navegador.
 
-## Como jogar
+O jogo é um único arquivo (`index.html`). O motor 3D, [Three.js](https://threejs.org), é carregado de uma CDN, então não precisa de servidor nem de instalação, e o jogo roda direto no **GitHub Pages**. É preciso ter internet para abrir.
 
-- Todos começam com **$1.500**. Quem passa pela 🏁 **Largada** ganha **$200**.
-- Rolou os dados e caiu numa cidade livre? Pode **investir** nela. Se a cidade for de outro jogador, você **paga aluguel**.
-- Quem tem as **2 cidades do mesmo grupo** recebe aluguel em dobro e pode fazer até **3 obras 🏗️**, cada uma aumentando o aluguel.
-- 🚆 **Ferrovia Nacional** e ☀️ **Energia Solar** cobram 10× o valor dos dados, ou 20× se o mesmo jogador tiver as duas.
-- 🔄 **Muda Brasil** sorteia uma carta, que pode trazer um bônus ou uma despesa.
-- 💸 Impostos e multas vão para o 💰 **Fundo Brasil**. Quem cair lá leva tudo.
-- 🔎 A **Fiscalização** manda você para a 📑 **Burocracia**, onde você perde uma rodada.
-- Tirou dois dados iguais? Joga de novo.
-- Quem não consegue pagar vende cidades ao banco. Se ainda faltar dinheiro, vai à falência.
-- Vence o último jogador sem falir, ou quem tiver o maior patrimônio depois de 30 rodadas.
+## Regras
 
-Atalho: **Espaço** ou **Enter** rola os dados.
+- **Início:** cada jogador começa com R$ 5.000. Cada volta pela 🏁 Largada rende R$ 800.
+- **17 imóveis** em quatro categorias:
+
+| Categoria | Imóveis (compra → aluguel base) |
+|---|---|
+| 🟢 Barato | Floricultura 500 → 100 · Loja de sapatos 600 → 120 · Salão de beleza 700 → 140 · Pet shop 800 → 160 |
+| 🔵 Intermediário | Padaria 1.000 → 220 · Academia 1.100 → 240 · Hamburgueria 1.200 → 260 · Oficina mecânica 1.300 → 280 |
+| 🟣 Caro | Supermercado 1.600 → 350 · Restaurante 1.800 → 400 · Loja de eletrônicos 2.000 → 450 · Clínica particular 2.200 → 500 |
+| 🟡 Premium | Concessionária 2.600 → 600 · Hotel de luxo 3.000 → 700 · Empresa de tecnologia 3.400 → 800 · Empresa de investimentos 3.800 → 900 · Shopping center 4.200 → 1.000 |
+
+- **⭐ Estrelas:** cada estrela soma 50% do aluguel base, até 3 estrelas, e custa 40% do preço do imóvel. O jogador pode comprar 1 estrela por turno, depois de andar. Não é preciso completar um grupo, e não existe aluguel dobrado por grupo.
+- **Casas especiais:**
+  - 🔄 Muda Brasil (6 casas) sorteia uma carta.
+  - 💸 Imposto de Renda (R$ 400), 🏛️ Taxa municipal (R$ 200), 🚧 Pedágio (R$ 150) e 🛠️ Manutenção (R$ 100 por estrela) mandam o dinheiro para o 💰 **Fundo Brasil**. Quem cair no Fundo leva tudo.
+  - 🎪 Feira de Negócios dá R$ 300.
+  - 🚓 Fiscalização manda o jogador para a 📑 Burocracia, onde ele perde uma rodada.
+  - Dados iguais dão jogada extra.
+- **12 cartas:** carro por impulso (com parcelas na Largada), despesas pagas ao dono de um estabelecimento, compras-surpresa, golpe, estrelas ganhas e perdidas, e "o mais rico banca a festa". Nas despesas com estabelecimentos, se não houver dono o dinheiro vai ao banco. Se o estabelecimento for seu, você paga metade ao banco.
+- **Duração:** 90 minutos por padrão (dá para escolher 60, 45 ou 20). Quando o tempo acaba, a rodada em andamento termina.
+- **🛟 Proteção:** nos primeiros 2/3 da partida (60 dos 90 minutos), ninguém é eliminado. Quem não consegue pagar entrega o imóvel mais valioso, tem as dívidas quitadas e fica com R$ 800. Depois disso, a falência elimina. A partida termina antes do tempo se sobrar só um jogador.
+- **Vitória:** maior patrimônio (dinheiro + imóveis + estrelas, descontadas as dívidas).
+
+Controles: arraste para girar a câmera, use a roda do mouse para zoom, passe o mouse sobre as casas para ver os detalhes, e aperte **Espaço** para rolar os dados.
 
 ## Publicar no GitHub Pages
 
-1. Crie um repositório novo no GitHub (por exemplo, `muda-brasil`).
-2. Envie estes arquivos para ele:
+1. Crie um repositório no GitHub (por exemplo, `muda-brasil`).
+2. Envie os arquivos:
    ```powershell
    git remote add origin https://github.com/SEU-USUARIO/muda-brasil.git
    git push -u origin main
    ```
-3. No GitHub, abra **Settings → Pages**.
-4. Em **Build and deployment**, escolha **Deploy from a branch**, depois a branch **main** e a pasta **/ (root)**, e clique em **Save**.
-5. Em um ou dois minutos, o jogo fica disponível em `https://SEU-USUARIO.github.io/muda-brasil/`.
+3. No GitHub, abra **Settings → Pages**. Em **Deploy from a branch**, escolha a branch **main** e a pasta **/ (root)**, e salve.
+4. Em um ou dois minutos, o jogo fica disponível em `https://SEU-USUARIO.github.io/muda-brasil/`.
 
 ## Personalizar
 
-Tudo fica no começo do `<script>` em `index.html`:
+Tudo fica no começo do `<script type="module">` em `index.html`:
 
-- `SPACES`: as casas do tabuleiro (nome, preço, grupo).
-- `GROUP_COLORS` / `GROUP_NAMES`: as cores e regiões dos grupos.
-- `CARDS`: as cartas Muda Brasil.
-- `START_MONEY`, `PASS_BONUS` e `MAX_ROUNDS`: as regras de dinheiro e de duração.
+- `START_MONEY`, `PASS_BONUS`, `RECOVERY_MONEY`: valores de dinheiro.
+- `STAR_BONUS`, `STAR_COST`, `MAX_STARS`: regras das estrelas.
+- `SPACES`: as 32 casas (nome, categoria, preço, aluguel).
+- `CARDS`: as cartas.
+- `PIECES`: as cores e a aparência dos personagens.
