@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Muda Brasil — jogo de tabuleiro</title>
+<style>
+  :root {
+    --bg1: #00261a; --bg2: #00563b; --panel: rgba(255,255,255,.07);
+    --line: rgba(255,255,255,.15); --text: #f1f7f2; --muted: #b9d3c3;
+    --gold: #ffdf00; --money: #7ee08a; --bad: #ff6b6b; --blue: #002776;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; color: var(--text);
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    background: radial-gradient(ellipse at top, var(--bg2), var(--bg1) 75%);
+    overflow-x: hidden;
+  }
+  h1 { margin: 0; font-size: clamp(1.3rem, 3vw, 1.9rem); }
+  h1 span { color: var(--gold); }
+  button {
+    font: inherit; cursor: pointer; border: 0; border-radius: 12px;
+    padding: .65rem 1.1rem; color: #1a1a1a; background: var(--gold); font-weight: 700;
+    transition: transform .15s, filter .15s, opacity .15s;
+  }
+  button:hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.08); }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  button.ghost { background: var(--panel); color: var(--text); border: 1px solid var(--line); }
+  button.no { background: #e0e0e0; }
+  @keyframes rise { from { opacity: 0; transform: translateY(16px) } to { opacity: 1; transform: none } }
+  @keyframes pop { from { transform: scale(0) } 70% { transform: scale(1.15) } to { transform: scale(1) } }
+
+  /* ---------- tela inicial ---------- */
+  #setup {
+    max-width: 600px; margin: 5vh auto; padding: 2rem; border-radius: 20px;
+    background: var(--panel); border: 1px solid var(--line); animation: rise .5s ease-out;
+    border-top: 6px solid var(--gold);
+  }
+  #setup p, .rules li { color: var(--muted); line-height: 1.5; }
+  .count { display: flex; gap: .5rem; margin: .8rem 0 1rem; }
+  .count button { flex: 1; }
+  .count button.sel { outline: 3px solid var(--gold); }
+  .prow { display: flex; gap: .6rem; align-items: center; margin: .5rem 0; }
+  .dot { width: 32px; height: 32px; border-radius: 50%; display: inline-grid; place-items: center; font-size: 1.05rem; flex: none; border: 2px solid #fff; }
+  .prow input, .prow select {
+    font: inherit; padding: .5rem .7rem; border-radius: 10px; border: 1px solid var(--line);
+    background: rgba(0,0,0,.25); color: var(--text);
+  }
+  .prow select option { color: #000; }
+  .prow input { flex: 1; min-width: 0; }
+  .rules { font-size: .92rem; padding-left: 1.2rem; }
+  #startBtn { width: 100%; margin-top: 1rem; font-size: 1.1rem; }
+
+  /* ---------- jogo ---------- */
+  #game { display: none; padding: 1rem; max-width: 1180px; margin: 0 auto; }
+  header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1rem; }
+  .tools { display: flex; gap: .5rem; }
+  .tools button { padding: .45rem .8rem; font-size: .9rem; }
+  .layout { display: flex; gap: 1.2rem; align-items: flex-start; }
+  @media (max-width: 900px) { .layout { flex-direction: column; align-items: stretch; } }
+
+  #board {
+    position: relative; width: min(96vw, 720px); aspect-ratio: 1; flex: none;
+    display: grid; grid-template: repeat(7, 1fr) / repeat(7, 1fr); gap: 3px; padding: 3px;
+    background: #011a10; border-radius: 16px; border: 3px solid var(--gold);
+    box-shadow: 0 20px 60px rgba(0,0,0,.55);
+  }
+  @media (max-width: 900px) { #board { margin: 0 auto; } }
+  .cell {
+    position: relative; overflow: hidden; border-radius: 6px; background: #eef5ea; color: #1d2b22;
+    display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+    text-align: center; font-size: clamp(.48rem, 1.15vw, .72rem); line-height: 1.1;
+    padding: 0 2px 3px; transition: box-shadow .3s;
+  }
+  .cell .bar { width: calc(100% + 4px); height: 20%; flex: none; }
+  .cell .nm { font-weight: 700; padding: 0 1px; }
+  .cell .pr { opacity: .75; }
+  .cell .ico { font-size: clamp(1rem, 2.6vw, 1.7rem); }
+  .cell .houses { position: absolute; top: 0; left: 0; right: 0; height: 20%; display: flex; align-items: center; justify-content: center; font-size: clamp(.45rem, 1vw, .65rem); }
+  .cell.corner { background: #fff3a6; justify-content: center; gap: 2px; }
+  .cell.special { justify-content: center; gap: 3px; background: #dde8ff; }
+  .cell.owned::after {
+    content: ""; position: absolute; right: 3px; bottom: 3px; width: 22%; aspect-ratio: 1; border-radius: 50%;
+    background: var(--oc); border: 1.5px solid #fff; box-shadow: 0 1px 3px rgba(0,0,0,.4);
+  }
+  .cell.flash { animation: flash .7s 2; }
+  @keyframes flash { 50% { filter: brightness(1.5); transform: scale(1.06); } }
+
+  #center {
+    grid-row: 2 / 7; grid-column: 2 / 7; border-radius: 10px; position: relative; overflow: hidden;
+    background: #009c3b;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .7rem; padding: 1rem;
+    text-align: center;
+  }
+  /* losango amarelo e círculo azul ao fundo, inspirados na bandeira */
+  #center::before {
+    content: ""; position: absolute; width: 78%; aspect-ratio: 1.45; background: var(--gold);
+    clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); opacity: .9; z-index: 0;
+    animation: breathe 6s ease-in-out infinite;
+  }
+  #center::after {
+    content: ""; position: absolute; width: 46%; aspect-ratio: 1; border-radius: 50%; background: var(--blue); z-index: 0;
+  }
+  @keyframes breathe { 50% { transform: scale(1.04); } }
+  #center > * { position: relative; z-index: 1; }
+  #center .logo {
+    font-size: clamp(1.1rem, 3.4vw, 2rem); font-weight: 900; letter-spacing: 2px; color: #fff;
+    text-shadow: 0 3px 0 #0008; transform: rotate(-4deg);
+  }
+  #turnInfo { font-weight: 700; display: flex; align-items: center; gap: .45rem; font-size: clamp(.85rem, 1.8vw, 1.1rem); text-shadow: 0 2px 4px #000a; }
+  .meta { font-size: clamp(.7rem, 1.4vw, .9rem); color: #e8f1ff; text-shadow: 0 1px 3px #000a; }
+  .dice { display: flex; gap: .7rem; }
+  .die {
+    width: clamp(44px, 8vw, 64px); aspect-ratio: 1; border-radius: 12px; background: #fff;
+    display: grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr); padding: 15%; gap: 1px;
+    box-shadow: inset 0 -5px 0 #d6dccf, 0 6px 16px rgba(0,0,0,.45);
+  }
+  .die i { border-radius: 50%; margin: 12%; }
+  .die i.on { background: var(--blue); }
+  .die.rolling { animation: shake .12s linear infinite; }
+  .die.landed { animation: land .35s ease-out; }
+  @keyframes shake { 25% { transform: rotate(16deg) translate(2px,-4px) } 75% { transform: rotate(-16deg) translate(-2px,3px) } }
+  @keyframes land { 0% { transform: scale(1.35) } 60% { transform: scale(.9) } }
+  #prompt { min-height: 2.6rem; display: flex; flex-direction: column; align-items: center; gap: .5rem; }
+  #prompt .q { font-size: clamp(.8rem, 1.6vw, 1rem); max-width: 30ch; animation: rise .25s; background: rgba(0,0,0,.55); padding: .4rem .7rem; border-radius: 10px; }
+  #prompt .btns { display: flex; gap: .5rem; }
+  #prompt button { padding: .45rem .9rem; font-size: .9rem; box-shadow: 0 3px 8px #0006; }
+
+  .token { position: absolute; width: 5.6%; aspect-ratio: 1; z-index: 5; transition: left .18s ease-out, top .18s ease-out, transform .18s; }
+  .token.warp { transition: left .8s cubic-bezier(.5,-0.4,.5,1.4), top .8s cubic-bezier(.5,-0.4,.5,1.4); z-index: 9; }
+  .token .tk {
+    width: 100%; height: 100%; border-radius: 50%; display: grid; place-items: center;
+    font-size: clamp(.75rem, 2vw, 1.3rem); border: 2px solid #fff; box-shadow: 0 4px 10px rgba(0,0,0,.55);
+  }
+  .token.active .tk { box-shadow: 0 0 0 3px var(--gold), 0 0 16px 5px currentColor; }
+  .token.hop .tk { animation: hop .18s ease-out; }
+  .token.out { opacity: 0; transform: scale(0) !important; transition: opacity .6s, transform .6s; }
+  @keyframes hop { 50% { transform: translateY(-60%) scale(1.12) } }
+
+  .float {
+    position: absolute; z-index: 20; font-weight: 800; pointer-events: none; white-space: nowrap;
+    font-size: clamp(.8rem, 1.8vw, 1.1rem); text-shadow: 0 2px 4px #000; transform: translate(-50%, -50%);
+    animation: floatUp 1.4s ease-out forwards;
+  }
+  @keyframes floatUp { to { transform: translate(-50%, -260%); opacity: 0; } }
+
+  aside { flex: 1; min-width: 260px; padding: 1.1rem; border-radius: 18px; background: var(--panel); border: 1px solid var(--line); }
+  #players { list-style: none; padding: 0; margin: 0 0 1rem; }
+  #players li { display: flex; align-items: center; gap: .55rem; padding: .55rem .4rem; border-radius: 10px; border: 1px solid transparent; transition: background .3s; }
+  #players li.cur { background: rgba(255,223,0,.12); border-color: rgba(255,223,0,.4); }
+  #players li.out { opacity: .4; text-decoration: line-through; }
+  #players .info { flex: 1; min-width: 0; }
+  #players .nm { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #players .sub { font-size: .78rem; color: var(--muted); }
+  #players .cash { font-weight: 800; color: var(--money); font-variant-numeric: tabular-nums; }
+  #players .cash.bump { animation: land .4s; }
+  #log { font-size: .84rem; color: var(--muted); max-height: 260px; overflow-y: auto; margin: .4rem 0 0; padding-left: 1.1rem; }
+  #log li { margin: .25rem 0; animation: rise .3s; }
+
+  #cardBox { position: fixed; inset: 0; display: none; place-items: center; z-index: 45; background: rgba(0,0,0,.35); perspective: 900px; }
+  #cardBox .card {
+    width: min(82vw, 330px); padding: 1.6rem 1.3rem; border-radius: 18px; text-align: center;
+    background: linear-gradient(160deg, #fffbe0, #ffdf00); color: #002776; font-size: 1.05rem; font-weight: 600;
+    border: 4px solid #009c3b; box-shadow: 0 20px 50px rgba(0,0,0,.5); animation: flip .6s ease-out;
+  }
+  #cardBox .card h3 { margin: 0 0 .6rem; letter-spacing: 2px; color: #009c3b; }
+  @keyframes flip { from { transform: rotateY(180deg) scale(.4); opacity: 0 } to { transform: none; opacity: 1 } }
+
+  #banner {
+    position: fixed; left: 50%; top: 16%; transform: translate(-50%, -50%) scale(.6); z-index: 40;
+    padding: .8rem 1.6rem; border-radius: 14px; font-weight: 800; font-size: 1.25rem;
+    background: rgba(0,0,0,.8); border: 1px solid var(--line); opacity: 0; pointer-events: none;
+    transition: opacity .25s, transform .25s;
+  }
+  #banner.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+
+  #win { position: fixed; inset: 0; display: none; place-items: center; z-index: 50; background: rgba(0,20,10,.72); backdrop-filter: blur(4px); }
+  #win .box { text-align: center; padding: 2rem 2.6rem; border-radius: 22px; background: var(--bg2); border: 3px solid var(--gold); animation: pop .5s ease-out; max-width: 92vw; }
+  #win .big { font-size: 4rem; }
+  #win ol { text-align: left; color: var(--muted); }
+  .confetti { position: fixed; top: -12px; width: 9px; height: 14px; z-index: 60; pointer-events: none; animation: fall linear forwards; }
+  @keyframes fall { to { transform: translateY(110vh) rotate(720deg); } }
+</style>
+</head>
+<body>
+
+<!-- ======= TELA INICIAL ======= -->
+<section id="setup">
+  <h1>🌎 Muda <span>Brasil</span></h1>
+  <p>Jogo de tabuleiro de investimentos pelo Brasil, para 2 a 4 jogadores no mesmo aparelho. Invista em cidades das cinco regiões, cobre aluguel, faça obras e transforme o país!</p>
+  <strong>Quantos jogadores?</strong>
+  <div class="count" id="count"></div>
+  <div id="plist"></div>
+  <ul class="rules">
+    <li>Todos começam com <b>$1.500</b>. Passou pela 🏁 Largada? Ganha <b>$200</b>.</li>
+    <li>Caiu numa cidade livre: pode investir nela. Cidade de outro jogador: paga aluguel.</li>
+    <li>Tem as 2 cidades do mesmo grupo de região? O aluguel dobra e você pode fazer até 3 obras 🏗️.</li>
+    <li>🔄 A casa "Muda Brasil" sorteia uma carta. 💸 Impostos e multas vão para o 💰 Fundo Brasil: quem cair lá leva tudo.</li>
+    <li>🔎 A Fiscalização manda você para a 📑 Burocracia, onde você perde uma rodada. Dados iguais dão jogada extra.</li>
+    <li>Vence quem sobrar sem falir, ou quem tiver o maior patrimônio (dinheiro + cidades) após 30 rodadas.</li>
+  </ul>
+  <button id="startBtn">Começar partida</button>
+</section>
+
+<!-- ======= JOGO ======= -->
+<section id="game">
+  <header>
+    <h1>🌎 Muda <span>Brasil</span></h1>
+    <div class="tools">
+      <button class="ghost" id="muteBtn" title="Som">🔊</button>
+      <button class="ghost" id="newBtn">Nova partida</button>
+    </div>
+  </header>
+  <div class="layout">
+    <div id="board">
+      <div id="center">
+        <div class="logo">MUDA BRASIL</div>
+        <div id="turnInfo"></div>
+        <div class="meta" id="meta"></div>
+        <div class="dice"><div class="die" id="d1"></div><div class="die" id="d2"></div></div>
+        <div id="prompt"></div>
+      </div>
+    </div>
+    <aside>
+      <ul id="players"></ul>
+      <strong style="font-size:.9rem">📰 Notícias da partida</strong>
+      <ol id="log" reversed></ol>
+    </aside>
+  </div>
+</section>
+
+<div id="banner"></div>
+<div id="cardBox"><div class="card"><h3>🔄 MUDA BRASIL</h3><div id="cardText"></div></div></div>
+<div id="win"><div class="box">
+  <div class="big" id="winEmoji">🏆</div>
+  <h2 id="winText"></h2>
+  <ol id="ranking"></ol>
+  <button id="againBtn">Jogar de novo</button>
+</div></div>
+
+<script>
+(() => {
+  // ================== TABULEIRO ==================
+  const START_MONEY = 1500, PASS_BONUS = 200, MAX_ROUNDS = 30, JAM = 6;
+  const GROUP_COLORS = ['#2e7d32', '#66bb6a', '#ff8f00', '#ffca28', '#8d6e63', '#42a5f5', '#1a237e'];
+  const GROUP_NAMES  = ['Norte', 'Norte', 'Nordeste', 'Nordeste', 'Centro-Oeste', 'Sul', 'Sudeste'];
+  const SPACES = [
+    { t: 'start', n: 'Largada', ico: '🏁' },
+    { t: 'prop', n: 'Boa Vista', g: 0, price: 60 },
+    { t: 'card', n: 'Muda Brasil', ico: '🔄' },
+    { t: 'prop', n: 'Macapá', g: 0, price: 70 },
+    { t: 'tax', n: 'Imposto', ico: '💸', amt: 100 },
+    { t: 'prop', n: 'Belém', g: 1, price: 100 },
+    { t: 'jam', n: 'Buro­cracia', ico: '📑' },
+    { t: 'prop', n: 'Manaus', g: 1, price: 110 },
+    { t: 'util', n: 'Ferrovia Nacional', ico: '🚆', price: 150 },
+    { t: 'prop', n: 'São Luís', g: 2, price: 140 },
+    { t: 'prop', n: 'Teresina', g: 2, price: 150 },
+    { t: 'card', n: 'Muda Brasil', ico: '🔄' },
+    { t: 'pot', n: 'Fundo Brasil', ico: '💰' },
+    { t: 'prop', n: 'Recife', g: 3, price: 180 },
+    { t: 'prop', n: 'Salvador', g: 3, price: 190 },
+    { t: 'card', n: 'Muda Brasil', ico: '🔄' },
+    { t: 'prop', n: 'Goiânia', g: 4, price: 220 },
+    { t: 'prop', n: 'Brasília', g: 4, price: 230 },
+    { t: 'blitz', n: 'Fiscali­zação', ico: '🔎' },
+    { t: 'prop', n: 'Curitiba', g: 5, price: 260 },
+    { t: 'util', n: 'Energia Solar', ico: '☀️', price: 150 },
+    { t: 'prop', n: 'Porto Alegre', g: 5, price: 270 },
+    { t: 'prop', n: 'Rio de Janeiro', g: 6, price: 320 },
+    { t: 'prop', n: 'São Paulo', g: 6, price: 350 },
+  ];
+  const N = SPACES.length;
+  const LVL_MULT = [1, 3, 6, 10];
+  const baseRent = sp => Math.round(sp.price / 8);
+  const buildCost = sp => Math.round(sp.price / 2);
+
+  const PIECES = [
+    { color: '#009c3b', emoji: '🦜', name: 'Ana' },
+    { color: '#002776', emoji: '🐆', name: 'Bruno' },
+    { color: '#e6a800', emoji: '🐢', name: 'Carla' },
+    { color: '#c62828', emoji: '🐒', name: 'Davi' },
+  ];
+
+  const $ = s => document.querySelector(s);
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  const esc = s => String(s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+  const fmt = v => '$' + v.toLocaleString('pt-BR');
+
+  // ================== SOM ==================
+  let actx = null, muted = false;
+  function beep(freq, dur = .08, type = 'sine', vol = .05, slide = 0) {
+    if (muted) return;
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      const o = actx.createOscillator(), g = actx.createGain(), t = actx.currentTime;
+      o.type = type; o.frequency.setValueAtTime(freq, t);
+      if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(30, freq + slide), t + dur);
+      g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+      o.connect(g).connect(actx.destination); o.start(t); o.stop(t + dur);
+    } catch (e) {}
+  }
+  const sfx = {
+    tick: () => beep(500 + Math.random() * 400, .03, 'square', .02),
+    hop: () => beep(380, .06, 'triangle', .045, 180),
+    coin: () => { beep(988, .08, 'square', .03); setTimeout(() => beep(1319, .14, 'square', .03), 70); },
+    pay: () => beep(420, .25, 'sawtooth', .035, -250),
+    card: () => beep(660, .2, 'triangle', .05, 300),
+    siren: () => [0, 1, 2].forEach(k => setTimeout(() => beep(k % 2 ? 600 : 900, .18, 'square', .03), k * 180)),
+    build: () => [0, 1, 2].forEach(k => setTimeout(() => beep(200 + k * 60, .06, 'square', .04), k * 90)),
+    bust: () => beep(300, .9, 'sawtooth', .05, -260),
+    win: () => [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => beep(f, .25, 'triangle', .06), i * 150)),
+  };
+
+  // ================== TELA INICIAL ==================
+  let numPlayers = 2;
+  const setup = PIECES.map((p, i) => ({ name: p.name, cpu: i > 0 }));
+  function renderSetup() {
+    $('#count').innerHTML = [2, 3, 4].map(n =>
+      `<button class="ghost ${n === numPlayers ? 'sel' : ''}" data-n="${n}">${n}</button>`).join('');
+    $('#plist').innerHTML = setup.slice(0, numPlayers).map((s, i) => `
+      <div class="prow">
+        <div class="dot" style="background:${PIECES[i].color}">${PIECES[i].emoji}</div>
+        <input data-i="${i}" maxlength="14" value="${esc(s.name)}">
+        <select data-i="${i}">
+          <option value="h" ${!s.cpu ? 'selected' : ''}>Humano</option>
+          <option value="c" ${s.cpu ? 'selected' : ''}>Computador</option>
+        </select>
+      </div>`).join('');
+  }
+  $('#count').addEventListener('click', e => { const n = +e.target.dataset.n; if (n) { numPlayers = n; renderSetup(); } });
+  $('#plist').addEventListener('input', e => {
+    const i = +e.target.dataset.i;
+    if (e.target.tagName === 'INPUT') setup[i].name = e.target.value;
+    else setup[i].cpu = e.target.value === 'c';
+  });
+  renderSetup();
+
+  // ================== POSIÇÕES NA GRADE 7x7 ==================
+  // casa 0 no canto inferior direito, sentido horário pela borda
+  function gridPos(i) {
+    if (i <= 6) return { r: 7, c: 7 - i };
+    if (i <= 12) return { r: 7 - (i - 6), c: 1 };
+    if (i <= 18) return { r: 1, c: 1 + (i - 12) };
+    return { r: 1 + (i - 18), c: 7 };
+  }
+
+  const board = $('#board');
+  const cells = [];
+  function buildBoard() {
+    board.querySelectorAll('.cell, .token, .float').forEach(n => n.remove());
+    SPACES.forEach((sp, i) => {
+      const el = document.createElement('div');
+      const { r, c } = gridPos(i);
+      el.style.gridRow = r; el.style.gridColumn = c;
+      const corner = [0, 6, 12, 18].includes(i);
+      if (sp.t === 'prop') {
+        el.className = 'cell';
+        el.innerHTML = `<div class="bar" style="background:${GROUP_COLORS[sp.g]}"></div><div class="houses"></div>
+          <div class="nm">${sp.n}</div><div class="pr">${fmt(sp.price)}</div>`;
+      } else {
+        el.className = 'cell ' + (corner ? 'corner' : 'special');
+        el.innerHTML = `<div class="ico">${sp.ico}</div><div class="nm">${sp.n}</div>${sp.price ? `<div class="pr">${fmt(sp.price)}</div>` : ''}${sp.amt ? `<div class="pr">${fmt(sp.amt)}</div>` : ''}`;
+      }
+      cells[i] = el;
+      board.insertBefore(el, $('#center'));
+    });
+  }
+  function updateCell(i) {
+    const sp = SPACES[i], st = props[i], el = cells[i];
+    if (!st) return;
+    const owner = st.owner != null ? players[st.owner] : null;
+    el.classList.toggle('owned', !!owner);
+    if (owner) el.style.setProperty('--oc', owner.color);
+    const h = el.querySelector('.houses');
+    if (h) h.textContent = '🏗️'.repeat(st.lvl);
+    let tip = sp.n;
+    if (sp.t === 'prop') tip += `\nRegião: ${GROUP_NAMES[sp.g]}\nPreço: ${fmt(sp.price)}\nAluguel: ${LVL_MULT.map(m => fmt(baseRent(sp) * m)).join(' / ')}\nObra: ${fmt(buildCost(sp))}`;
+    if (sp.t === 'util') tip += `\nAluguel: 10× os dados (20× com as duas infraestruturas)`;
+    tip += owner ? `\nDono: ${owner.name}` : '\nDisponível para investir';
+    el.title = tip;
+  }
+  function flashCell(i) { const el = cells[i]; el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); }
+
+  // ================== ESTADO ==================
+  let players = [], props = {}, turn = 0, round = 1, pot = 0, busy = false, over = false, gid = 0;
+
+  function layoutTokens() {
+    const groups = {};
+    players.filter(p => !p.out).forEach(p => (groups[p.pos] = groups[p.pos] || []).push(p));
+    const OFF = { 1: [[0, 8]], 2: [[-38, 8], [38, 8]], 3: [[-38, -10], [38, -10], [0, 40]], 4: [[-38, -12], [38, -12], [-38, 40], [38, 40]] };
+    Object.values(groups).forEach(g => g.forEach((p, k) => {
+      const { r, c } = gridPos(p.pos);
+      const [ox, oy] = OFF[g.length][k];
+      p.el.style.left = ((c - .5) / 7) * 100 + '%';
+      p.el.style.top = ((r - .5) / 7) * 100 + '%';
+      p.el.style.transform = `translate(${-50 + ox}%, ${-50 + oy}%)`;
+    }));
+  }
+  function retrigger(el, cls) { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
+
+  function netWorth(p) {
+    let v = p.money;
+    for (const i in props) if (props[i].owner === p.idx) v += SPACES[i].price + props[i].lvl * (SPACES[i].t === 'prop' ? buildCost(SPACES[i]) : 0);
+    return v;
+  }
+  const owned = p => Object.keys(props).map(Number).filter(i => props[i].owner === p.idx);
+
+  function renderPanel() {
+    const p = players[turn];
+    $('#turnInfo').innerHTML = `<span class="dot" style="background:${p.color}">${p.emoji}</span> Vez de ${esc(p.name)}${p.cpu ? ' 🤖' : ''}`;
+    $('#meta').innerHTML = `Rodada ${round}/${MAX_ROUNDS} · 💰 Fundo Brasil: <b style="color:var(--gold)">${fmt(pot)}</b>`;
+    $('#players').innerHTML = players.map(q => `
+      <li class="${q === p ? 'cur' : ''} ${q.out ? 'out' : ''}">
+        <span class="dot" style="background:${q.color}">${q.emoji}</span>
+        <div class="info"><div class="nm">${esc(q.name)}${q.cpu ? ' 🤖' : ''}${q.skip ? ' 📑' : ''}</div>
+        <div class="sub">${owned(q).length} investimentos · patrimônio ${fmt(netWorth(q))}</div></div>
+        <span class="cash" data-i="${q.idx}">${q.out ? 'falido' : fmt(q.money)}</span>
+      </li>`).join('');
+    players.forEach(q => q.el.classList.toggle('active', q === p));
+    $('#newBtn').disabled = busy && !over;
+    if (!busy && !over && !p.cpu) showRollButton(); else if (!busy || over) $('#prompt').innerHTML = '';
+  }
+  function bumpCash(p) { const el = document.querySelector(`.cash[data-i="${p.idx}"]`); if (el) retrigger(el, 'bump'); }
+
+  function log(msg) { const li = document.createElement('li'); li.innerHTML = msg; $('#log').prepend(li); }
+  let bannerT;
+  function banner(text, color = '#fff') {
+    const b = $('#banner'); b.textContent = text; b.style.color = color;
+    b.classList.add('show'); clearTimeout(bannerT);
+    bannerT = setTimeout(() => b.classList.remove('show'), 1200);
+  }
+  function floatText(p, text, color) {
+    const d = document.createElement('div');
+    d.className = 'float'; d.textContent = text; d.style.color = color;
+    d.style.left = p.el.style.left; d.style.top = p.el.style.top;
+    board.appendChild(d); setTimeout(() => d.remove(), 1500);
+  }
+
+  // ================== DINHEIRO ==================
+  function gain(p, v, why) {
+    p.money += v; floatText(p, '+' + fmt(v), 'var(--money)'); sfx.coin();
+    if (why) log(`💰 ${esc(p.name)} recebeu ${fmt(v)} — ${why}`);
+    renderPanel(); bumpCash(p);
+  }
+  // to: objeto jogador, 'pot' (Fundo Brasil) ou null (banco)
+  async function pay(p, v, to, why) {
+    if (p.out) return;
+    if (p.money < v) await raiseFunds(p, v);
+    const paid = Math.min(v, p.money);
+    p.money -= paid;
+    floatText(p, '-' + fmt(paid), 'var(--bad)'); sfx.pay();
+    if (to === 'pot') pot += paid;
+    else if (to) { to.money += paid; floatText(to, '+' + fmt(paid), 'var(--money)'); }
+    if (why) log(`💸 ${esc(p.name)} pagou ${fmt(paid)} ${to && to !== 'pot' ? 'para ' + esc(to.name) + ' ' : ''}— ${why}`);
+    renderPanel(); bumpCash(p); if (to && to !== 'pot') bumpCash(to);
+    await sleep(500);
+    if (paid < v) await bankrupt(p);
+  }
+  // vende investimentos ao banco (metade do valor) até conseguir pagar
+  async function raiseFunds(p, need) {
+    const list = owned(p).sort((a, b) => SPACES[a].price - SPACES[b].price);
+    for (const i of list) {
+      if (p.money >= need) break;
+      const sp = SPACES[i], st = props[i];
+      const value = Math.round((sp.price + st.lvl * (sp.t === 'prop' ? buildCost(sp) : 0)) / 2);
+      p.money += value; st.owner = null; st.lvl = 0; updateCell(i); flashCell(i);
+      log(`🏷️ ${esc(p.name)} vendeu ${sp.n} ao banco por ${fmt(value)}`);
+      floatText(p, '+' + fmt(value), 'var(--gold)');
+      renderPanel(); await sleep(450);
+    }
+  }
+  async function bankrupt(p) {
+    p.out = true; sfx.bust();
+    banner(`💥 ${p.name} faliu!`, 'var(--bad)');
+    log(`💥 <b>${esc(p.name)} foi à falência!</b>`);
+    owned(p).forEach(i => { props[i].owner = null; props[i].lvl = 0; updateCell(i); });
+    p.el.classList.add('out'); layoutTokens(); renderPanel();
+    await sleep(900);
+    const alive = players.filter(q => !q.out);
+    if (alive.length === 1) finish(alive[0], 'é o último investidor de pé e mudou o Brasil!');
+  }
+
+  // ================== DADOS ==================
+  const FACES = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
+  function showFace(el, n) { el.innerHTML = Array.from({ length: 9 }, (_, k) => `<i class="${FACES[n].includes(k) ? 'on' : ''}"></i>`).join(''); }
+  async function rollDice() {
+    const ds = [$('#d1'), $('#d2')];
+    ds.forEach(d => { d.classList.remove('landed'); d.classList.add('rolling'); });
+    for (let k = 0; k < 10; k++) { ds.forEach(d => showFace(d, 1 + Math.floor(Math.random() * 6))); sfx.tick(); await sleep(65); }
+    const v = ds.map(d => { const n = 1 + Math.floor(Math.random() * 6); showFace(d, n); d.classList.remove('rolling'); retrigger(d, 'landed'); return n; });
+    await sleep(380);
+    return v;
+  }
+
+  // ================== PERGUNTAS AO JOGADOR ==================
+  function ask(question, options) {
+    return new Promise(res => {
+      $('#prompt').innerHTML = `<div class="q">${question}</div><div class="btns">${options.map((o, k) =>
+        `<button class="${k ? 'no' : ''}" data-k="${k}">${o}</button>`).join('')}</div>`;
+      $('#prompt').querySelectorAll('button').forEach(b => b.onclick = () => { $('#prompt').innerHTML = ''; res(+b.dataset.k); });
+    });
+  }
+  function showRollButton() {
+    $('#prompt').innerHTML = `<div class="btns"><button id="rollBtn">🎲 Rolar dados</button></div>`;
+    $('#rollBtn').onclick = takeTurn;
+  }
+
+  // ================== MOVIMENTO ==================
+  async function step(p, dir, ms) {
+    p.pos = (p.pos + dir + N) % N;
+    layoutTokens(); retrigger(p.el, 'hop'); sfx.hop();
+    await sleep(ms);
+    if (dir > 0 && p.pos === 0) gain(p, PASS_BONUS, 'passou pela Largada');
+  }
+  async function moveSteps(p, n, dir = 1) { for (let k = 0; k < n; k++) await step(p, dir, 210); }
+  async function moveTo(p, target) { while (p.pos !== target) await step(p, 1, 120); }
+  async function goJam(p) {
+    banner('🔎 Fiscalização! Direto para a Burocracia!', '#90caf9'); sfx.siren();
+    p.el.classList.add('warp'); p.pos = JAM; p.skip = 1; layoutTokens();
+    await sleep(850); p.el.classList.remove('warp');
+    log(`📑 ${esc(p.name)} ficou preso na Burocracia (perde a próxima rodada)`);
+  }
+
+  // ================== CARTAS MUDA BRASIL ==================
+  const CARDS = [
+    { t: '🎓 Sua cidade ganhou uma nova universidade pública. Receba $100.', run: p => gain(p, 100, 'nova universidade') },
+    { t: '🌳 Multa ambiental por desmatamento ilegal. Pague $80 ao Fundo Brasil.', run: p => pay(p, 80, 'pot', 'multa ambiental') },
+    { t: '🤝 Mutirão solidário! Cada jogador contribui com $30 para você.', run: async p => { for (const o of players) if (o !== p && !o.out) await pay(o, 30, p, 'mutirão solidário'); } },
+    { t: '🕳️ Um buraco na estrada atrasou sua carga. Pague $120.', run: p => pay(p, 120, 'pot', 'estrada esburacada') },
+    { t: '🏁 Programa de incentivo: avance até a Largada e receba $200.', run: p => moveTo(p, 0) },
+    { t: '⏪ Papelada incompleta! Volte 3 casas.', run: async (p, d) => { await moveSteps(p, 3, -1); await resolve(p, d); } },
+    { t: '🚆 Viaje pela Ferrovia Nacional: avance até a estação.', run: async (p, d) => { await moveTo(p, 8); await resolve(p, d); } },
+    { t: '⚽ O Brasil foi campeão e o turismo bombou! Receba $150.', run: p => gain(p, 150, 'turismo da vitória') },
+    { t: '🛠️ Manutenção das obras: pague $25 por obra feita.', run: async p => { const h = owned(p).reduce((s, i) => s + props[i].lvl, 0); if (h) await pay(p, h * 25, 'pot', 'manutenção das obras'); else log(`🛠️ ${esc(p.name)} não tem obras: nada a pagar`); } },
+    { t: '🔎 Fiscalização surpresa! Vá para a Burocracia.', run: p => goJam(p) },
+    { t: '🎭 Seu projeto cultural foi aprovado num edital. Receba $50.', run: p => gain(p, 50, 'edital cultural') },
+    { t: '🌱 Você plantou mil árvores na Amazônia. Receba $70 de crédito verde.', run: p => gain(p, 70, 'crédito verde') },
+    { t: '💧 Doação para enfrentar a seca no sertão. Pague $40 ao Fundo Brasil.', run: p => pay(p, 40, 'pot', 'doação para o sertão') },
+    { t: '📡 A internet chegou ao interior! Receba $60.', run: p => gain(p, 60, 'inclusão digital') },
+  ];
+  async function drawCard(p, dice) {
+    const card = CARDS[Math.floor(Math.random() * CARDS.length)];
+    sfx.card(); $('#cardText').textContent = card.t;
+    const box = $('#cardBox'); box.style.display = 'grid';
+    retrigger(box.querySelector('.card'), 'card');
+    log(`🔄 ${esc(p.name)}: ${card.t}`);
+    await sleep(2000); box.style.display = 'none';
+    await card.run(p, dice);
+  }
+
+  // ================== RESOLVER A CASA ==================
+  async function resolve(p, dice) {
+    if (p.out || over) return;
+    const i = p.pos, sp = SPACES[i], st = props[i];
+    if (sp.t === 'prop' || sp.t === 'util') {
+      if (st.owner == null) {
+        if (p.money < sp.price) { log(`🏦 ${esc(p.name)} não tem dinheiro para investir em ${sp.n}`); return; }
+        const label = sp.t === 'prop' ? GROUP_NAMES[sp.g] : 'infraestrutura';
+        const buy = p.cpu ? p.money - sp.price >= 100
+          : (await ask(`Investir em <b>${sp.n}</b> (${label}) por ${fmt(sp.price)}?`, ['Investir', 'Passar'])) === 0;
+        if (p.cpu) await sleep(500);
+        if (buy) {
+          p.money -= sp.price; st.owner = p.idx; updateCell(i); flashCell(i);
+          floatText(p, '-' + fmt(sp.price), 'var(--bad)'); sfx.coin();
+          log(`📈 ${esc(p.name)} investiu em <b>${sp.n}</b> por ${fmt(sp.price)}`);
+          renderPanel(); await sleep(400);
+        } else log(`🚶 ${esc(p.name)} não investiu em ${sp.n}`);
+      } else if (st.owner === p.idx) {
+        if (sp.t !== 'prop' || st.lvl >= 3) return;
+        const full = SPACES.every((s, k) => s.g !== sp.g || s.t !== 'prop' || props[k].owner === p.idx);
+        const cost = buildCost(sp);
+        if (!full || p.money < cost) return;
+        const build = p.cpu ? p.money - cost >= 250
+          : (await ask(`Fazer obra 🏗️ em <b>${sp.n}</b> por ${fmt(cost)}? (aluguel vai para ${fmt(baseRent(sp) * LVL_MULT[st.lvl + 1])})`, ['Fazer obra', 'Agora não'])) === 0;
+        if (build) {
+          p.money -= cost; st.lvl++; updateCell(i); flashCell(i); sfx.build();
+          floatText(p, '-' + fmt(cost), 'var(--bad)');
+          log(`🏗️ ${esc(p.name)} fez uma obra em ${sp.n} (nível ${st.lvl})`);
+          renderPanel(); await sleep(500);
+        }
+      } else {
+        const owner = players[st.owner];
+        let rent;
+        if (sp.t === 'util') {
+          const both = SPACES.every((s, k) => s.t !== 'util' || props[k].owner === st.owner);
+          rent = dice * (both ? 20 : 10);
+        } else {
+          const full = SPACES.every((s, k) => s.g !== sp.g || s.t !== 'prop' || props[k].owner === st.owner);
+          rent = baseRent(sp) * LVL_MULT[st.lvl] * (full && st.lvl === 0 ? 2 : 1);
+        }
+        flashCell(i);
+        await pay(p, rent, owner, `aluguel em ${sp.n}`);
+      }
+    } else if (sp.t === 'tax') {
+      await pay(p, sp.amt, 'pot', 'imposto');
+    } else if (sp.t === 'card') {
+      await drawCard(p, dice);
+    } else if (sp.t === 'pot') {
+      if (pot > 0) { banner(`💰 ${fmt(pot)} no Fundo Brasil!`, 'var(--gold)'); const v = pot; pot = 0; gain(p, v, 'prêmio do Fundo Brasil'); await sleep(600); }
+      else log(`💰 ${esc(p.name)} visitou o Fundo Brasil, mas ele estava vazio`);
+    } else if (sp.t === 'jam') {
+      p.skip = 1; log(`📑 ${esc(p.name)} caiu na Burocracia (perde a próxima rodada)`);
+    } else if (sp.t === 'blitz') {
+      await goJam(p);
+    }
+  }
+
+  // ================== TURNO ==================
+  async function takeTurn() {
+    if (busy || over) return;
+    busy = true; $('#prompt').innerHTML = ''; renderPanel();
+    const p = players[turn];
+    let extra = false;
+    if (p.skip > 0) {
+      p.skip--; banner(`📑 ${p.name} está preso na Burocracia`, '#90caf9');
+      log(`📑 ${esc(p.name)} perdeu a vez na Burocracia`);
+      await sleep(1100);
+    } else {
+      const [a, b] = await rollDice();
+      const total = a + b;
+      log(`🎲 ${esc(p.name)} tirou ${a} + ${b} = <b>${total}</b>${a === b ? ' (dupla!)' : ''}`);
+      await moveSteps(p, total);
+      await resolve(p, total);
+      if (a === b && !p.out && !p.skip && !over) {
+        extra = true; banner('🎲 Dupla! Jogue de novo', 'var(--gold)');
+      }
+    }
+    endTurn(extra);
+  }
+
+  function endTurn(extra) {
+    if (over) return;
+    const p = players[turn];
+    if (!extra || p.out) {
+      let next = turn;
+      do { next = (next + 1) % players.length; } while (players[next].out);
+      if (next <= turn) round++;
+      turn = next;
+      if (round > MAX_ROUNDS) {
+        const best = [...players].filter(q => !q.out).sort((x, y) => netWorth(y) - netWorth(x))[0];
+        return finish(best, `tem o maior patrimônio após ${MAX_ROUNDS} rodadas!`);
+      }
+    }
+    busy = false; renderPanel();
+    if (players[turn].cpu) { const id = gid; setTimeout(() => { if (id === gid) takeTurn(); }, 900); }
+  }
+
+  function finish(p, why) {
+    over = true; busy = false; renderPanel(); sfx.win();
+    log(`🏆 <b>${esc(p.name)} ${why}</b>`);
+    $('#winEmoji').textContent = p.emoji;
+    $('#winText').textContent = `${p.name} ${why}`;
+    $('#ranking').innerHTML = [...players].sort((x, y) => (x.out - y.out) || netWorth(y) - netWorth(x))
+      .map(q => `<li>${q.emoji} ${esc(q.name)}: ${q.out ? 'falido' : 'patrimônio ' + fmt(netWorth(q))}</li>`).join('');
+    setTimeout(() => { $('#win').style.display = 'grid'; confetti(); }, 600);
+  }
+
+  function confetti() {
+    const colors = ['#009c3b', '#ffdf00', '#002776', '#ffffff'];
+    for (let k = 0; k < 160; k++) {
+      const d = document.createElement('div');
+      d.className = 'confetti';
+      d.style.left = Math.random() * 100 + 'vw';
+      d.style.background = colors[k % colors.length];
+      d.style.animationDuration = 2 + Math.random() * 2.5 + 's';
+      d.style.animationDelay = Math.random() * .8 + 's';
+      d.style.borderRadius = Math.random() > .5 ? '50%' : '2px';
+      document.body.appendChild(d); setTimeout(() => d.remove(), 5500);
+    }
+  }
+
+  // ================== INÍCIO ==================
+  function startGame() {
+    gid++;
+    $('#setup').style.display = 'none'; $('#game').style.display = 'block'; $('#win').style.display = 'none';
+    $('#log').innerHTML = '';
+    props = {}; SPACES.forEach((s, i) => { if (s.price) props[i] = { owner: null, lvl: 0 }; });
+    buildBoard();
+    players = setup.slice(0, numPlayers).map((s, i) => {
+      const el = document.createElement('div');
+      el.className = 'token'; el.style.color = PIECES[i].color;
+      el.innerHTML = `<div class="tk" style="background:${PIECES[i].color}">${PIECES[i].emoji}</div>`;
+      board.appendChild(el);
+      return { ...PIECES[i], idx: i, name: s.name.trim() || PIECES[i].name, cpu: s.cpu, pos: 0, money: START_MONEY, skip: 0, out: false, el };
+    });
+    Object.keys(props).forEach(i => updateCell(+i));
+    turn = 0; round = 1; pot = 0; busy = false; over = false;
+    showFace($('#d1'), 1); showFace($('#d2'), 1);
+    layoutTokens(); renderPanel();
+    log('🌎 Partida iniciada: hora de mudar o Brasil!');
+    if (players[0].cpu) { const id = gid; setTimeout(() => { if (id === gid) takeTurn(); }, 900); }
+  }
+
+  $('#startBtn').onclick = startGame;
+  $('#againBtn').onclick = startGame;
+  $('#newBtn').onclick = () => { gid++; over = true; $('#game').style.display = 'none'; $('#setup').style.display = 'block'; };
+  $('#muteBtn').onclick = e => { muted = !muted; e.currentTarget.textContent = muted ? '🔇' : '🔊'; };
+  document.addEventListener('keydown', e => {
+    const b = document.getElementById('rollBtn');
+    if ((e.code === 'Space' || e.code === 'Enter') && b && $('#game').style.display === 'block' && document.activeElement.tagName !== 'BUTTON') {
+      e.preventDefault(); b.click();
+    }
+  });
+})();
+</script>
+</body>
+</html>
