@@ -89,10 +89,24 @@
   #log { font-size: .82rem; color: var(--muted); max-height: 220px; overflow-y: auto; margin: .4rem 0 0; padding-left: 1.1rem; }
   #log li { margin: .25rem 0; animation: rise .3s; }
 
-  #cardBox { position: fixed; inset: 0; display: none; place-items: center; z-index: 45; background: #0003; perspective: 900px; }
-  #cardBox .card { width: min(84vw, 360px); padding: 1.6rem 1.3rem; border-radius: 18px; text-align: center; background: linear-gradient(160deg, #fffbe0, #ffdf00); color: var(--blue); font-size: 1.02rem; font-weight: 600; border: 5px solid var(--green); box-shadow: 0 20px 50px #0006; animation: flip .6s ease-out; }
-  #cardBox .card h3 { margin: 0 0 .6rem; letter-spacing: 1px; color: var(--green); }
-  @keyframes flip { from { transform: rotateY(180deg) scale(.4); opacity: 0 } to { transform: none; opacity: 1 } }
+  /* ---------- carta Muda Brasil em 3D ---------- */
+  #cardStage { position: fixed; inset: 0; display: none; z-index: 45; background: radial-gradient(circle at 50% 45%, #1b2f6be6, #050b1ff4); }
+  #cardCanvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  #cardStep { position: absolute; left: 50%; top: 16px; transform: translateX(-50%); color: #ffe27a; font-weight: 800; letter-spacing: 1px; font-size: .85rem; text-shadow: 0 2px 6px #000; pointer-events: none; white-space: nowrap; }
+  #effectPanel { position: absolute; left: 52%; top: 50%; width: min(340px, 86vw); transform: translate(40px, -50%); opacity: 0; pointer-events: none; transition: opacity .45s ease-out, transform .45s ease-out; border-radius: 16px; overflow: hidden; background: linear-gradient(170deg, #fdf5dc, #f0d79c); border: 3px solid #d4a72c; box-shadow: 0 0 34px #ffcc3366, 0 20px 50px #000a; color: #3b2a07; }
+  #effectPanel.show { opacity: 1; transform: translate(0, -50%); pointer-events: auto; }
+  #effectPanel.v { left: 50%; top: auto; bottom: 3vh; transform: translate(-50%, 40px); }
+  #effectPanel.v.show { transform: translate(-50%, 0); }
+  #effectPanel .hd { background: linear-gradient(#1fae4b, #0b6b2c); color: #ffe27a; font-weight: 900; letter-spacing: 1px; text-align: center; padding: .6rem; font-size: 1.05rem; text-shadow: 0 2px 0 #0006; border-bottom: 3px solid #d4a72c; }
+  #effectPanel .bd { padding: 1rem 1.2rem 1.2rem; text-align: center; }
+  #effectPanel .who { font-size: .85rem; color: #7a5b12; margin-bottom: .4rem; display: flex; align-items: center; justify-content: center; gap: .4rem; }
+  #effectPanel .who .dot { width: 22px; height: 22px; font-size: .7rem; }
+  #effectPanel h3 { margin: 0 0 .55rem; font-size: 1.18rem; color: #13265c; }
+  #effectPanel p { margin: 0 0 .8rem; font-size: 1.03rem; line-height: 1.45; font-weight: 600; }
+  #effectPanel .note { font-size: .88rem; margin: 0 0 .9rem; color: #0b6b2c; font-weight: 700; }
+  #effectPanel .note:empty { display: none; }
+  #prompt .btns.col { flex-direction: column; }
+  #prompt .btns.col button { text-align: left; }
   #banner { position: fixed; left: 50%; top: 14%; transform: translate(-50%, -50%) scale(.6); z-index: 40; padding: .8rem 1.6rem; border-radius: 14px; font-weight: 800; font-size: 1.2rem; background: #fff; box-shadow: 0 10px 30px #0003; opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s; text-align: center; }
   #banner.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
   #win { position: fixed; inset: 0; display: none; place-items: center; z-index: 50; background: #0d2a4555; backdrop-filter: blur(3px); }
@@ -128,9 +142,9 @@
   </div>
   <ul class="rules">
     <li>Todos começam com <b>R$ 5.000</b>. Cada volta pela 🏁 Largada rende <b>R$ 800</b>.</li>
-    <li>São 17 imóveis: baratos, intermediários, caros e premium. Caiu num imóvel livre? Pode comprar. Se ele for de outro jogador, você paga aluguel.</li>
+    <li>São 17 imóveis: baratos, intermediários, caros e premium. Caiu num imóvel livre? Pode comprar, e o estabelecimento aparece em 3D no seu terreno. Se ele for de outro jogador, você paga aluguel.</li>
     <li>⭐ <b>Estrelas:</b> cada uma soma 50% ao aluguel, até o máximo de 3, e custa 40% do preço do imóvel. Dá para comprar 1 estrela por turno, depois de andar.</li>
-    <li>🔄 As cartas trazem despesas, compras-surpresa e estrelas. 💸 Impostos, pedágio e manutenção vão para o 💰 Fundo Brasil, e quem cair lá leva tudo.</li>
+    <li>🔄 São 50 cartas 3D: clássicas, de caos, de estabelecimentos, de risco e raras. Nenhuma carta elimina nos primeiros 60 minutos. 💸 Impostos, pedágio e manutenção vão para o 💰 Fundo Brasil, e quem cair lá leva tudo.</li>
     <li>🚓 A Fiscalização manda você para a 📑 Burocracia, onde perde uma rodada. Dados iguais dão jogada extra.</li>
     <li>🛟 Nos primeiros 2/3 da partida ninguém é eliminado: quem não consegue pagar entrega o imóvel mais valioso, tem as dívidas quitadas e fica com R$ 800. Depois disso, falir elimina.</li>
     <li>⏱️ Quando o tempo acaba, a rodada em andamento termina e vence o maior patrimônio, já descontadas as dívidas.</li>
@@ -173,7 +187,14 @@
 </section>
 
 <div id="banner"></div>
-<div id="cardBox"><div class="card"><h3 id="cardTitle"></h3><div id="cardText"></div></div></div>
+<div id="cardStage">
+  <canvas id="cardCanvas"></canvas>
+  <div id="cardStep"></div>
+  <div id="effectPanel">
+    <div class="hd" id="cardCat">MUDA BRASIL</div>
+    <div class="bd"><div class="who" id="cardWho"></div><h3 id="cardTitle"></h3><p id="cardText"></p><div class="note" id="cardNote"></div><button id="cardOk">Continuar</button></div>
+  </div>
+</div>
 <div id="win"><div class="box">
   <div style="font-size:3.5rem">🏆</div>
   <h2 id="winText"></h2>
@@ -277,17 +298,17 @@ stage.appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color('#d8e6f0');
-scene.fog = new THREE.Fog('#d8e6f0', 60, 120);
-const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 250);
-camera.position.set(16, 21, 24);
+scene.fog = new THREE.Fog('#d8e6f0', 95, 190);
+const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 400);
+camera.position.set(26, 34, 40);
 const controls = new OrbitControls(camera, renderer.domElement);
-Object.assign(controls, { enableDamping: true, maxPolarAngle: 1.25, minDistance: 10, maxDistance: 55, enablePan: false });
+Object.assign(controls, { enableDamping: true, maxPolarAngle: 1.25, minDistance: 12, maxDistance: 85, enablePan: false });
 
 scene.add(new THREE.HemisphereLight('#ffffff', '#9fb3c4', 1.6));
 const sun = new THREE.DirectionalLight('#fff3df', 2.4);
-sun.position.set(11, 24, 9); sun.castShadow = true;
-sun.shadow.mapSize.set(2048, 2048);
-Object.assign(sun.shadow.camera, { left: -16, right: 16, top: 16, bottom: -16, near: 1, far: 70 });
+sun.position.set(16, 34, 13); sun.castShadow = true;
+sun.shadow.mapSize.set(4096, 4096);
+Object.assign(sun.shadow.camera, { left: -26, right: 26, top: 26, bottom: -26, near: 1, far: 100 });
 sun.shadow.bias = -0.0006;
 scene.add(sun);
 
@@ -332,7 +353,7 @@ const easeOut = t => 1 - (1 - t) ** 3;
 const easeOutBack = t => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * (t - 1) ** 3 + c1 * (t - 1) ** 2; };
 
 // ================== TABULEIRO 3D (9x9, 32 casas) ==================
-const T = 2, TOP = 0.17, G = 9, MID = 5;
+const T = 3, TOP = 0.17, G = 9, MID = 5, LOT = 3.3, CHAR_S = 1.05; // T: tamanho da casa · LOT: distância do terreno até a casa
 function gridPos(i) {
   if (i <= 8) return { r: G, c: G - i };
   if (i <= 16) return { r: G - (i - 8), c: 1 };
@@ -350,10 +371,11 @@ function outward(i) {
 const tangent = i => { const o = outward(i); return o.lengthSq() ? new THREE.Vector3(-o.z, 0, o.x) : new THREE.Vector3(1, 0, 0); };
 const faceIn = i => { const o = outward(i); return Math.atan2(-o.x, -o.z); };
 
-const ground = new THREE.Mesh(new THREE.PlaneGeometry(260, 260), new THREE.ShadowMaterial({ opacity: .18 }));
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), new THREE.ShadowMaterial({ opacity: .18 }));
 ground.rotation.x = -Math.PI / 2; ground.position.y = -0.9; ground.receiveShadow = true; scene.add(ground);
-box(18.9, 0.8, 18.9, '#f2cf00', 0, -0.4, 0, scene);
-box(18.5, 0.81, 18.5, '#0d8a47', 0, -0.4, 0, scene);
+const BW = G * T + 2 * 3.7; // casas + faixa de terrenos em volta
+box(BW + .5, 0.8, BW + .5, '#f2cf00', 0, -0.4, 0, scene);
+box(BW, 0.81, BW, '#0d8a47', 0, -0.4, 0, scene);
 
 function wrap(g, text, maxW) {
   const words = text.split(' '), lines = []; let line = '';
@@ -403,7 +425,7 @@ SPACES.forEach((sp, i) => {
     g.fillStyle = '#0a7a3a'; g.font = '900 74px Segoe UI, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
     g.fillText('MUDA BRASIL', 0, 4); g.restore();
   });
-  const plane = new THREE.Mesh(new THREE.PlaneGeometry(13.7, 13.7), new THREE.MeshStandardMaterial({ map: tex, roughness: .95 }));
+  const plane = new THREE.Mesh(new THREE.PlaneGeometry(20.6, 20.6), new THREE.MeshStandardMaterial({ map: tex, roughness: .95 }));
   plane.rotation.x = -Math.PI / 2; plane.position.y = 0.012; plane.receiveShadow = true; scene.add(plane);
 }
 
@@ -423,12 +445,105 @@ function umbrella(x, z, color) {
   const ball = new THREE.Mesh(new THREE.IcosahedronGeometry(.18, 1), mat('#ff5252')); ball.position.set(x + .6, .18, z + .4); ball.castShadow = true; scene.add(ball);
   anims.push(t => { ball.position.y = .18 + Math.abs(Math.sin(t * 2.2 + x)) * .25; });
 }
-tree(5.4, 5.4, 1.2); tree(-5.4, -5.4, 1.2); tree(-5.8, -4.4, .8); tree(5.8, 4.4, .8);
-umbrella(-5.2, 5.1, '#ffca28'); umbrella(5.2, -5.1, '#29b6f6');
-[[-12, -12], [12, -12], [-12, 12], [12, 12], [-12.5, 0], [12.5, 4], [0, -12.5], [-4, 12.6], [7, 12.4], [-12.4, -6]].forEach(([x, z]) => tree(x, z, .9 + Math.random() * .4));
+tree(8.2, 8.2, 1.6); tree(-8.2, -8.2, 1.6); tree(-8.6, -6.6, 1.1); tree(8.6, 6.6, 1.1); tree(-2.5, 8.4, .9); tree(2.5, -8.4, .9);
+umbrella(-7.8, 7.6, '#ffca28'); umbrella(7.8, -7.6, '#29b6f6');
+[[-21, -21], [21, -21], [-21, 21], [21, 21], [-22, 0], [22, 5], [0, -22], [-6, 22], [9, 21.5], [-21.5, -9], [14, -21.5], [-14, 21.5], [22, -12], [-22, 12]].forEach(([x, z]) => tree(x, z, 1.2 + Math.random() * .5));
+
+// ---------- arte da carta Muda Brasil (frente e verso) ----------
+const CARD_W = 480, CARD_H = 680;
+const CARD_CATS = {
+  classica: { label: 'Clássica', color: '#0b6b2c' },
+  caos: { label: 'Caos', color: '#8e24aa' },
+  estab: { label: 'Estabelecimentos', color: '#1e63c8' },
+  risco: { label: 'Risco', color: '#e65100' },
+  rara: { label: 'Rara', color: '#a07400' },
+};
+function rr(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+function goldGrad(g, x0, y0, x1, y1) {
+  const gr = g.createLinearGradient(x0, y0, x1, y1);
+  gr.addColorStop(0, '#fff1a8'); gr.addColorStop(.35, '#e2b23c'); gr.addColorStop(.6, '#fff4b8'); gr.addColorStop(1, '#b8861b');
+  return gr;
+}
+function cardLogo(g, cx, cy, s) {
+  g.save(); g.translate(cx, cy); g.scale(s, s);
+  g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
+  g.font = '900 66px Segoe UI, sans-serif'; g.lineWidth = 12; g.strokeStyle = '#0b3d1c';
+  g.strokeText('MUDA', 0, -30); g.fillStyle = '#ffdf00'; g.fillText('MUDA', 0, -30);
+  g.font = '900 52px Segoe UI, sans-serif';
+  g.strokeText('BRASIL', 0, 30); g.fillStyle = '#ffffff'; g.fillText('BRASIL', 0, 30);
+  g.restore();
+}
+function drawCardBack(g) {
+  const W = CARD_W, H = CARD_H;
+  const bg = g.createRadialGradient(W / 2, H / 2, 30, W / 2, H / 2, H * .7);
+  bg.addColorStop(0, '#1d3f8f'); bg.addColorStop(1, '#06122e');
+  g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  g.save(); g.translate(W / 2, H / 2);
+  for (let k = 0; k < 28; k++) { g.rotate(Math.PI * 2 / 28); g.fillStyle = k % 2 ? '#ffd54f22' : '#ffffff08'; g.beginPath(); g.moveTo(0, 0); g.lineTo(-34, -H); g.lineTo(34, -H); g.closePath(); g.fill(); }
+  g.restore();
+  g.strokeStyle = goldGrad(g, 0, 0, W, H);
+  g.lineWidth = 14; rr(g, 16, 16, W - 32, H - 32, 30); g.stroke();
+  g.lineWidth = 3; rr(g, 38, 38, W - 76, H - 76, 20); g.stroke();
+  g.fillStyle = goldGrad(g, 0, 0, W, H); g.font = '700 46px Segoe UI Symbol, Segoe UI, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  [['♠', 76, 80], ['♥', W - 76, 80], ['♦', 76, H - 80], ['♣', W - 76, H - 80]].forEach(([s, x, y]) => g.fillText(s, x, y));
+  g.beginPath(); g.arc(W / 2, H / 2, 150, 0, 6.29); g.fillStyle = '#0a7a3a'; g.fill();
+  g.lineWidth = 12; g.strokeStyle = goldGrad(g, W / 2 - 150, H / 2 - 150, W / 2 + 150, H / 2 + 150); g.stroke();
+  g.beginPath(); g.arc(W / 2, H / 2, 128, 0, 6.29); g.lineWidth = 3; g.stroke();
+  g.fillStyle = '#ffdf0030'; g.beginPath(); g.moveTo(W / 2, H / 2 - 118); g.lineTo(W / 2 + 118, H / 2); g.lineTo(W / 2, H / 2 + 118); g.lineTo(W / 2 - 118, H / 2); g.closePath(); g.fill();
+  cardLogo(g, W / 2, H / 2, 1.05);
+  g.fillStyle = '#ffe27a'; [[-92, -92], [92, -92], [-92, 92], [92, 92], [0, -116], [0, 116]].forEach(([x, y]) => { g.beginPath(); g.arc(W / 2 + x, H / 2 + y, 4, 0, 6.29); g.fill(); });
+  g.font = '800 22px Segoe UI, sans-serif'; g.fillText('★ JOGO DE NEGÓCIOS ★', W / 2, H - 116);
+  g.fillText('★ 50 CARTAS ★', W / 2, 116);
+}
+// contorno simplificado do mapa do Brasil (0 a 1)
+const BR_PTS = [[.30, .04], [.42, .09], [.52, .02], [.60, .10], [.70, .12], [.80, .20], [.95, .27], [1, .36], [.92, .47], [.86, .60], [.80, .70], [.70, .78], [.60, .86], [.52, .98], [.46, .92], [.48, .82], [.40, .72], [.36, .60], [.24, .55], [.14, .50], [.04, .42], [0, .32], [.08, .22], [.18, .20], [.22, .10]];
+function drawCardFront(g, c) {
+  const W = CARD_W, H = CARD_H, cat = CARD_CATS[c.cat];
+  g.clearRect(0, 0, W, H);
+  const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#fffaf0'); bg.addColorStop(1, '#f1d996');
+  g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  g.lineWidth = 14; g.strokeStyle = goldGrad(g, 0, 0, W, H); rr(g, 16, 16, W - 32, H - 32, 30); g.stroke();
+  const lg = g.createLinearGradient(0, 40, 0, 150); lg.addColorStop(0, '#1fae4b'); lg.addColorStop(1, '#0b6b2c');
+  g.fillStyle = lg; rr(g, 40, 40, W - 80, 112, 18); g.fill(); g.lineWidth = 4; g.strokeStyle = '#d4a72c'; g.stroke();
+  cardLogo(g, W / 2, 98, .8);
+  // céu, cidade, mapa e gráfico
+  g.save(); rr(g, 40, 166, W - 80, 266, 16); g.clip();
+  const sky = g.createLinearGradient(0, 166, 0, 432); sky.addColorStop(0, '#9fd8ff'); sky.addColorStop(1, '#fff3cf');
+  g.fillStyle = sky; g.fillRect(40, 166, W - 80, 266);
+  [[44, 80], [80, 130], [118, 96], [150, 160], [190, 118], [226, 176], [266, 104], [300, 150], [338, 122], [372, 168], [408, 92]].forEach(([x, h]) => {
+    g.fillStyle = '#7f95bb'; g.fillRect(x, 432 - h, 34, h);
+    g.fillStyle = '#fff3b0'; for (let yy = 432 - h + 10; yy < 420; yy += 18) for (let xx = x + 6; xx < x + 30; xx += 12) g.fillRect(xx, yy, 6, 9);
+  });
+  g.beginPath(); BR_PTS.forEach(([x, y], k) => { const X = 104 + x * 250, Y = 178 + y * 232; if (k) g.lineTo(X, Y); else g.moveTo(X, Y); }); g.closePath();
+  g.fillStyle = '#0a9a48'; g.fill(); g.lineJoin = 'round'; g.lineWidth = 7; g.strokeStyle = '#ffdf00'; g.stroke();
+  const gx = 104 + .6 * 250, gy = 178 + .42 * 232;
+  g.beginPath(); g.arc(gx, gy, 34, 0, 6.29); g.fillStyle = '#002776'; g.fill();
+  g.save(); g.beginPath(); g.arc(gx, gy, 34, 0, 6.29); g.clip(); g.strokeStyle = '#ffffff'; g.lineWidth = 5; g.beginPath(); g.arc(gx, gy + 44, 46, -2.4, -.75); g.stroke(); g.restore();
+  [[372, 40], [394, 62], [416, 88]].forEach(([x, h]) => { g.fillStyle = '#ffffffcc'; g.fillRect(x, 300 - h, 18, h); g.fillStyle = '#2e9e4f'; g.fillRect(x + 2, 302 - h, 14, h - 2); });
+  g.strokeStyle = '#e53935'; g.lineWidth = 6; g.lineCap = 'round'; g.beginPath(); g.moveTo(362, 270); g.lineTo(386, 246); g.lineTo(404, 256); g.lineTo(428, 204); g.stroke();
+  g.fillStyle = '#e53935'; g.beginPath(); g.moveTo(436, 186); g.lineTo(434, 216); g.lineTo(414, 204); g.closePath(); g.fill();
+  g.restore();
+  // maleta
+  g.fillStyle = '#6d4c41'; rr(g, 58, 364, 104, 70, 10); g.fill(); g.strokeStyle = '#3e2723'; g.lineWidth = 4; g.stroke();
+  g.lineWidth = 7; g.beginPath(); g.moveTo(92, 364); g.lineTo(92, 350); g.lineTo(128, 350); g.lineTo(128, 364); g.stroke();
+  g.fillStyle = '#d4a72c'; g.fillRect(58, 394, 104, 4); g.fillRect(102, 388, 16, 14);
+  // moedas
+  for (let k = 0; k < 5; k++) {
+    g.fillStyle = '#b8861b'; g.beginPath(); g.ellipse(380, 424 - k * 12, 40, 13, 0, 0, 6.29); g.fill();
+    g.fillStyle = k === 4 ? '#ffd54f' : '#f2c037'; g.beginPath(); g.ellipse(380, 420 - k * 12, 40, 13, 0, 0, 6.29); g.fill();
+  }
+  g.fillStyle = '#b8861b'; g.font = '900 20px Segoe UI, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('R$', 380, 372);
+  // categoria e título
+  g.fillStyle = cat.color; rr(g, 40, 448, W - 80, 46, 12); g.fill();
+  g.fillStyle = '#ffffff'; g.font = '800 24px Segoe UI, sans-serif'; g.fillText(cat.label.toUpperCase(), W / 2, 472);
+  g.fillStyle = '#13265c'; g.font = '800 31px Segoe UI, Segoe UI Emoji, sans-serif';
+  const lines = wrap(g, c.t, W - 100).slice(0, 3);
+  lines.forEach((l, k) => g.fillText(l, W / 2, 562 + (k - (lines.length - 1) / 2) * 40));
+}
+const cardBackTex = canvasTex(CARD_W, CARD_H, drawCardBack);
 
 // ---------- objetos das casas especiais ----------
-function placeProp(i, g, offset = .4) {
+function placeProp(i, g, offset = .7) {
   g.position.copy(worldPos(i).add(outward(i).multiplyScalar(offset))); g.rotation.y = faceIn(i); scene.add(g); return g;
 }
 const PROPS = {
@@ -441,11 +556,10 @@ const PROPS = {
   },
   card(i) {
     const g = new THREE.Group();
-    const q = canvasTex(128, 128, (c) => { c.fillStyle = '#ffdf00'; c.fillRect(0, 0, 128, 128); c.fillStyle = '#009c3b'; c.font = '900 92px Segoe UI'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('?', 64, 70); });
-    const side = mat('#ffffff');
-    const stack = box(.9, .3, .62, [side, side, new THREE.MeshStandardMaterial({ map: q }), side, side, side], 0, .25, 0, g);
+    const side = mat('#d4a72c');
+    const stack = box(.75, .22, 1.06, [side, side, new THREE.MeshStandardMaterial({ map: cardBackTex, roughness: .5 }), side, side, side], 0, .25, 0, g);
     placeProp(i, g);
-    anims.push(t => { stack.position.y = .3 + Math.sin(t * 2 + i) * .08; stack.rotation.y = Math.sin(t * .8 + i) * .4; });
+    anims.push(t => { stack.position.y = .3 + Math.sin(t * 2 + i) * .08; stack.rotation.y = Math.sin(t * .8 + i) * .3; });
   },
   tax(i) {
     const g = new THREE.Group();
@@ -507,9 +621,9 @@ const PROPS = {
     anims.push(t => { const on = Math.sin(t * 10) > 0; red.material.emissiveIntensity = on ? 1.5 : .05; blue.material.emissiveIntensity = on ? .05 : 1.5; });
   },
 };
-SPACES.forEach((sp, i) => PROPS[sp.t] && PROPS[sp.t](i));
+SPACES.forEach((sp, i) => { if (!PROPS[sp.t]) return; const n0 = scene.children.length; PROPS[sp.t](i); scene.children.slice(n0).forEach(o => o.scale.multiplyScalar(1.4)); });
 
-// ---------- prédios que crescem com as estrelas ----------
+// ================== TERRENOS: cada imóvel comprado vira um estabelecimento 3D ==================
 const winCache = {};
 function windowTex(color, cols, rows) {
   const key = color + cols + 'x' + rows;
@@ -532,44 +646,269 @@ const starGeo = (() => {
   const g = new THREE.ExtrudeGeometry(s, { depth: .06, bevelEnabled: false }); g.center(); return g;
 })();
 const starMat = new THREE.MeshStandardMaterial({ color: '#ffd600', emissive: '#ffab00', emissiveIntensity: .5, metalness: .3, roughness: .4 });
-function makeBuilding(lvl, color) {
-  const g = new THREE.Group();
-  let h;
-  if (lvl === 0) {
-    box(.9, .6, .8, '#fff3d6', 0, .3, 0, g);
-    box(.2, .34, .03, '#7a4a24', 0, .17, .41, g);
-    box(.2, .18, .03, '#9fd3ff', -.28, .36, .41, g); box(.2, .18, .03, '#9fd3ff', .28, .36, .41, g);
-    const roof = new THREE.Mesh(new THREE.ConeGeometry(.74, .5, 4), mat(color)); roof.rotation.y = Math.PI / 4; roof.position.y = .85; roof.castShadow = true; g.add(roof);
-    box(.12, .25, .12, '#a1887f', .25, 1.0, -.1, g);
-    h = 1.1;
-  } else if (lvl === 1) {
-    tower(.95, 1.3, .95, color, 3, 4, g); box(1.0, .08, 1.0, '#9e9e9e', 0, 1.34, 0, g);
-    box(.3, .35, .03, '#5d4037', 0, .17, .49, g); h = 1.4;
-  } else if (lvl === 2) {
-    tower(1.0, 2.1, 1.0, color, 3, 7, g); box(1.05, .08, 1.05, '#9e9e9e', 0, 2.14, 0, g);
-    box(.35, .25, .35, '#bdbdbd', .2, 2.3, .15, g); box(.4, .35, .03, '#5d4037', 0, .18, .51, g); h = 2.45;
-  } else {
-    tower(.9, 3.0, .9, color, 3, 10, g); box(.66, .35, .66, '#ffd54f', 0, 3.17, 0, g);
-    cyl(.025, .025, .8, '#cfd8dc', 6, 0, 3.75, 0, g);
-    const tip = new THREE.Mesh(new THREE.SphereGeometry(.06, 8, 8), new THREE.MeshBasicMaterial({ color: '#ff1744' })); tip.position.y = 4.17; g.add(tip);
-    box(.4, .35, .03, '#5d4037', 0, .18, .46, g); h = 4.3;
-  }
-  g.userData.stars = [];
+const lotPos = i => worldPos(i).add(outward(i).multiplyScalar(LOT));
+
+function stripeTex(a, b) { return canvasTex(128, 32, (g) => { for (let k = 0; k < 8; k++) { g.fillStyle = k % 2 ? b : a; g.fillRect(k * 16, 0, 16, 32); } }); }
+const signCache = {};
+function signMat(text, bg, fg = '#ffffff') {
+  const key = text + bg + fg;
+  return signCache[key] || (signCache[key] = new THREE.MeshStandardMaterial({ roughness: .6, map: canvasTex(512, 96, (g, w, h) => {
+    g.fillStyle = bg; g.fillRect(0, 0, w, h); g.strokeStyle = '#ffffff66'; g.lineWidth = 6; g.strokeRect(5, 5, w - 10, h - 10);
+    g.fillStyle = fg; g.textAlign = 'center'; g.textBaseline = 'middle';
+    let fs = 60; do { g.font = `900 ${fs}px Segoe UI, sans-serif`; fs -= 4; } while (g.measureText(text).width > w - 40 && fs > 20);
+    g.fillText(text, w / 2, h / 2 + 3);
+  }) }));
+}
+// loja básica: corpo com janelas, letreiro, porta e toldo (frente = +z, virada para o tabuleiro)
+function shopBase(g, o) {
+  const { w = 2, h = 1.2, d = 1.3, z = -.35, wall = '#ffffff', trim = '#9e9e9e', sign, signBg = '#333333', signFg = '#ffffff', awning, cols = 4, rows = 2, door = true } = o;
+  const body = tower(w, h, d, wall, cols, rows, g); body.position.z = z;
+  box(w + .1, .1, d + .1, trim, 0, h + .05, z, g);
+  const f = z + d / 2;
+  if (door) { box(.44, .6, .04, '#5d4037', 0, .3, f + .02, g); box(.34, .46, .02, '#bfe3ff', 0, .3, f + .045, g); }
+  if (sign) box(w * .86, .34, .06, signMat(sign, signBg, signFg), 0, h - .24, f + .04, g);
+  if (awning) { const a = box(w * .9, .05, .42, new THREE.MeshStandardMaterial({ map: stripeTex(awning[0], awning[1]) }), 0, h - .44, f + .2, g); a.rotation.x = .35; }
+  return h;
+}
+function car(g, color, x, z, ry = 0, s = 1) {
+  const c = new THREE.Group(); c.position.set(x, 0, z); c.rotation.y = ry; c.scale.setScalar(s); g.add(c);
+  box(.95, .26, .46, color, 0, .23, 0, c); box(.52, .22, .42, '#cfe8ff', -.04, .47, 0, c); box(.54, .04, .44, color, -.04, .59, 0, c);
+  [-.3, .3].forEach(px => [-.23, .23].forEach(pz => { const w = cyl(.11, .11, .08, '#222222', 10, px, .11, pz, c); w.rotation.x = Math.PI / 2; }));
+  box(.04, .06, .1, '#fff59d', .48, .26, .14, c); box(.04, .06, .1, '#fff59d', .48, .26, -.14, c);
+  return c;
+}
+// um modelo diferente para cada um dos 17 imóveis; retorna a altura (para as estrelas)
+const BIZ = {
+  'Floricultura': g => {
+    const h = shopBase(g, { w: 1.8, h: 1.1, d: 1.2, wall: '#fde7ef', trim: '#ec407a', sign: 'FLORICULTURA', signBg: '#c2185b', awning: ['#ec407a', '#ffffff'] });
+    ['#e53935', '#fdd835', '#ab47bc', '#ff7043', '#ffffff'].forEach((c, k) => {
+      const x = -.8 + k * .4;
+      cyl(.11, .08, .16, '#8d6e63', 8, x, .08, .55, g); cyl(.015, .015, .2, '#2e7d32', 4, x, .26, .55, g);
+      const f = new THREE.Mesh(new THREE.IcosahedronGeometry(.12, 0), mat(c)); f.position.set(x, .4, .55); f.castShadow = true; g.add(f);
+    });
+    return h;
+  },
+  'Loja de sapatos': g => {
+    const h = shopBase(g, { w: 1.8, h: 1.1, d: 1.2, wall: '#efebe9', trim: '#6d4c41', sign: 'SAPATOS', signBg: '#4e342e', awning: ['#ff7043', '#fff3e0'] });
+    const s = new THREE.Group(); s.position.set(0, h + .1, -.35); s.rotation.y = .4; g.add(s);
+    box(.9, .1, .36, '#fafafa', 0, .05, 0, s); box(.85, .22, .32, '#e53935', .02, .2, 0, s);
+    box(.32, .42, .32, '#e53935', -.28, .3, 0, s); box(.36, .06, .34, '#fafafa', -.28, .52, 0, s);
+    return h + .7;
+  },
+  'Salão de beleza': (g, tk) => {
+    const h = shopBase(g, { w: 1.8, h: 1.1, d: 1.2, wall: '#f3e5f5', trim: '#ab47bc', sign: 'SALÃO', signBg: '#8e24aa', awning: ['#ce93d8', '#ffffff'] });
+    const tex = canvasTex(64, 128, (c) => { c.fillStyle = '#fff'; c.fillRect(0, 0, 64, 128); for (let y = -64, n = 0; y < 192; y += 32, n++) { c.fillStyle = n % 2 ? '#e53935' : '#1e40af'; c.beginPath(); c.moveTo(0, y); c.lineTo(64, y + 32); c.lineTo(64, y + 44); c.lineTo(0, y + 12); c.fill(); } });
+    cyl(.12, .12, .06, '#cfd8dc', 12, .75, .2, .4, g);
+    const pole = cyl(.09, .09, .7, new THREE.MeshStandardMaterial({ map: tex }), 12, .75, .58, .4, g);
+    cyl(.12, .12, .06, '#cfd8dc', 12, .75, .96, .4, g);
+    tk.push(t => { pole.rotation.y = t * 2; });
+    return h;
+  },
+  'Pet shop': (g, tk) => {
+    const h = shopBase(g, { w: 1.7, h: 1.05, d: 1.2, wall: '#e3f2fd', trim: '#1e88e5', sign: 'PET SHOP', signBg: '#1565c0', awning: ['#42a5f5', '#ffffff'] });
+    const dog = new THREE.Group(); dog.position.set(.55, 0, .65); dog.rotation.y = -.6; g.add(dog);
+    const fur = '#c58b4c';
+    box(.42, .2, .18, fur, 0, .26, 0, dog);
+    [[-.15, -.06], [.15, -.06], [-.15, .06], [.15, .06]].forEach(([x, z]) => box(.06, .16, .06, fur, x, .08, z, dog));
+    const head = new THREE.Group(); head.position.set(.26, .38, 0); dog.add(head);
+    box(.2, .18, .18, fur, 0, 0, 0, head); box(.1, .08, .1, '#e0b07a', .12, -.03, 0, head);
+    box(.04, .1, .06, '#6d4c41', -.02, .1, .08, head); box(.04, .1, .06, '#6d4c41', -.02, .1, -.08, head); box(.03, .03, .03, '#111111', .17, 0, 0, head);
+    const tail = box(.16, .04, .04, fur, -.27, .36, 0, dog); tail.rotation.z = .6;
+    box(.45, .35, .45, '#ef5350', -.55, .18, .6, g);
+    const rf = new THREE.Mesh(new THREE.ConeGeometry(.38, .25, 4), mat('#8d6e63')); rf.rotation.y = Math.PI / 4; rf.position.set(-.55, .48, .6); rf.castShadow = true; g.add(rf);
+    box(.18, .2, .02, '#3e2723', -.55, .12, .83, g);
+    tk.push(t => { tail.rotation.y = Math.sin(t * 12) * .6; head.rotation.z = Math.sin(t * 3) * .1; });
+    return h;
+  },
+  'Padaria': (g, tk) => {
+    const h = shopBase(g, { w: 1.9, h: 1.15, d: 1.25, wall: '#fff3e0', trim: '#8d6e63', sign: 'PADARIA', signBg: '#795548', awning: ['#ffb74d', '#ffffff'] });
+    const bread = new THREE.Mesh(new THREE.SphereGeometry(.4, 12, 8), mat('#d4913f')); bread.scale.set(1.5, .55, .75); bread.position.set(0, h + .25, -.35); bread.castShadow = true; g.add(bread);
+    for (let k = -1; k <= 1; k++) box(.06, .03, .4, '#f3d19c', k * .22, h + .46, -.35, g).rotation.y = .5;
+    box(.2, .5, .2, '#a1887f', .7, h + .25, -.7, g);
+    const smoke = [0, 1, 2].map(() => { const s = new THREE.Mesh(new THREE.IcosahedronGeometry(.1, 0), new THREE.MeshStandardMaterial({ color: '#ffffff', transparent: true, opacity: .7 })); g.add(s); return s; });
+    tk.push(t => smoke.forEach((s, k) => { const u = (t * .5 + k / 3) % 1; s.position.set(.7 + Math.sin(u * 6) * .05, h + .55 + u * .9, -.7); s.scale.setScalar(.6 + u * 1.4); s.material.opacity = .7 * (1 - u); }));
+    return h + .5;
+  },
+  'Academia': (g, tk) => {
+    const h = shopBase(g, { w: 2, h: 1.4, d: 1.3, wall: '#eceff1', trim: '#37474f', sign: 'ACADEMIA', signBg: '#263238', signFg: '#ffeb3b', cols: 5, rows: 3 });
+    const db = new THREE.Group(); db.position.set(0, h + .35, -.35); g.add(db);
+    cyl(.04, .04, 1.1, '#9e9e9e', 8, 0, 0, 0, db).rotation.z = Math.PI / 2;
+    [-.45, .45].forEach(x => { cyl(.22, .22, .12, '#212121', 14, x, 0, 0, db).rotation.z = Math.PI / 2; cyl(.17, .17, .1, '#424242', 14, x * 1.22, 0, 0, db).rotation.z = Math.PI / 2; });
+    tk.push(t => { db.position.y = h + .35 + Math.abs(Math.sin(t * 1.6)) * .3; });
+    return h + .7;
+  },
+  'Hamburgueria': (g, tk) => {
+    const h = shopBase(g, { w: 1.9, h: 1.15, d: 1.25, wall: '#fff8e1', trim: '#e53935', sign: 'BURGER', signBg: '#d32f2f', signFg: '#ffeb3b', awning: ['#e53935', '#ffeb3b'] });
+    const b = new THREE.Group(); b.position.set(0, h + .08, -.35); g.add(b);
+    cyl(.42, .38, .14, '#e0a050', 16, 0, .07, 0, b); cyl(.44, .44, .12, '#5d3a1a', 16, 0, .2, 0, b);
+    box(.78, .04, .78, '#ffca28', 0, .28, 0, b).rotation.y = .4; cyl(.46, .46, .04, '#66bb6a', 16, 0, .32, 0, b);
+    const top = new THREE.Mesh(new THREE.SphereGeometry(.43, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), mat('#e9a94f')); top.position.y = .34; top.castShadow = true; b.add(top);
+    tk.push(t => { b.rotation.y = t * .8; });
+    return h + .9;
+  },
+  'Oficina mecânica': (g, tk) => {
+    const h = shopBase(g, { w: 2.1, h: 1.2, d: 1.3, wall: '#cfd8dc', trim: '#455a64', sign: 'OFICINA', signBg: '#37474f', signFg: '#ffca28', door: false });
+    box(1.1, .74, .04, '#263238', -.35, .37, .32, g);
+    const c = car(g, '#ff7043', -.35, .85, Math.PI / 2);
+    for (let k = 0; k < 3; k++) { const tire = new THREE.Mesh(new THREE.TorusGeometry(.14, .07, 6, 12), mat('#212121')); tire.rotation.x = Math.PI / 2; tire.position.set(.7, .07 + k * .14, .7); tire.castShadow = true; g.add(tire); }
+    tk.push(t => { c.position.y = Math.max(0, Math.sin(t * 1.2)) * .25; });
+    return h;
+  },
+  'Supermercado': g => {
+    const h = shopBase(g, { w: 2.4, h: 1.25, d: 1.45, wall: '#f1f8e9', trim: '#2e7d32', sign: 'SUPERMERCADO', signBg: '#2e7d32', awning: ['#43a047', '#ffffff'], cols: 6 });
+    [-.75, -.42].forEach(x => {
+      const c = new THREE.Group(); c.position.set(x, 0, .75); g.add(c);
+      box(.24, .16, .18, '#b0bec5', 0, .2, 0, c); box(.02, .15, .18, '#78909c', -.13, .3, 0, c);
+      [-.08, .08].forEach(px => [-.07, .07].forEach(pz => { cyl(.03, .03, .02, '#333333', 6, px, .03, pz, c).rotation.x = Math.PI / 2; }));
+    });
+    for (let k = 0; k < 3; k++) box(.04, .01, .5, '#ffffff', .2 + k * .4, .006, .95, g).castShadow = false;
+    car(g, '#1e88e5', .4, .95, Math.PI / 2, .8);
+    return h;
+  },
+  'Restaurante': g => {
+    const h = shopBase(g, { w: 2.1, h: 1.3, d: 1.3, wall: '#fbe9e7', trim: '#bf360c', sign: 'RESTAURANTE', signBg: '#bf360c', awning: ['#bf360c', '#fff3e0'] });
+    [-.65, .65].forEach(x => {
+      cyl(.22, .22, .03, '#ffffff', 12, x, .4, .8, g); cyl(.03, .03, .4, '#795548', 6, x, .2, .8, g); cyl(.02, .02, .9, '#eeeeee', 6, x, .6, .8, g);
+      const u = new THREE.Mesh(new THREE.ConeGeometry(.42, .18, 8), mat('#d84315')); u.position.set(x, 1.08, .8); u.castShadow = true; g.add(u);
+      [-.3, .3].forEach(dx => box(.14, .22, .14, '#8d6e63', x + dx, .11, .8, g));
+    });
+    return h;
+  },
+  'Loja de eletrônicos': (g, tk) => {
+    const h = shopBase(g, { w: 2.1, h: 1.35, d: 1.3, wall: '#e8eaf6', trim: '#283593', sign: 'ELETRÔNICOS', signBg: '#1a237e', signFg: '#80d8ff' });
+    const scr = canvasTex(256, 144, (c) => { const gr = c.createLinearGradient(0, 0, 256, 144); gr.addColorStop(0, '#00e5ff'); gr.addColorStop(1, '#d500f9'); c.fillStyle = gr; c.fillRect(0, 0, 256, 144); c.fillStyle = '#fff'; c.beginPath(); c.moveTo(108, 42); c.lineTo(160, 72); c.lineTo(108, 102); c.fill(); });
+    const sm = new THREE.MeshStandardMaterial({ map: scr, emissive: '#ffffff', emissiveMap: scr, emissiveIntensity: .8 });
+    box(1.3, .74, .08, '#212121', 0, h + .55, -.35, g); box(1.2, .66, .02, sm, 0, h + .55, -.3, g); box(.1, .25, .1, '#424242', 0, h + .12, -.35, g);
+    cyl(.015, .015, .6, '#b0bec5', 4, .85, h + .3, -.7, g);
+    tk.push(t => { sm.emissiveIntensity = .6 + Math.sin(t * 5) * .3; });
+    return h + 1.05;
+  },
+  'Clínica particular': (g, tk) => {
+    const h = shopBase(g, { w: 2.1, h: 1.6, d: 1.35, wall: '#ffffff', trim: '#90a4ae', sign: 'CLÍNICA', signBg: '#00897b', cols: 5, rows: 3 });
+    const cm = new THREE.MeshStandardMaterial({ color: '#e53935', emissive: '#e53935', emissiveIntensity: .4 });
+    const cross = new THREE.Group(); cross.position.set(0, h + .45, -.35); g.add(cross);
+    box(.5, .16, .12, cm, 0, 0, 0, cross); box(.16, .5, .12, cm, 0, 0, 0, cross);
+    const amb = car(g, '#ffffff', .6, .85, Math.PI / 2, .85); box(.1, .06, .3, cm, -.04, .64, 0, amb);
+    tk.push(t => { cross.rotation.y = t; cm.emissiveIntensity = .3 + Math.max(0, Math.sin(t * 4)) * .5; });
+    return h + .8;
+  },
+  'Concessionária': (g, tk) => {
+    const glass = new THREE.MeshStandardMaterial({ color: '#90caf9', transparent: true, opacity: .4, roughness: .1, metalness: .2 });
+    const z = -.35, w = 2.3, d = 1.4, h = 1.2;
+    box(w, .06, d, '#eceff1', 0, .03, z, g);
+    box(w, h, d, glass, 0, h / 2, z, g).castShadow = false;
+    box(w + .08, .12, d + .08, '#37474f', 0, h + .06, z, g);
+    box(w * .86, .34, .06, signMat('CONCESSIONÁRIA', '#263238', '#ffd54f'), 0, h - .22, z + d / 2 + .04, g);
+    const show = car(g, '#c62828', 0, z, 0, 1.1);
+    car(g, '#1565c0', -.6, .9, Math.PI / 2, .85); car(g, '#fdd835', .6, .9, Math.PI / 2, .85);
+    const flags = [-1.15, 1.15].map(x => { cyl(.02, .02, 1.6, '#eceff1', 6, x, .8, .55, g); return box(.02, .3, .4, x < 0 ? '#e53935' : '#1e88e5', x, 1.45, .75, g); });
+    tk.push(t => { show.rotation.y = t * .7; flags.forEach((f, k) => { f.rotation.y = Math.sin(t * 3 + k) * .4; }); });
+    return h + .3;
+  },
+  'Hotel de luxo': (g, tk) => {
+    const h = 3.0;
+    tower(1.3, h, 1.1, '#5d4037', 4, 9, g).position.set(-.35, h / 2, -.6);
+    box(1.4, .12, 1.2, '#d4a72c', -.35, h + .06, -.6, g); box(.9, .3, .8, '#d4a72c', -.35, h + .27, -.6, g);
+    box(1.1, .3, .06, signMat('HOTEL ★★★★★', '#3e2723', '#ffd54f'), -.35, 2.5, -.02, g);
+    box(.9, .05, .5, '#d4a72c', -.35, .7, .15, g); [-.7, 0].forEach(x => cyl(.025, .025, .7, '#d4a72c', 6, x, .35, .36, g));
+    box(.95, .1, .75, '#eceff1', .62, .05, .7, g);
+    const pool = box(.8, .02, .6, new THREE.MeshStandardMaterial({ color: '#29b6f6', emissive: '#0288d1', emissiveIntensity: .3, roughness: .1 }), .62, .105, .7, g);
+    box(.14, .05, .42, '#ffffff', -.1, .1, 1.0, g); box(.14, .05, .42, '#ffffff', -.4, .1, 1.0, g);
+    tk.push(t => { pool.material.emissiveIntensity = .25 + Math.sin(t * 2) * .12; });
+    return h + .5;
+  },
+  'Empresa de tecnologia': (g, tk) => {
+    const h = 2.8;
+    box(1.3, h, 1.2, new THREE.MeshStandardMaterial({ color: '#4fc3f7', roughness: .15, metalness: .5 }), 0, h / 2, -.45, g);
+    for (let k = 1; k < 7; k++) box(1.32, .03, 1.22, '#e1f5fe', 0, k * h / 7, -.45, g);
+    box(1.1, .3, .06, signMat('TECH', '#01579b', '#80d8ff'), 0, .6, .18, g);
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(.45, .05, 8, 32), new THREE.MeshStandardMaterial({ color: '#00e5ff', emissive: '#00e5ff', emissiveIntensity: .9 })); ring.position.set(0, h + .55, -.45); g.add(ring);
+    const core = new THREE.Mesh(new THREE.IcosahedronGeometry(.2, 0), new THREE.MeshStandardMaterial({ color: '#ffffff', emissive: '#00b0ff', emissiveIntensity: .8 })); core.position.copy(ring.position); g.add(core);
+    const dish = new THREE.Mesh(new THREE.SphereGeometry(.22, 12, 6, 0, 6.29, 0, 1.2), mat('#eceff1', { side: THREE.DoubleSide })); dish.position.set(.45, h + .2, -.8); dish.rotation.x = -2.2; g.add(dish);
+    tk.push(t => { ring.rotation.y = t * 1.5; ring.rotation.x = Math.sin(t) * .5; core.rotation.y = -t * 2; });
+    return h + 1.1;
+  },
+  'Empresa de investimentos': (g, tk) => {
+    const h = 3.4;
+    tower(1.1, h, 1.1, '#263238', 3, 11, g).position.set(-.35, h / 2, -.55);
+    const pyr = new THREE.Mesh(new THREE.ConeGeometry(.75, .7, 4), new THREE.MeshStandardMaterial({ color: '#ffca28', metalness: .7, roughness: .3 })); pyr.rotation.y = Math.PI / 4; pyr.position.set(-.35, h + .35, -.55); pyr.castShadow = true; g.add(pyr);
+    box(1.0, .3, .06, signMat('INVEST', '#1b5e20', '#ffd54f'), -.35, .6, .02, g);
+    const bars = [.35, .6, .9, 1.25].map((bh, k) => { const b = box(.15, 1, .15, '#43a047', .35 + k * .2, .5, .35, g); b.userData.h = bh; return b; });
+    const arrow = new THREE.Mesh(new THREE.ConeGeometry(.12, .25, 8), mat('#2e7d32')); arrow.position.set(1.0, 1.6, .35); arrow.rotation.z = -.6; g.add(arrow);
+    tk.push(t => bars.forEach((b, k) => { const s = b.userData.h * (.85 + .15 * Math.sin(t * 2 + k)); b.scale.y = s; b.position.y = s / 2; }));
+    return h + .8;
+  },
+  'Shopping center': (g, tk) => {
+    const h = shopBase(g, { w: 2.5, h: 1.4, d: 1.6, z: -.4, wall: '#fff8e1', trim: '#f9a825', sign: 'SHOPPING', signBg: '#f57f17', cols: 7, rows: 3 });
+    const dome = new THREE.Mesh(new THREE.SphereGeometry(.6, 16, 8, 0, 6.29, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#b3e5fc', transparent: true, opacity: .75, roughness: .1, metalness: .3 })); dome.position.set(0, h + .1, -.4); g.add(dome);
+    box(.5, .25, .5, '#f9a825', -.85, h + .12, -.8, g);
+    ['#e91e63', '#3f51b5', '#ffc107'].forEach((c, k) => box(.16, .2, .08, c, -.9 + k * .25, .1, .85, g));
+    const bl = ['#e53935', '#43a047', '#1e88e5'].map((c, k) => { const b = new THREE.Mesh(new THREE.SphereGeometry(.13, 10, 8), mat(c)); b.position.set(.6 + k * .22, 1.0, .9); b.castShadow = true; g.add(b); cyl(.005, .005, .9, '#ffffff', 3, .6 + k * .22, .45, .9, g); return b; });
+    tk.push(t => bl.forEach((b, k) => { b.position.y = 1.0 + Math.sin(t * 2 + k) * .1; }));
+    return h + .8;
+  },
+};
+function makeBusiness(i, lvl, color) {
+  const g = new THREE.Group(), tk = [];
+  const model = new THREE.Group(); g.add(model);
+  const h = BIZ[SPACES[i].n](model, tk);
+  const s = 1 + lvl * .1; model.scale.setScalar(s); // cresce um pouco a cada estrela
+  // moldura e bandeira na cor do dono
+  [[0, 1.5, 2.8, .12], [0, -1.5, 2.8, .12], [1.4, 0, .12, 3.1], [-1.4, 0, .12, 3.1]].forEach(([x, z, w, d]) => box(w, .08, d, color, x, .07, z, g).castShadow = false);
+  const fp = new THREE.Group(); fp.position.set(1.22, 0, -1.32); g.add(fp);
+  cyl(.03, .03, 1.6, '#eceff1', 6, 0, .8, 0, fp);
+  const flag = box(.5, .3, .02, color, -.26, 1.42, 0, fp);
+  tk.push(t => { flag.rotation.y = Math.sin(t * 3 + i) * .35; });
+  g.userData.tick = tk; g.userData.stars = [];
   for (let k = 0; k < lvl; k++) {
-    const s = new THREE.Mesh(starGeo, starMat); s.castShadow = true;
-    s.position.set((k - (lvl - 1) / 2) * .48, h + .35, 0); s.userData.y = h + .35;
-    g.add(s); g.userData.stars.push(s);
+    const st = new THREE.Mesh(starGeo, starMat); st.scale.setScalar(1.6); st.castShadow = true;
+    st.position.set((k - (lvl - 1) / 2) * .7, h * s + .5, -.35); st.userData.y = h * s + .5;
+    g.add(st); g.userData.stars.push(st);
   }
   return g;
 }
-const bldSlots = {};
+const saleMats = {};
+function saleSign(i) {
+  const g = new THREE.Group(), sp = SPACES[i];
+  const m = saleMats[i] || (saleMats[i] = new THREE.MeshStandardMaterial({ map: canvasTex(256, 160, (c, w) => {
+    c.fillStyle = '#ffffff'; c.fillRect(0, 0, w, 160);
+    c.fillStyle = CATS[sp.g].color; c.fillRect(0, 0, w, 50);
+    c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.fillStyle = '#ffffff'; c.font = '900 34px Segoe UI, sans-serif'; c.fillText('À VENDA', w / 2, 27);
+    c.fillStyle = '#17324d'; c.font = '800 26px Segoe UI, sans-serif';
+    const ls = wrap(c, sp.n, 236).slice(0, 2); ls.forEach((l, k) => c.fillText(l, w / 2, 88 + (k - (ls.length - 1) / 2) * 27));
+    c.font = '800 26px Segoe UI, sans-serif'; c.fillStyle = '#12924a'; c.fillText(fmt(sp.price), w / 2, 138);
+  }) }));
+  box(.06, 1.1, .06, '#795548', -.55, .55, .3, g); box(.06, 1.1, .06, '#795548', .55, .55, .3, g);
+  box(1.35, .84, .05, m, 0, 1.05, .33, g);
+  return g;
+}
+// terrenos em volta do tabuleiro
+const bldSlots = {}, lotMeshes = [];
+const padMat = new THREE.MeshStandardMaterial({ roughness: .95, map: canvasTex(256, 256, (g, w, h) => {
+  g.fillStyle = '#d7dcd3'; g.fillRect(0, 0, w, h); g.strokeStyle = '#bcc3b6'; g.lineWidth = 3;
+  for (let k = 0; k <= 8; k++) { g.beginPath(); g.moveTo(k * 32, 0); g.lineTo(k * 32, h); g.stroke(); g.beginPath(); g.moveTo(0, k * 32); g.lineTo(w, k * 32); g.stroke(); }
+}) });
 SPACES.forEach((sp, i) => {
   if (sp.t !== 'prop') return;
-  const g = new THREE.Group();
-  g.position.copy(worldPos(i).add(outward(i).multiplyScalar(.42))); g.scale.setScalar(.66);
-  g.rotation.y = faceIn(i);
-  scene.add(g); bldSlots[i] = g;
+  const g = new THREE.Group(); g.position.copy(lotPos(i)); g.rotation.y = faceIn(i); scene.add(g);
+  const pad = box(2.8, .06, 3.1, padMat, 0, .03, 0, g); pad.castShadow = false; pad.userData.i = i; lotMeshes.push(pad);
+  box(2.8, .065, .18, CATS[sp.g].color, 0, .033, 1.46, g).castShadow = false;
+  const slot = new THREE.Group(); g.add(slot); bldSlots[i] = slot;
 });
+// poeira quando o estabelecimento aparece
+function puff(v) {
+  for (let k = 0; k < 16; k++) {
+    const m = new THREE.Mesh(new THREE.IcosahedronGeometry(.25, 0), new THREE.MeshStandardMaterial({ color: '#fff8e1', transparent: true, opacity: .9 }));
+    const a = Math.random() * 6.28, r = 1.2 + Math.random() * 1.4;
+    const from = new THREE.Vector3(v.x, .3, v.z), to = new THREE.Vector3(v.x + Math.cos(a) * r, .6 + Math.random() * 1.4, v.z + Math.sin(a) * r);
+    m.position.copy(from); scene.add(m);
+    tween(900, e => { m.position.lerpVectors(from, to, e); m.scale.setScalar(1 + e * 1.5); m.material.opacity = .9 * (1 - e); }, easeOut).then(() => scene.remove(m));
+  }
+}
+// a câmera olha para um ponto por alguns segundos
+let focus = null;
+function focusOn(v, ms = 2400) { focus = { v: new THREE.Vector3(v.x, 0, v.z), until: performance.now() + ms }; }
 function constructionSign(i) {
   const g = new THREE.Group();
   box(.05, .7, .05, '#795548', -.35, .35, 0, g); box(.05, .7, .05, '#795548', .35, .35, 0, g);
@@ -579,10 +918,10 @@ function constructionSign(i) {
     c.fillStyle = '#212121'; c.font = '900 40px Segoe UI'; c.textAlign = 'center'; c.fillText('EM OBRAS', 128, 72);
   });
   box(.95, .36, .04, new THREE.MeshStandardMaterial({ map: tex }), 0, .75, 0, g);
-  g.position.copy(worldPos(i).add(tangent(i).multiplyScalar(.6))); g.rotation.y = faceIn(i); scene.add(g);
+  g.position.copy(lotPos(i)).add(tangent(i).multiplyScalar(-.9)).add(outward(i).multiplyScalar(-1.25)); g.rotation.y = faceIn(i); scene.add(g);
   g.scale.setScalar(.01);
-  tween(350, e => g.scale.setScalar(Math.max(.01, e)), easeOutBack)
-    .then(() => sleep(1100)).then(() => tween(250, e => g.scale.setScalar(Math.max(.01, 1 - e)))).then(() => scene.remove(g));
+  tween(350, e => g.scale.setScalar(Math.max(.01, e * 1.4)), easeOutBack)
+    .then(() => sleep(1100)).then(() => tween(250, e => g.scale.setScalar(Math.max(.01, 1.4 * (1 - e))))).then(() => scene.remove(g));
 }
 
 // ---------- dados 3D ----------
@@ -595,22 +934,23 @@ const diceMats = FACE_ORDER.map(v => new THREE.MeshStandardMaterial({ roughness:
   PIPS[v].forEach(([x, y]) => { g.beginPath(); g.arc(x * 128, y * 128, v === 1 ? 17 : 12, 0, 6.28); g.fill(); });
 }) }));
 const FACE_ROT = { 1: [0, 0, Math.PI / 2], 2: [0, 0, 0], 3: [-Math.PI / 2, 0, 0], 4: [Math.PI / 2, 0, 0], 5: [Math.PI, 0, 0], 6: [0, 0, -Math.PI / 2] };
-const dice = [0, 1].map(k => box(.85, .85, .85, diceMats, k ? .9 : -.9, .45, k ? -.3 : .3, scene));
+const dice = [0, 1].map(k => box(1, 1, 1, diceMats, k ? 1.3 : -1.3, .5, k ? -.45 : .45, scene));
 let diceRolling = false;
-async function rollDice() {
-  const vals = [1 + Math.floor(Math.random() * 6), 1 + Math.floor(Math.random() * 6)];
+// n = 1 rola só um dado (cartas de risco)
+async function rollDice(n = 2) {
+  const vals = [1 + Math.floor(Math.random() * 6), 1 + Math.floor(Math.random() * 6)].slice(0, n);
   diceRolling = true;
   const ticker = setInterval(sfx.tick, 90);
-  await Promise.all(dice.map((d, k) => {
+  await Promise.all(dice.slice(0, n).map((d, k) => {
     const qEnd = new THREE.Quaternion().setFromEuler(new THREE.Euler(...FACE_ROT[vals[k]]));
     qEnd.premultiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.random() * 6.28));
     const axis = new THREE.Vector3(Math.random() - .5, Math.random() - .5, Math.random() - .5).normalize();
-    const from = new THREE.Vector3((k ? 1 : -1) * 4.5, 0, 4.5);
-    const to = new THREE.Vector3((k ? .9 : -.9) + (Math.random() - .5) * .6, 0, (k ? -.4 : .4) + (Math.random() - .5) * .6);
+    const from = new THREE.Vector3((k ? 1 : -1) * 7, 0, 7);
+    const to = new THREE.Vector3((k ? 1.3 : -1.3) + (Math.random() - .5) * .8, 0, (k ? -.5 : .5) + (Math.random() - .5) * .8);
     const spins = 6 + Math.random() * 4;
     return tween(1150, (e, t) => {
       d.position.lerpVectors(from, to, easeOut(t));
-      d.position.y = .45 + 4.5 * (1 - t) ** 2 * Math.abs(Math.cos(t * Math.PI * 2.5));
+      d.position.y = .5 + 6 * (1 - t) ** 2 * Math.abs(Math.cos(t * Math.PI * 2.5));
       const qs = new THREE.Quaternion().setFromAxisAngle(axis, (1 - easeOut(t)) * spins * Math.PI);
       d.quaternion.copy(qEnd).premultiply(qs);
     });
@@ -641,7 +981,7 @@ function makeChar(s) {
   if (s.glasses) { const gm = mat('#222222'); box(.2, .14, .03, gm, -.13, .32, .265, head); box(.2, .14, .03, gm, .13, .32, .265, head); box(.08, .03, .03, gm, 0, .34, .265, head); box(.14, .1, .02, mat('#bfe6ff'), -.13, .32, .28, head); box(.14, .1, .02, mat('#bfe6ff'), .13, .32, .28, head); }
   const ring = new THREE.Mesh(new THREE.RingGeometry(.36, .5, 28), new THREE.MeshBasicMaterial({ color: s.color, transparent: true, opacity: .85 }));
   ring.rotation.x = -Math.PI / 2; ring.position.y = .02; g.add(ring);
-  g.scale.setScalar(.78);
+  g.scale.setScalar(CHAR_S);
   g.userData = u;
   return g;
 }
@@ -652,7 +992,7 @@ function setPose(ch, phase, amp) {
   u.armL.rotation.z = 0; u.armR.rotation.z = 0;
 }
 const marker = new THREE.Mesh(new THREE.ConeGeometry(.22, .45, 4), new THREE.MeshStandardMaterial({ color: '#ffdf00', emissive: '#ffb300', emissiveIntensity: .6 }));
-marker.rotation.x = Math.PI; scene.add(marker);
+marker.rotation.x = Math.PI; marker.scale.setScalar(1.4); scene.add(marker);
 
 // ================== ESTADO DO JOGO ==================
 let players = [], props = {}, turn = 0, round = 1, pot = 0, busy = false, over = false, gid = 0, follow = true;
@@ -664,9 +1004,9 @@ const timeUp = () => elapsedMin() >= durationMin;
 function slotFor(p) {
   const same = players.filter(q => !q.out && q.pos === p.pos);
   const k = Math.max(0, same.indexOf(p)), n = Math.max(1, same.length);
-  const OFF = { 1: [[0, 0]], 2: [[-.4, 0], [.4, 0]], 3: [[-.42, -.1], [.42, -.1], [0, .35]], 4: [[-.4, -.2], [.4, -.2], [-.4, .3], [.4, .3]] }[n][k];
+  const OFF = { 1: [[0, 0]], 2: [[-.6, 0], [.6, 0]], 3: [[-.62, -.15], [.62, -.15], [0, .5]], 4: [[-.6, -.3], [.6, -.3], [-.6, .45], [.6, .45]] }[n][k];
   const o = outward(p.pos), tg = tangent(p.pos);
-  const v = worldPos(p.pos).add(o.clone().multiplyScalar(o.lengthSq() ? -.4 : 0));
+  const v = worldPos(p.pos).add(o.clone().multiplyScalar(o.lengthSq() ? -.55 : 0));
   v.add(tg.multiplyScalar(OFF[0])).add((o.lengthSq() ? o : new THREE.Vector3(0, 0, 1)).multiplyScalar(-OFF[1]));
   v.y = TOP; return v;
 }
@@ -693,7 +1033,7 @@ function settleOthers(except) {
 }
 
 const propValue = i => SPACES[i].price + props[i].stars * starCost(SPACES[i]);
-const debtOf = p => p.carDebt * 250;
+const debtOf = p => p.carDebt * 250 + (p.dues || 0);
 function netWorth(p) {
   let v = p.money - debtOf(p);
   for (const i in props) if (props[i].owner === p.idx) v += propValue(+i);
@@ -705,10 +1045,10 @@ function updateCell(i, animate = true) {
   const st = props[i], slot = bldSlots[i];
   if (!slot) return;
   while (slot.children.length) slot.remove(slot.children[0]);
-  if (st.owner == null) return;
-  const obj = makeBuilding(st.stars, players[st.owner].color);
+  if (st.owner == null) { slot.add(saleSign(i)); return; }
+  const obj = makeBusiness(i, st.stars, players[st.owner].color);
   slot.add(obj);
-  if (animate) { obj.scale.setScalar(.01); tween(550, e => obj.scale.setScalar(Math.max(.01, e)), easeOutBack); }
+  if (animate) { obj.scale.setScalar(.01); tween(700, e => obj.scale.setScalar(Math.max(.01, e)), easeOutBack); }
 }
 function tileInfo(i) {
   const sp = SPACES[i], st = props[i];
@@ -736,7 +1076,7 @@ function renderPanel() {
   $('#players').innerHTML = players.map(q => `
     <li class="${q === p ? 'cur' : ''} ${q.out ? 'out' : ''}">
       ${dotHTML(q)}
-      <div class="info"><div class="nm">${esc(q.name)}${q.cpu ? ' 🤖' : ''}${q.skip ? ' 📑' : ''}${q.carDebt ? ' 🚗' : ''}</div>
+      <div class="info"><div class="nm">${esc(q.name)}${q.cpu ? ' 🤖' : ''}${q.skip ? ' 📑' : ''}${q.carDebt ? ' 🚗' : ''}${q.dues ? ' 👵' : ''}${q.onca != null ? ' 🐆' : ''}${q.marriedTo != null ? ' 💍' : ''}${q.held.map(id => ' ' + CARDS[id].ico).join('')}</div>
       <div class="sub">${owned(q).length} imóveis · ${owned(q).reduce((s, i) => s + props[i].stars, 0)} ⭐ · patrimônio ${fmt(netWorth(q))}</div></div>
       <span class="cash">${q.out ? 'falido' : fmt(q.money)}</span>
     </li>`).join('');
@@ -761,16 +1101,16 @@ function banner(text, color = '#17324d') {
   bannerT = setTimeout(() => b.classList.remove('show'), 1500);
 }
 function floatText(p, text, color) {
-  const v = p.ch.position.clone(); v.y += 1.7; v.project(camera);
+  const v = p.ch.position.clone(); v.y += 2.2; v.project(camera);
   const d = document.createElement('div');
   d.className = 'float'; d.textContent = text; d.style.color = color;
   d.style.left = (v.x * .5 + .5) * stage.clientWidth + 'px';
   d.style.top = (-v.y * .5 + .5) * stage.clientHeight + 'px';
   $('#stageWrap').appendChild(d); setTimeout(() => d.remove(), 1600);
 }
-function ask(question, options) {
+function ask(question, options, col = options.length > 2) {
   return new Promise(res => {
-    $('#prompt').innerHTML = `<div class="q">${question}</div><div class="btns">${options.map((o, k) =>
+    $('#prompt').innerHTML = `<div class="q">${question}</div><div class="btns${col ? ' col' : ''}">${options.map((o, k) =>
       `<button class="${k ? 'no' : ''}" data-k="${k}">${o}</button>`).join('')}</div>`;
     $('#prompt').querySelectorAll('button').forEach(b => b.onclick = () => { $('#prompt').innerHTML = ''; res(+b.dataset.k); });
   });
@@ -797,7 +1137,7 @@ renderer.domElement.addEventListener('pointermove', e => {
   const r = renderer.domElement.getBoundingClientRect();
   mouse.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
   ray.setFromCamera(mouse, camera);
-  const hit = ray.intersectObjects(tileMeshes)[0];
+  const hit = ray.intersectObjects([...tileMeshes, ...lotMeshes])[0];
   const tip = $('#tip');
   if (hit && players.length) {
     tip.textContent = tileInfo(hit.object.userData.i);
@@ -815,10 +1155,48 @@ function gain(p, v, why) {
   renderPanel();
 }
 // to: jogador, 'pot' (Fundo Brasil) ou null (banco)
-async function pay(p, v, to, why) {
+// o.card: pagamento causado por carta · o.rent: aluguel · o.noReverse: não aceita Carta reversa
+async function pay(p, v, to, why, o = {}) {
   if (p.out || v <= 0) return;
+  // 🐆 Amigo da onça: outro jogador paga a sua próxima despesa (até R$ 500)
+  if (p.onca != null) {
+    const h = players[p.onca];
+    if (!h || h.out) p.onca = null;
+    else if (h !== to) {
+      p.onca = null;
+      const c = Math.min(v, 500);
+      log(`🐆 ${esc(h.name)} é o amigo da onça e paga ${fmt(c)} da despesa de ${esc(p.name)}`);
+      await pay(h, c, to, `amigo da onça de ${p.name}`, { card: true, noReverse: true });
+      v -= c; renderPanel();
+      if (v <= 0) return;
+    }
+  }
+  // 🎩 Golpe de mestre: o banco paga até R$ 1.500 do próximo aluguel
+  if (o.rent && to && to !== 'pot' && heldIdx(p, 'golpe') >= 0) {
+    useHeld(p, 'golpe');
+    const c = Math.min(v, 1500);
+    to.money += c; floatText(to, '+' + fmt(c), 'var(--money)'); sfx.coin();
+    banner(`🎩 Golpe de mestre! O banco paga ${fmt(c)}`, '#8e24aa');
+    log(`🎩 ${esc(p.name)} usou <b>Golpe de mestre</b>: o banco pagou ${fmt(c)} do aluguel a ${esc(to.name)}`);
+    v -= c; renderPanel(); await sleep(700);
+    if (v <= 0) return;
+  }
+  // 🔁 Carta reversa: quem paga é o adversário (até R$ 800); não vale para aluguel
+  if (o.card && !o.rent && !o.noReverse && to && to !== 'pot' && !to.out && heldIdx(p, 'reversa') >= 0) {
+    const amt = Math.min(v, 800);
+    const use = p.cpu ? v >= 150 : (await ask(`🔁 ${esc(p.name)}, usar a <b>Carta reversa</b>? Em vez de pagar ${fmt(v)} a ${esc(to.name)}, é ${esc(to.name)} quem paga ${fmt(amt)} a você.`, ['Usar Carta reversa', 'Pagar normalmente'])) === 0;
+    if (use) {
+      useHeld(p, 'reversa'); sfx.card();
+      banner(`🔁 Carta reversa! ${to.name} paga ${p.name}`, '#8e24aa');
+      log(`🔁 ${esc(p.name)} usou <b>Carta reversa</b> contra ${esc(to.name)}`);
+      await pay(to, amt, p, `carta reversa de ${p.name}`, { card: true, noReverse: true });
+      return;
+    }
+  }
   if (p.money < v) {
-    if (!elimAllowed()) { await recovery(p, v, to, why); return; }
+    // proteção: ninguém é eliminado nos primeiros 2/3 da partida, e nenhuma carta elimina nos primeiros 60 minutos
+    const safe = !elimAllowed() || (o.card && elapsedMin() < CARD_SAFE_MIN);
+    if (safe) { await recovery(p, v, to, why); return; }
     await raiseFunds(p, v);
   }
   const paid = Math.min(v, p.money);
@@ -827,6 +1205,15 @@ async function pay(p, v, to, why) {
   if (to === 'pot') pot += paid;
   else if (to) { to.money += paid; floatText(to, '+' + fmt(paid), 'var(--money)'); }
   if (why) log(`💸 ${esc(p.name)} pagou ${fmt(paid)}${to && to !== 'pot' ? ' para ' + esc(to.name) : to === 'pot' ? ' ao Fundo Brasil' : ' ao banco'} (${why})`);
+  // 💍 Casou por interesse: metade do próximo aluguel recebido vai para o "cônjuge"
+  if (o.rent && to && to !== 'pot' && to.marriedTo != null) {
+    const s = players[to.marriedTo]; to.marriedTo = null;
+    if (s && !s.out && s !== to) {
+      const half = Math.round(paid / 2);
+      to.money -= half; s.money += half; floatText(s, '💍 +' + fmt(half), 'var(--money)');
+      log(`💍 ${esc(s.name)} ficou com ${fmt(half)}, metade do aluguel que ${esc(to.name)} recebeu`);
+    }
+  }
   renderPanel();
   await sleep(550);
   if (paid < v) await bankrupt(p);
@@ -842,7 +1229,7 @@ async function recovery(p, v, to, why) {
   } else log(`🛟 ${esc(p.name)} não conseguiu pagar ${fmt(v)} (${why}) e não tinha imóveis para entregar`);
   if (to === 'pot') pot += v;
   else if (to) { to.money += v; floatText(to, '+' + fmt(v), 'var(--money)'); }
-  p.carDebt = 0;
+  p.carDebt = 0; p.dues = 0; p.onca = null;
   p.money = RECOVERY_MONEY;
   floatText(p, '🛟 ' + fmt(RECOVERY_MONEY), '#1e40af');
   log(`🛟 Dívidas quitadas: ${esc(p.name)} recomeça com ${fmt(RECOVERY_MONEY)}`);
@@ -866,7 +1253,7 @@ async function bankrupt(p) {
   owned(p).forEach(i => { props[i].owner = null; props[i].stars = 0; updateCell(i); });
   const ch = p.ch;
   await tween(600, e => { ch.rotation.x = -e * Math.PI / 2; });
-  await tween(500, e => ch.scale.setScalar(.78 * (1 - e) + .001));
+  await tween(500, e => ch.scale.setScalar(CHAR_S * (1 - e) + .001));
   scene.remove(ch); renderPanel();
   const alive = players.filter(q => !q.out);
   if (alive.length === 1) finish(alive[0], 'é o último empresário de pé!');
@@ -876,7 +1263,7 @@ async function bankrupt(p) {
 async function addStar(p, i, why) {
   const st = props[i];
   st.stars = Math.min(MAX_STARS, st.stars + 1);
-  sfx.star(); constructionSign(i);
+  sfx.star(); constructionSign(i); focusOn(lotPos(i), 1800);
   await sleep(450); updateCell(i); flashCell(i);
   log(`⭐ ${esc(p.name)}: ${SPACES[i].n} agora tem ${starsTxt(st.stars)} (${why})`);
   renderPanel(); await sleep(650);
@@ -907,10 +1294,14 @@ async function offerStarPurchase(p) {
 // ---------- compra ----------
 async function buyProperty(p, i, price, why) {
   const st = props[i];
-  p.money -= price; st.owner = p.idx; st.stars = 0; updateCell(i); flashCell(i);
-  floatText(p, '-' + fmt(price), 'var(--bad)'); sfx.coin();
+  p.money -= price; st.owner = p.idx; st.stars = 0;
+  // o estabelecimento aparece no terreno, com poeira, e a câmera vai até ele
+  focusOn(lotPos(i)); puff(lotPos(i)); updateCell(i); flashCell(i);
+  if (price > 0) floatText(p, '-' + fmt(price), 'var(--bad)');
+  sfx.coin(); setTimeout(sfx.star, 250);
+  banner(`🏪 ${p.name} abriu: ${SPACES[i].n}!`, CATS[SPACES[i].g].color);
   log(`🏪 ${esc(p.name)} comprou <b>${SPACES[i].n}</b> por ${fmt(price)}${why ? ` (${why})` : ''}`);
-  renderPanel(); await sleep(650);
+  renderPanel(); await sleep(1400);
 }
 const freeProps = () => Object.keys(props).map(Number).filter(i => props[i].owner == null);
 
@@ -929,6 +1320,11 @@ async function passStart(p) {
     await sleep(400);
     await pay(p, 250, null, `parcela do carro, faltam ${p.carDebt}`);
   }
+  if (p.dues > 0 && !p.out) {
+    const v = p.dues; p.dues = 0;
+    await sleep(400);
+    await pay(p, v, null, 'a sogra ainda mora com você', { card: true });
+  }
 }
 async function moveSteps(p, n, dir = 1) { for (let k = 0; k < n; k++) await step(p, dir, 240); }
 async function goJam(p) {
@@ -939,79 +1335,461 @@ async function goJam(p) {
   log(`📑 ${esc(p.name)} ficou preso na Burocracia (perde a próxima rodada)`);
 }
 
-// ================== CARTAS MUDA BRASIL ==================
+// ================== CARTAS MUDA BRASIL: baralho de 50 cartas ==================
+const CARD_SAFE_MIN = 60;           // nenhuma carta elimina nos primeiros 60 minutos
+const CARD_PAY = { card: true };
+const alive = () => players.filter(q => !q.out);
+const opponents = p => alive().filter(q => q !== p);
+const richest = () => [...alive()].sort((a, b) => netWorth(b) - netWorth(a))[0];
+const poorest = () => [...alive()].sort((a, b) => netWorth(a) - netWorth(b))[0];
+const mostProps = () => [...alive()].sort((a, b) => owned(b).length - owned(a).length || netWorth(b) - netWorth(a))[0];
+const ownerIs = (name, p) => props[propIndex(name)].owner === p.idx;
+const starredOf = p => owned(p).filter(i => props[i].stars > 0);
+const ownerLabel = k => `${players[props[k].owner].name}: ${propLabel(k)}`;
+
+// despesas em estabelecimentos: paga ao dono; sem dono, ao banco; se for seu, metade ao banco
 async function payEstablishment(p, name, amount, why) {
   const i = propIndex(name), st = props[i];
-  if (st.owner == null) await pay(p, amount, null, `${why}, ${name} sem dono`);
-  else if (st.owner === p.idx) await pay(p, Math.round(amount / 2), null, `${why}, metade, pois o estabelecimento é seu`);
-  else await pay(p, amount, players[st.owner], `${why}, em ${name}`);
+  if (st.owner == null) await pay(p, amount, null, `${why}, ${name} sem dono`, CARD_PAY);
+  else if (st.owner === p.idx) await pay(p, Math.round(amount / 2), null, `${why}, metade, pois o estabelecimento é seu`, CARD_PAY);
+  else await pay(p, amount, players[st.owner], `${why}, em ${name}`, CARD_PAY);
 }
+async function pickPlayer(p, q, list, cpuPick) {
+  if (!list.length) return null;
+  if (list.length === 1) return list[0];
+  if (p.cpu) return cpuPick(list);
+  return list[await ask(q, list.map(o => `${dotHTML(o)} ${esc(o.name)}`))];
+}
+async function rollOne(p, label) {
+  $('#diceTxt').textContent = `🎲 ${label}…`;
+  const [v] = await rollDice(1);
+  $('#diceTxt').textContent = `🎲 ${label}: ${v}`;
+  log(`🎲 ${esc(p.name)} rolou ${v} (${label})`);
+  await sleep(600); return v;
+}
+// cartas guardadas: cada uma é usada uma única vez e depois volta ao baralho
+const heldIdx = (p, k) => p.held.findIndex(id => CARDS[id].hold === k);
+function useHeld(p, k) { const x = heldIdx(p, k); if (x < 0) return false; discard.push(p.held.splice(x, 1)[0]); renderPanel(); return true; }
+// 🗡️ Vingança: devolve uma carta usada diretamente contra você
+async function hostile(att, vic, label) {
+  if (heldIdx(vic, 'vinganca') < 0) return false;
+  const use = vic.cpu || (await ask(`🗡️ ${esc(vic.name)}, ${esc(att.name)} usou <b>${esc(label)}</b> contra você. Usar a carta Vingança e devolver o efeito?`, ['Usar Vingança', 'Não usar'])) === 0;
+  if (!use) return false;
+  useHeld(vic, 'vinganca'); sfx.siren();
+  banner(`🗡️ Vingança! ${vic.name} devolveu a carta`, '#8e24aa');
+  log(`🗡️ ${esc(vic.name)} usou <b>Vingança</b>: o efeito de “${esc(label)}” voltou para ${esc(att.name)}`);
+  await sleep(900); return true;
+}
+async function giveStar(p, why, n = 1) {
+  for (let k = 0; k < n; k++) {
+    const list = starable(p);
+    if (!list.length) { log(`⭐ ${esc(p.name)} não tem imóvel para receber estrela`); return false; }
+    const i = p.cpu ? bestStarTarget(list) : await chooseProp(`⭐ Escolha o imóvel que ganha a estrela${n > 1 ? ` (${k + 1} de ${n})` : ''}:`, list, propLabel, 'Dar estrela');
+    await addStar(p, i, why);
+  }
+  return true;
+}
+async function loseStar(owner, i, why) {
+  props[i].stars--; updateCell(i); flashCell(i); sfx.pay(); focusOn(lotPos(i), 1500);
+  log(`📉 ${SPACES[i].n} (${esc(owner.name)}) perdeu uma estrela: ${why} (${starsTxt(props[i].stars)})`);
+  renderPanel(); await sleep(700);
+}
+async function investCard(p, cost, label, win, test) {
+  if (p.money < cost) return log(`${label}: ${esc(p.name)} não tinha ${fmt(cost)} para investir`);
+  const go = p.cpu ? p.money > cost + 900 : (await ask(`${label}: investir ${fmt(cost)}?`, ['Investir', 'Não investir'])) === 0;
+  if (!go) return log(`${label}: ${esc(p.name)} preferiu não investir`);
+  await pay(p, cost, null, label, CARD_PAY);
+  const v = await rollOne(p, label);
+  if (test(v)) gain(p, win, `${label} deu certo`); else log(`${label}: ${esc(p.name)} perdeu o investimento`);
+}
+
+const K = (cat, t, d, run, x = {}) => ({ cat, t, d, run, ...x });
+const E = (cat, t, d, name, amt, why) => K(cat, t, d, p => payEstablishment(p, name, amt, why), { neg: true });
 const CARDS = [
-  { t: '🚗 Comprou um carro por impulso', d: 'Pague R$ 400 agora e R$ 250 nas próximas duas passagens pela Largada.',
-    run: async p => { await pay(p, 400, null, 'carro por impulso'); if (!p.out) { p.carDebt += 2; renderPanel(); } } },
-  { t: '🛒 Compra do mês com fome', d: 'Pague R$ 300 ao dono do supermercado.', run: p => payEstablishment(p, 'Supermercado', 300, 'compra do mês') },
-  { t: '🏥 Precisou de atendimento particular', d: 'Pague R$ 450 ao dono da clínica.', run: p => payEstablishment(p, 'Clínica particular', 450, 'atendimento particular') },
-  { t: '👟 Foi comprar uma meia…', d: 'Pague R$ 200 ao dono da loja de sapatos.', run: p => payEstablishment(p, 'Loja de sapatos', 200, 'foi comprar uma meia') },
-  { t: '🔧 O carro resolveu parar', d: 'Pague R$ 350 ao dono da oficina.', run: p => payEstablishment(p, 'Oficina mecânica', 350, 'carro quebrado') },
-  { t: '🏢 Virou empresário sem querer', d: 'Compre o imóvel livre mais barato pelo preço da tabela.',
-    run: async p => {
-      const free = freeProps().sort((a, b) => SPACES[a].price - SPACES[b].price);
-      if (!free.length) return log('🏢 Nenhum imóvel livre: nada acontece');
-      const i = free[0];
-      if (p.money < SPACES[i].price) return log(`🏢 ${esc(p.name)} não tinha ${fmt(SPACES[i].price)} para comprar ${SPACES[i].n}`);
-      await buyProperty(p, i, SPACES[i].price, 'virou empresário sem querer');
-    } },
-  { t: '🔨 Arrematou sem perceber', d: 'Compre um imóvel livre sorteado com 25% de desconto. Você paga no máximo R$ 1.500; o banco cobre o restante.',
-    run: async p => {
-      const free = freeProps();
-      if (!free.length) return log('🔨 Nenhum imóvel livre: nada acontece');
-      const i = free[Math.floor(Math.random() * free.length)];
-      const price = Math.min(Math.round(SPACES[i].price * .75), 1500);
-      if (p.money < price) return log(`🔨 ${esc(p.name)} não tinha ${fmt(price)} para arrematar ${SPACES[i].n}`);
-      await buyProperty(p, i, price, 'arrematou com desconto');
-    } },
-  { t: '💸 Caiu no golpe do investimento garantido', d: 'Pague R$ 500 ao banco.', run: p => pay(p, 500, null, 'golpe do investimento garantido') },
-  { t: '🎉 Seu negócio viralizou', d: 'Adicione uma estrela a um imóvel seu.',
-    run: async p => {
-      const list = starable(p);
-      if (!list.length) return log(`🎉 ${esc(p.name)} não tem imóvel para receber estrela`);
-      const i = p.cpu ? bestStarTarget(list) : await chooseProp('🎉 Escolha o imóvel que ganha a estrela:', list, propLabel, 'Dar estrela');
-      await addStar(p, i, 'negócio viralizou');
-    } },
-  { t: '🌟 Prêmio de melhor empresa', d: 'Escolha entre receber R$ 400 ou ganhar uma estrela.',
-    run: async p => {
-      const list = starable(p);
-      let star = false;
-      if (list.length) star = p.cpu ? SPACES[bestStarTarget(list)].price >= 1000 : (await ask('🌟 Qual prêmio você quer?', ['Ganhar estrela', 'Receber R$ 400'])) === 0;
-      if (!star) return gain(p, 400, 'prêmio de melhor empresa');
-      const i = p.cpu ? bestStarTarget(list) : await chooseProp('🌟 Escolha o imóvel que ganha a estrela:', list, propLabel, 'Dar estrela');
-      await addStar(p, i, 'prêmio de melhor empresa');
-    } },
-  { t: '📉 Péssima avaliação', d: 'Um imóvel seu perde uma estrela. Se não tiver estrelas, pague R$ 150 ao banco.',
-    run: async p => {
-      const list = owned(p).filter(i => props[i].stars > 0);
-      if (!list.length) return pay(p, 150, null, 'péssima avaliação');
-      const i = p.cpu ? [...list].sort((a, b) => SPACES[a].rent - SPACES[b].rent)[0] : await chooseProp('📉 Qual imóvel perde uma estrela?', list, propLabel, 'Confirmar');
-      props[i].stars--; updateCell(i); flashCell(i); sfx.pay();
-      log(`📉 ${SPACES[i].n} perdeu uma estrela (${starsTxt(props[i].stars)})`);
-      renderPanel(); await sleep(600);
-    } },
-  { t: '🥂 O mais rico banca a festa', d: 'O jogador com maior patrimônio paga R$ 100 a cada adversário.',
-    run: async () => {
-      const alive = players.filter(q => !q.out);
-      const rich = [...alive].sort((a, b) => netWorth(b) - netWorth(a))[0];
-      log(`🥂 ${esc(rich.name)} é o mais rico e banca a festa`);
-      for (const o of alive) if (o !== rich) await pay(rich, 100, o, 'bancou a festa');
-    } },
+  // ---------- 12 clássicas ----------
+  K('classica', '🚗 Comprou um carro por impulso', 'Pague R$ 400 agora e R$ 250 nas próximas duas passagens pela Largada.',
+    async p => { await pay(p, 400, null, 'carro por impulso', CARD_PAY); if (!p.out) { p.carDebt += 2; renderPanel(); } }, { neg: true }),
+  E('classica', '🛒 Compra do mês com fome', 'Pague R$ 300 ao dono do supermercado.', 'Supermercado', 300, 'compra do mês'),
+  E('classica', '🏥 Precisou de atendimento particular', 'Pague R$ 450 ao dono da clínica.', 'Clínica particular', 450, 'atendimento particular'),
+  E('classica', '👟 Foi comprar uma meia…', 'Pague R$ 200 ao dono da loja de sapatos.', 'Loja de sapatos', 200, 'foi comprar uma meia'),
+  E('classica', '🔧 O carro resolveu parar', 'Pague R$ 350 ao dono da oficina.', 'Oficina mecânica', 350, 'carro quebrado'),
+  K('classica', '🏢 Virou empresário sem querer', 'Compre o imóvel livre mais barato pelo preço da tabela.', async p => {
+    const free = freeProps().sort((a, b) => SPACES[a].price - SPACES[b].price);
+    if (!free.length) return log('🏢 Nenhum imóvel livre: nada acontece');
+    const i = free[0];
+    if (p.money < SPACES[i].price) return log(`🏢 ${esc(p.name)} não tinha ${fmt(SPACES[i].price)} para comprar ${SPACES[i].n}`);
+    await buyProperty(p, i, SPACES[i].price, 'virou empresário sem querer');
+  }),
+  K('classica', '🔨 Arrematou sem perceber', 'Compre um imóvel livre sorteado com 25% de desconto. Você paga no máximo R$ 1.500; o banco cobre o restante.', async p => {
+    const free = freeProps();
+    if (!free.length) return log('🔨 Nenhum imóvel livre: nada acontece');
+    const i = free[Math.floor(Math.random() * free.length)];
+    const price = Math.min(Math.round(SPACES[i].price * .75), 1500);
+    if (p.money < price) return log(`🔨 ${esc(p.name)} não tinha ${fmt(price)} para arrematar ${SPACES[i].n}`);
+    await buyProperty(p, i, price, 'arrematou com desconto');
+  }),
+  K('classica', '💸 Caiu no golpe do investimento garantido', 'Pague R$ 500 ao banco.', p => pay(p, 500, null, 'golpe do investimento garantido', CARD_PAY), { neg: true }),
+  K('classica', '🎉 Seu negócio viralizou', 'Adicione uma estrela a um imóvel seu.', p => giveStar(p, 'negócio viralizou')),
+  K('classica', '🌟 Prêmio de melhor empresa', 'Escolha entre receber R$ 400 ou ganhar uma estrela.', async p => {
+    const list = starable(p);
+    let star = false;
+    if (list.length) star = p.cpu ? SPACES[bestStarTarget(list)].price >= 1000 : (await ask('🌟 Qual prêmio você quer?', ['Ganhar estrela', 'Receber R$ 400'])) === 0;
+    if (star) await giveStar(p, 'prêmio de melhor empresa'); else gain(p, 400, 'prêmio de melhor empresa');
+  }),
+  K('classica', '📉 Péssima avaliação', 'Um imóvel seu perde uma estrela. Se não tiver estrelas, pague R$ 150 ao banco.', async p => {
+    const list = starredOf(p);
+    if (!list.length) return pay(p, 150, null, 'péssima avaliação', CARD_PAY);
+    const i = p.cpu ? [...list].sort((a, b) => SPACES[a].rent - SPACES[b].rent)[0] : await chooseProp('📉 Qual imóvel perde uma estrela?', list, propLabel, 'Confirmar');
+    await loseStar(p, i, 'péssima avaliação');
+  }, { neg: true }),
+  K('classica', '🥂 O mais rico banca a festa', 'O jogador com maior patrimônio paga R$ 100 a cada adversário.', async () => {
+    const rich = richest();
+    log(`🥂 ${esc(rich.name)} é o mais rico e banca a festa`);
+    for (const o of opponents(rich)) await pay(rich, 100, o, 'bancou a festa', CARD_PAY);
+  }, { neg: p => richest() === p }),
+
+  // ---------- 10 de caos ----------
+  K('caos', '💍 Casou por interesse', 'Escolha um jogador: você fica com 50% do próximo aluguel que ele receber.', async p => {
+    const o = await pickPlayer(p, '💍 Casar por interesse com quem?', opponents(p), l => [...l].sort((a, b) => owned(b).length - owned(a).length)[0]);
+    if (!o) return;
+    if (await hostile(p, o, 'Casou por interesse')) { p.marriedTo = o.idx; log(`💍 Virou o jogo: ${esc(o.name)} fica com metade do próximo aluguel que ${esc(p.name)} receber`); }
+    else { o.marriedTo = p.idx; log(`💍 ${esc(p.name)} vai ficar com 50% do próximo aluguel que ${esc(o.name)} receber`); }
+    renderPanel();
+  }),
+  K('caos', '💔 Divórcio milionário', 'Pague R$ 600 a um adversário à sua escolha.', async p => {
+    const o = await pickPlayer(p, '💔 Quem recebe os R$ 600 do divórcio?', opponents(p), l => [...l].sort((a, b) => netWorth(a) - netWorth(b))[0]);
+    if (o) await pay(p, 600, o, 'divórcio milionário', CARD_PAY);
+  }, { neg: true }),
+  K('caos', '👵 Sua sogra veio morar com você', 'Pague R$ 300 agora e mais R$ 200 na próxima passagem pela Largada.', async p => {
+    await pay(p, 300, null, 'a sogra veio morar com você', CARD_PAY);
+    if (!p.out) { p.dues = (p.dues || 0) + 200; renderPanel(); }
+  }, { neg: true }),
+  K('caos', '🐆 Amigo da onça', 'Escolha um adversário: ele paga a sua próxima despesa obrigatória, até R$ 500.', async p => {
+    const o = await pickPlayer(p, '🐆 Quem vai pagar a sua próxima despesa?', opponents(p), l => [...l].sort((a, b) => b.money - a.money)[0]);
+    if (!o) return;
+    if (await hostile(p, o, 'Amigo da onça')) { o.onca = p.idx; log(`🐆 Virou o jogo: ${esc(p.name)} vai pagar a próxima despesa de ${esc(o.name)} (até R$ 500)`); }
+    else { p.onca = o.idx; log(`🐆 ${esc(o.name)} vai pagar a próxima despesa de ${esc(p.name)} (até R$ 500)`); }
+    renderPanel();
+  }),
+  K('caos', '🍾 Rei do camarote', 'Pague R$ 150 a cada adversário.', async p => {
+    for (const o of opponents(p)) { if (p.out) break; await pay(p, 150, o, 'rei do camarote', CARD_PAY); }
+  }, { neg: true }),
+  K('caos', '📱 Você virou meme nacional', 'Cada adversário paga R$ 100 para você.', async p => {
+    for (const o of opponents(p)) {
+      if (p.out) break;
+      if (await hostile(p, o, 'Você virou meme nacional')) await pay(p, 100, o, 'meme devolvido com Vingança', CARD_PAY);
+      else await pay(o, 100, p, `${p.name} virou meme nacional`, CARD_PAY);
+    }
+  }),
+  K('caos', '🗣️ Fofoqueiro profissional', 'Um imóvel de um adversário, à sua escolha, perde uma estrela. Se ninguém tiver estrelas, nada acontece.', async p => {
+    const list = opponents(p).flatMap(o => starredOf(o));
+    if (!list.length) return log('🗣️ Nenhum adversário tem estrelas: a fofoca não pegou');
+    const i = p.cpu ? bestStarTarget(list) : await chooseProp('🗣️ Qual imóvel vai perder uma estrela?', list, ownerLabel, 'Espalhar a fofoca');
+    const vic = players[props[i].owner];
+    if (await hostile(p, vic, 'Fofoqueiro profissional')) {
+      const mine = starredOf(p);
+      if (!mine.length) return log(`🗣️ A fofoca voltou, mas ${esc(p.name)} não tinha estrelas para perder`);
+      return loseStar(p, bestStarTarget(mine), 'a fofoca voltou');
+    }
+    await loseStar(vic, i, `fofoca de ${p.name}`);
+  }),
+  K('caos', '🪑 Dança das cadeiras', 'Todos trocam de lugar com o próximo jogador, sem ativar as casas.', async () => {
+    const l = alive(); if (l.length < 2) return;
+    const pos = l.map(q => q.pos);
+    l.forEach((q, k) => { q.pos = pos[(k + 1) % l.length]; });
+    sfx.hop();
+    await Promise.all(l.map(q => walkTo(q, slotFor(q), 1000, 3, 1)));
+    log('🪑 Dança das cadeiras: todo mundo trocou de lugar!');
+  }),
+  K('caos', '✊ Inimigo do capitalismo', 'O jogador mais rico paga R$ 800 ao mais pobre.', async () => {
+    const r = richest(), q = poorest();
+    if (r === q) return;
+    log(`✊ ${esc(r.name)} é o mais rico e paga ${esc(q.name)}, o mais pobre`);
+    await pay(r, 800, q, 'inimigo do capitalismo', CARD_PAY);
+  }, { neg: p => richest() === p }),
+  K('caos', '🎭 Falso milionário', 'Pague R$ 500 ao banco.', p => pay(p, 500, null, 'falso milionário', CARD_PAY), { neg: true }),
+
+  // ---------- 12 de estabelecimentos ----------
+  K('estab', '🪳 Barata no hambúrguer', 'A hamburgueria perde uma estrela. Se não tiver estrelas, o dono paga R$ 300 ao banco.', async () => {
+    const i = propIndex('Hamburgueria'), st = props[i];
+    if (st.owner == null) return log('🪳 A hamburgueria não tem dono: a vigilância só deu uma bronca');
+    const o = players[st.owner];
+    if (st.stars > 0) await loseStar(o, i, 'barata no hambúrguer');
+    else await pay(o, 300, null, 'barata no hambúrguer', CARD_PAY);
+  }, { neg: p => ownerIs('Hamburgueria', p) }),
+  E('estab', '🐶 Seu cachorro comeu o sofá', 'Pague R$ 350 ao dono do pet shop.', 'Pet shop', 350, 'o cachorro aprontou'),
+  E('estab', '✂️ Era só para aparar as pontinhas', 'Pague R$ 250 ao dono do salão de beleza.', 'Salão de beleza', 250, 'só as pontinhas'),
+  E('estab', '🏋️ Pagou a academia e nunca foi', 'Pague R$ 300 ao dono da academia.', 'Academia', 300, 'mensalidade da academia'),
+  E('estab', '📱 Comprou celular só para ostentar', 'Pague R$ 600 ao dono da loja de eletrônicos.', 'Loja de eletrônicos', 600, 'celular para ostentar'),
+  E('estab', '🍽️ Pediu o prato mais caro do cardápio', 'Pague R$ 500 ao dono do restaurante.', 'Restaurante', 500, 'prato mais caro'),
+  E('estab', '💐 Esqueceu o aniversário de namoro', 'Pague R$ 200 ao dono da floricultura.', 'Floricultura', 200, 'aniversário de namoro'),
+  E('estab', '🏨 Lua de mel sozinho', 'Pague R$ 700 ao dono do hotel de luxo.', 'Hotel de luxo', 700, 'lua de mel sozinho'),
+  E('estab', '🛍️ Foi ao shopping só para olhar', 'Pague R$ 600 ao dono do shopping center.', 'Shopping center', 600, 'era só para olhar'),
+  E('estab', '🤖 A IA roubou seu emprego', 'Pague R$ 400 ao dono da empresa de tecnologia.', 'Empresa de tecnologia', 400, 'a IA roubou seu emprego'),
+  K('estab', '🥖 Pão virou artigo de luxo', 'O dono da padaria recebe R$ 150 de cada adversário.', async () => {
+    const i = propIndex('Padaria'), st = props[i];
+    if (st.owner == null) return log('🥖 A padaria não tem dono: ninguém lucrou com o pão caro');
+    const o = players[st.owner];
+    for (const q of opponents(o)) await pay(q, 150, o, 'pão virou artigo de luxo', CARD_PAY);
+  }, { neg: p => props[propIndex('Padaria')].owner != null && !ownerIs('Padaria', p) }),
+  E('estab', '🚘 Carro novo para impressionar o ex', 'Pague R$ 800 ao dono da concessionária.', 'Concessionária', 800, 'impressionar o ex'),
+
+  // ---------- 8 de risco ----------
+  K('risco', '🥚 Vendedor de ovo', 'Invista R$ 300 e role um dado: de 1 a 3 você perde o investimento; de 4 a 6 recebe R$ 900.',
+    p => investCard(p, 300, '🥚 Vendedor de ovo', 900, v => v >= 4)),
+  K('risco', '🔮 Vidente', 'Pague R$ 200 e tire outra carta. Se ela for negativa, você a ignora.', async (p, dice, depth) => {
+    await pay(p, 200, null, 'consulta com a vidente', CARD_PAY);
+    if (!p.out) await playCard(p, drawFromDeck(), dice, { ignoreNeg: true, depth: depth + 1 });
+  }),
+  K('risco', '🧳 Mala misteriosa', 'Role um dado: 1 ou 2, pague R$ 600; 3 ou 4, receba R$ 300; 5 ou 6, receba R$ 1.000.', async p => {
+    const v = await rollOne(p, '🧳 Mala misteriosa');
+    if (v <= 2) await pay(p, 600, null, 'a mala misteriosa era uma dívida', CARD_PAY);
+    else gain(p, v <= 4 ? 300 : 1000, 'mala misteriosa');
+  }),
+  K('risco', '💰 Dinheiro ou patrimônio?', 'Escolha: receber R$ 500 ou ganhar uma estrela grátis.', async p => {
+    const list = starable(p);
+    let star = false;
+    if (list.length) star = p.cpu ? SPACES[bestStarTarget(list)].price >= 1100 : (await ask('💰 Dinheiro ou patrimônio?', ['Estrela grátis', 'Receber R$ 500'])) === 0;
+    if (star) await giveStar(p, 'escolheu patrimônio'); else gain(p, 500, 'escolheu dinheiro');
+  }),
+  K('risco', '📊 Investimento duvidoso', 'Invista R$ 500 e role um dado: número par, receba R$ 1.500; ímpar, perde tudo.',
+    p => investCard(p, 500, '📊 Investimento duvidoso', 1500, v => v % 2 === 0)),
+  K('risco', '🔴 Botão vermelho', 'Aperte o botão e role um dado: de 1 a 3, pague R$ 500; de 4 a 6, receba R$ 1.000.', async p => {
+    const v = await rollOne(p, '🔴 Botão vermelho');
+    if (v <= 3) await pay(p, 500, null, 'o botão vermelho deu errado', CARD_PAY); else gain(p, 1000, 'botão vermelho');
+  }),
+  K('risco', '😏 Proposta indecente', 'Ofereça R$ 500 por uma estrela de um adversário. Se ele aceitar, a estrela passa para um imóvel seu.', async p => {
+    const list = opponents(p).flatMap(o => starredOf(o));
+    if (!starable(p).length || !list.length || p.money < 500) return log('😏 Não deu para fazer a proposta (faltam estrelas, imóvel ou dinheiro)');
+    let i;
+    if (p.cpu) i = bestStarTarget(list);
+    else { i = await chooseProp('😏 Qual estrela você quer comprar por R$ 500?', list, ownerLabel, 'Fazer proposta', 'Desistir'); if (i < 0) return log(`😏 ${esc(p.name)} desistiu da proposta`); }
+    const o = players[props[i].owner];
+    const ok = o.cpu ? 500 > starCost(SPACES[i]) : (await ask(`😏 ${esc(o.name)}, ${esc(p.name)} oferece R$ 500 por uma estrela de <b>${SPACES[i].n}</b>. Aceita?`, ['Aceitar', 'Recusar'])) === 0;
+    if (!ok) return log(`😏 ${esc(o.name)} recusou a proposta indecente`);
+    await pay(p, 500, o, 'proposta indecente aceita');
+    await loseStar(o, i, 'vendida na proposta indecente');
+    const mine = starable(p); if (!mine.length) return;
+    const j = p.cpu ? bestStarTarget(mine) : await chooseProp('😏 Qual imóvel seu recebe a estrela?', mine, propLabel, 'Colocar estrela');
+    await addStar(p, j, 'estrela comprada na proposta indecente');
+  }),
+  K('risco', '🕵️ Informação privilegiada', 'Veja as próximas 3 cartas, escolha uma para usar agora e devolva as outras para o fundo do baralho.', async (p, dice, depth) => {
+    if (deck.length < 3) { deck.push(...shuffle(discard)); discard = []; }
+    const peek = deck.splice(0, 3);
+    if (!peek.length) return;
+    let k;
+    if (p.cpu) { k = peek.findIndex(id => !isNeg(CARDS[id], p)); if (k < 0) k = 0; }
+    else k = await ask('🕵️ Você espiou as próximas cartas. Qual vai usar agora?', peek.map(id => esc(CARDS[id].t)), true);
+    const chosen = peek.splice(k, 1)[0];
+    deck.push(...peek);
+    log(`🕵️ ${esc(p.name)} espiou 3 cartas e escolheu uma; as outras foram para o fundo do baralho`);
+    await playCard(p, chosen, dice, { depth: depth + 1 });
+  }),
+
+  // ---------- 8 raras (uma de cada no baralho) ----------
+  K('rara', '🌍 O mundo girou', 'Troque um imóvel seu por um de um adversário, com as estrelas. A diferença de valor deve ser de até R$ 800.', async p => {
+    const mine = owned(p), theirs = opponents(p).flatMap(o => owned(o)), pairs = [];
+    mine.forEach(a => theirs.forEach(b => { if (Math.abs(propValue(a) - propValue(b)) <= 800) pairs.push([a, b]); }));
+    if (!pairs.length) return log('🌍 Nenhuma troca possível (faltam imóveis ou a diferença passa de R$ 800)');
+    let a, b;
+    if (p.cpu) {
+      [a, b] = [...pairs].sort((x, y) => (propValue(y[1]) - propValue(y[0])) - (propValue(x[1]) - propValue(x[0])))[0];
+      if (propValue(b) <= propValue(a)) return log(`🌍 ${esc(p.name)} preferiu não trocar`);
+    } else {
+      a = await chooseProp('🌍 Qual imóvel seu entra na troca?', [...new Set(pairs.map(x => x[0]))], propLabel, 'Escolher', 'Não trocar');
+      if (a < 0) return log(`🌍 ${esc(p.name)} preferiu não trocar`);
+      b = await chooseProp('🌍 Por qual imóvel de adversário?', pairs.filter(x => x[0] === a).map(x => x[1]), ownerLabel, 'Trocar');
+    }
+    const o = players[props[b].owner];
+    props[a].owner = o.idx; props[b].owner = p.idx;
+    puff(lotPos(a)); puff(lotPos(b)); updateCell(a); updateCell(b); flashCell(a); flashCell(b); focusOn(lotPos(b));
+    log(`🌍 ${esc(p.name)} trocou <b>${SPACES[a].n}</b> por <b>${SPACES[b].n}</b> de ${esc(o.name)}`);
+    renderPanel(); await sleep(1300);
+  }),
+  K('rara', '🌪️ Crise mundial', 'Todos pagam ao banco 10% do dinheiro que têm (no máximo R$ 800).', async () => {
+    for (const q of alive()) { const v = Math.min(800, Math.round(q.money * .1)); if (v > 0) await pay(q, v, null, 'crise mundial', CARD_PAY); }
+  }, { neg: true }),
+  K('rara', '🎩 Golpe de mestre', 'Guarde esta carta. O banco paga até R$ 1.500 do seu próximo aluguel.', null, { hold: 'golpe', ico: '🎩' }),
+  K('rara', '🚔 Operação Federal', 'O jogador com mais imóveis paga ao banco R$ 150 por imóvel (no máximo R$ 1.200).', async () => {
+    const t = mostProps(), n = owned(t).length;
+    if (!n) return log('🚔 Ninguém tem imóveis: a operação não encontrou nada');
+    sfx.siren(); log(`🚔 A Operação Federal bateu na porta de ${esc(t.name)} (${n} imóveis)`);
+    await pay(t, Math.min(1200, n * 150), null, 'Operação Federal', CARD_PAY);
+  }, { neg: p => owned(mostProps()).length > 0 && mostProps() === p }),
+  K('rara', '📜 Herdeiro secreto', 'Ganhe de graça o imóvel livre mais barato. Se não houver imóvel livre, receba R$ 1.200.', async p => {
+    const free = freeProps().sort((a, b) => SPACES[a].price - SPACES[b].price);
+    if (!free.length) return gain(p, 1200, 'herança do herdeiro secreto');
+    await buyProperty(p, free[0], 0, 'herança do herdeiro secreto');
+  }),
+  K('rara', '🗡️ Vingança', 'Guarde esta carta. Quando um adversário usar uma carta diretamente contra você, o efeito volta para ele.', null, { hold: 'vinganca', ico: '🗡️' }),
+  K('rara', '👑 Imperador', 'Ganhe duas estrelas grátis nos seus imóveis.', p => giveStar(p, 'Imperador', 2)),
+  K('rara', '🔁 Carta reversa', 'Guarde esta carta. Quando uma carta mandar você pagar um adversário, é ele quem paga você (até R$ 800). Não vale para aluguel.', null, { hold: 'reversa', ico: '🔁' }),
 ];
-async function drawCard(p, dice) {
-  const card = CARDS[Math.floor(Math.random() * CARDS.length)];
-  sfx.card(); $('#cardTitle').textContent = card.t; $('#cardText').textContent = card.d;
-  const box = $('#cardBox'); box.style.display = 'grid';
-  const c = box.querySelector('.card'); c.style.animation = 'none'; void c.offsetWidth; c.style.animation = '';
-  log(`🔄 ${esc(p.name)}: <b>${card.t}</b>. ${card.d}`);
-  await sleep(2300); box.style.display = 'none';
-  await card.run(p, dice);
+const isNeg = (c, p) => typeof c.neg === 'function' ? c.neg(p) : !!c.neg;
+
+// ---------- baralho ----------
+let deck = [], discard = [], forcedCard = null;
+function shuffle(a) { a = [...a]; for (let k = a.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [a[k], a[j]] = [a[j], a[k]]; } return a; }
+function resetDeck() { deck = shuffle(CARDS.map((c, k) => k)); discard = []; }
+function drawFromDeck() {
+  if (forcedCard != null) {
+    const id = forcedCard; forcedCard = null;
+    [deck, discard].forEach(a => { const x = a.indexOf(id); if (x >= 0) a.splice(x, 1); });
+    return id;
+  }
+  if (!deck.length) { deck = shuffle(discard); discard = []; }
+  return deck.shift();
+}
+async function playCard(p, id, dice, o = {}) {
+  const c = CARDS[id];
+  const ignored = o.ignoreNeg && isNeg(c, p);
+  await showCard(p, c, ignored ? '🔮 A vidente avisou: carta negativa! Você ignora o efeito.' : c.hold ? '📥 Esta carta fica guardada com você e vale uma única vez.' : '');
+  log(`🔄 ${esc(p.name)}: <b>${c.t}</b>. ${c.d}${ignored ? ' <i>(ignorada graças à vidente)</i>' : ''}`);
+  if (ignored) { discard.push(id); return; }
+  if (c.hold) { p.held.push(id); renderPanel(); return; }
+  discard.push(id);
+  await c.run(p, dice, o.depth || 0);
+}
+async function drawCard(p, dice) { await playCard(p, drawFromDeck(), dice); }
+
+// ---------- carta 3D: aparece numa camada própria, por cima do tabuleiro ----------
+sfx.whoosh = () => beep(220, .35, 'sawtooth', .025, 700);
+sfx.impact = () => { beep(110, .4, 'square', .06, -50); setTimeout(() => beep(1319, .25, 'triangle', .05), 60); setTimeout(() => beep(1760, .3, 'triangle', .04), 160); };
+const cardStage = $('#cardStage'), cardPanel = $('#effectPanel');
+const cRen = new THREE.WebGLRenderer({ canvas: $('#cardCanvas'), antialias: true, alpha: true });
+cRen.setPixelRatio(Math.min(devicePixelRatio, 2)); cRen.outputColorSpace = THREE.SRGBColorSpace; cRen.setClearColor(0x000000, 0);
+const cScene = new THREE.Scene();
+const cCam = new THREE.PerspectiveCamera(35, 1, .1, 100); cCam.position.set(0, 0, 10);
+cScene.add(new THREE.AmbientLight('#ffffff', 1.3));
+const cKey = new THREE.DirectionalLight('#fff6e0', 2.2); cKey.position.set(3, 4, 7); cScene.add(cKey);
+const cGlow = new THREE.PointLight('#ffd54f', 0, 12); cGlow.position.set(0, 0, 3); cScene.add(cGlow);
+const CW = 2.4, CH = 3.4, CR = .2, CD = .07;
+function rrShape(w, h, r) {
+  const s = new THREE.Shape(), x = -w / 2, y = -h / 2;
+  s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.quadraticCurveTo(x + w, y, x + w, y + r); s.lineTo(x + w, y + h - r);
+  s.quadraticCurveTo(x + w, y + h, x + w - r, y + h); s.lineTo(x + r, y + h); s.quadraticCurveTo(x, y + h, x, y + h - r);
+  s.lineTo(x, y + r); s.quadraticCurveTo(x, y, x + r, y);
+  return s;
+}
+function faceGeo() {
+  const g = new THREE.ShapeGeometry(rrShape(CW, CH, CR), 8), p = g.attributes.position, uv = g.attributes.uv;
+  for (let k = 0; k < p.count; k++) uv.setXY(k, p.getX(k) / CW + .5, p.getY(k) / CH + .5);
+  return g;
+}
+const frontCanvas = document.createElement('canvas'); frontCanvas.width = CARD_W; frontCanvas.height = CARD_H;
+const frontTex = new THREE.CanvasTexture(frontCanvas); frontTex.colorSpace = THREE.SRGBColorSpace; frontTex.anisotropy = 8;
+const backTex = canvasTex(CARD_W, CARD_H, drawCardBack);
+const card3 = new THREE.Group(); cScene.add(card3);
+const cardEdge = new THREE.Mesh(new THREE.ExtrudeGeometry(rrShape(CW, CH, CR), { depth: CD, bevelEnabled: false, curveSegments: 8 }), new THREE.MeshStandardMaterial({ color: '#e2b23c', metalness: .8, roughness: .3 }));
+cardEdge.position.z = -CD / 2; card3.add(cardEdge);
+const frontMat = new THREE.MeshStandardMaterial({ map: frontTex, roughness: .45, emissive: '#ffffff', emissiveMap: frontTex, emissiveIntensity: 0 });
+const cardFront = new THREE.Mesh(faceGeo(), frontMat); cardFront.position.z = CD / 2 + .002; card3.add(cardFront);
+const cardBack = new THREE.Mesh(faceGeo(), new THREE.MeshStandardMaterial({ map: backTex, roughness: .45 })); cardBack.rotation.y = Math.PI; cardBack.position.z = -CD / 2 - .002; card3.add(cardBack);
+const glareTex = canvasTex(256, 16, (g, w, h) => {
+  const gr = g.createLinearGradient(0, 0, w, 0);
+  gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(.4, 'rgba(255,255,255,0)'); gr.addColorStop(.5, 'rgba(255,255,255,.95)'); gr.addColorStop(.6, 'rgba(255,255,255,0)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, w, h);
+});
+glareTex.center.set(.5, .5); glareTex.rotation = -.5;
+const glare = new THREE.Mesh(faceGeo(), new THREE.MeshBasicMaterial({ map: glareTex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0 }));
+glare.position.z = CD / 2 + .006; card3.add(glare);
+const raysTex = canvasTex(512, 512, (g, w) => {
+  const c = w / 2;
+  for (let k = 0; k < 32; k++) {
+    const a0 = k / 32 * Math.PI * 2, a1 = a0 + Math.PI / (k % 2 ? 48 : 30);
+    const gr = g.createRadialGradient(c, c, 10, c, c, c); gr.addColorStop(0, 'rgba(255,214,90,.9)'); gr.addColorStop(1, 'rgba(255,200,60,0)');
+    g.fillStyle = gr; g.beginPath(); g.moveTo(c, c); g.arc(c, c, c, a0, a1); g.closePath(); g.fill();
+  }
+});
+const rays = new THREE.Mesh(new THREE.PlaneGeometry(13, 13), new THREE.MeshBasicMaterial({ map: raysTex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0 }));
+cScene.add(rays);
+const rings = [2.3, 2.8].map((r, k) => { const m = new THREE.Mesh(new THREE.TorusGeometry(r, .03, 6, 90), new THREE.MeshBasicMaterial({ color: k ? '#ffb300' : '#ffe082', transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false })); m.rotation.x = 1.25; cScene.add(m); return m; });
+const SPK = 90, spkPos = new Float32Array(SPK * 3), spkVel = [];
+const spkGeo = new THREE.BufferGeometry(); spkGeo.setAttribute('position', new THREE.BufferAttribute(spkPos, 3));
+const dotTex = canvasTex(64, 64, (g) => { const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.3, 'rgba(255,220,120,1)'); gr.addColorStop(1, 'rgba(255,180,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); });
+const sparks = new THREE.Points(spkGeo, new THREE.PointsMaterial({ map: dotTex, size: .3, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0 }));
+cScene.add(sparks);
+let cardActive = false, cardIdle = false, spkT = 0;
+const cardBase = new THREE.Vector3();
+function burst() {
+  for (let k = 0; k < SPK; k++) { spkPos.set([0, 0, .2], k * 3); const a = Math.random() * 6.28, s = 3 + Math.random() * 5; spkVel[k] = [Math.cos(a) * s, Math.sin(a) * s, (Math.random() - .5) * 4]; }
+  spkGeo.attributes.position.needsUpdate = true; spkT = 1;
+}
+function cardResize() { const w = innerWidth, h = innerHeight; cRen.setSize(w, h, false); cCam.aspect = w / h; cCam.updateProjectionMatrix(); }
+function cardTick(dt, t) {
+  if (spkT > 0) {
+    spkT = Math.max(0, spkT - dt * .8);
+    for (let k = 0; k < SPK; k++) { const v = spkVel[k]; spkPos[k * 3] += v[0] * dt; spkPos[k * 3 + 1] += v[1] * dt; spkPos[k * 3 + 2] += v[2] * dt; v[1] -= 5 * dt; }
+    spkGeo.attributes.position.needsUpdate = true;
+  }
+  sparks.material.opacity = spkT;
+  rays.rotation.z = t * .25; rings[0].rotation.z = t * 1.2; rings[1].rotation.z = -t * .9;
+  if (cardIdle) { card3.position.y = cardBase.y + Math.sin(t * 1.6) * .06; card3.rotation.x = Math.sin(t * 1.1) * .05; }
+}
+async function showCard(p, c, note) {
+  const cat = CARD_CATS[c.cat];
+  drawCardFront(frontCanvas.getContext('2d'), c); frontTex.needsUpdate = true;
+  $('#cardCat').textContent = 'MUDA BRASIL · ' + cat.label.toUpperCase();
+  $('#cardCat').style.background = cat.color;
+  $('#cardWho').innerHTML = `${dotHTML(p)} ${esc(p.name)} tirou a carta`;
+  $('#cardTitle').textContent = c.t; $('#cardText').textContent = c.d; $('#cardNote').textContent = note || '';
+  const vertical = innerWidth < 760 || innerWidth < innerHeight * .9;
+  cardPanel.classList.remove('show'); cardPanel.classList.toggle('v', vertical);
+  cardStage.style.display = 'block'; cardResize(); cardActive = true; cardIdle = false;
+  rays.material.opacity = 0; rays.position.set(0, 0, -1.5); rays.scale.setScalar(.6);
+  rings.forEach(r => { r.material.opacity = 0; r.position.set(0, 0, 0); });
+  glare.material.opacity = 0; frontMat.emissiveIntensity = 0; cGlow.intensity = 0;
+  card3.scale.setScalar(1); card3.position.set(0, -4.5, -12); card3.rotation.set(-1.4, Math.PI, .3);
+  const step = $('#cardStep');
+  // 1) a carta vira em direção à câmera (mostrando o verso)
+  step.textContent = '1 · A carta vem até você';
+  sfx.card();
+  await tween(750, e => { card3.position.set(0, -4.5 * (1 - e), -12 * (1 - e)); card3.rotation.set(-1.4 * (1 - e), Math.PI, .3 * (1 - e)); }, easeOut);
+  // 2) gira e revela a frente, com um brilho passando
+  step.textContent = '2 · Gira e revela';
+  sfx.whoosh();
+  await tween(1100, (e, t) => {
+    card3.rotation.y = Math.PI + e * Math.PI * 3;
+    card3.scale.setScalar(1 + Math.sin(t * Math.PI) * .12);
+    const gt = (t - .55) / .45;
+    if (gt > 0) { glare.material.opacity = Math.sin(gt * Math.PI); glareTex.offset.x = .9 - gt * 1.8; }
+    cGlow.intensity = t * 3;
+  }, easeOut);
+  glare.material.opacity = 0;
+  // 3) impacto: raios, anéis e faíscas
+  step.textContent = '3 · Impacto!';
+  sfx.impact(); burst();
+  await tween(650, (e, t) => {
+    card3.scale.setScalar(1 + Math.sin(t * Math.PI) * .2);
+    frontMat.emissiveIntensity = (1 - t) * .9;
+    const a = Math.min(1, t * 3);
+    rays.material.opacity = a * .4; rings.forEach(r => { r.material.opacity = a * .8; });
+    rays.scale.setScalar(.6 + e * .6);
+  });
+  // 4) a carta vai para o lado e o painel com o efeito aparece
+  step.textContent = '4 · O efeito da carta';
+  const to = vertical ? new THREE.Vector3(0, 1.15, 0) : new THREE.Vector3(-1.75, 0, 0), s1 = vertical ? .7 : 1;
+  cardPanel.classList.add('show');
+  await tween(500, e => {
+    card3.position.copy(to).multiplyScalar(e); card3.scale.setScalar(1 + (s1 - 1) * e);
+    card3.rotation.y = 4 * Math.PI + (vertical ? 0 : .25) * e;
+    rays.position.set(to.x * e, to.y * e, -1.5); rings.forEach(r => r.position.copy(to).multiplyScalar(e));
+  }, easeOut);
+  cardBase.copy(to); cardIdle = true;
+  // espera o jogador (o computador continua sozinho)
+  await new Promise(res => {
+    const ok = $('#cardOk'); let done = false;
+    const fin = () => { if (done) return; done = true; ok.onclick = null; res(); };
+    ok.onclick = fin; ok.focus({ preventScroll: true });
+    if (p.cpu) setTimeout(fin, 2800);
+  });
+  cardIdle = false; cardPanel.classList.remove('show'); step.textContent = '';
+  const p0 = card3.position.clone(), sc = card3.scale.x;
+  await tween(380, e => {
+    card3.position.set(p0.x, p0.y + e * 1.5, p0.z - e * 6); card3.scale.setScalar(sc * (1 - e * .7));
+    rays.material.opacity = .4 * (1 - e); rings.forEach(r => { r.material.opacity = .8 * (1 - e); }); cGlow.intensity = 3 * (1 - e);
+  });
+  cardStage.style.display = 'none'; cardActive = false;
 }
 
 // ================== RESOLVER A CASA ==================
@@ -1028,7 +1806,7 @@ async function resolve(p, dice) {
       else log(`🚶 ${esc(p.name)} não comprou ${sp.n}`);
     } else if (st.owner !== p.idx) {
       flashCell(i);
-      await pay(p, rentOf(sp, st.stars), players[st.owner], `aluguel em ${sp.n}${st.stars ? ' ' + '⭐'.repeat(st.stars) : ''}`);
+      await pay(p, rentOf(sp, st.stars), players[st.owner], `aluguel em ${sp.n}${st.stars ? ' ' + '⭐'.repeat(st.stars) : ''}`, { rent: true });
     }
   } else if (sp.t === 'tax' || sp.t === 'toll') {
     await pay(p, sp.amt, 'pot', sp.n.toLowerCase());
@@ -1129,9 +1907,10 @@ function confetti() {
 // ================== LAÇO DE RENDERIZAÇÃO ==================
 const clock = new THREE.Clock();
 const camTarget = new THREE.Vector3();
+let lastT = 0;
 function loop() {
   requestAnimationFrame(loop);
-  const t = clock.getElapsedTime(), now = performance.now();
+  const t = clock.getElapsedTime(), now = performance.now(), dt = Math.min(.05, t - lastT); lastT = t;
   for (let k = tweens.length - 1; k >= 0; k--) {
     const tw = tweens[k], x = Math.min(1, (now - tw.start) / tw.ms);
     tw.fn(tw.ease(x), x);
@@ -1140,7 +1919,9 @@ function loop() {
   anims.forEach(f => f(t));
   Object.values(bldSlots).forEach(s => {
     const b = s.children[0];
-    if (b && b.userData.stars) b.userData.stars.forEach((m, k) => { m.rotation.y = t * 2 + k; m.position.y = m.userData.y + Math.sin(t * 3 + k) * .06; });
+    if (!b) return;
+    (b.userData.tick || []).forEach(f => f(t));
+    (b.userData.stars || []).forEach((m, k) => { m.rotation.y = t * 2 + k; m.position.y = m.userData.y + Math.sin(t * 3 + k) * .08; });
   });
   players.forEach((p, k) => {
     if (p.out || p.moving) return;
@@ -1150,15 +1931,20 @@ function loop() {
   const cur = players[turn];
   if (cur && !cur.out && !over) {
     marker.visible = true;
-    marker.position.set(cur.ch.position.x, cur.ch.position.y + 2.0 + Math.sin(t * 4) * .12, cur.ch.position.z);
+    marker.position.set(cur.ch.position.x, cur.ch.position.y + 2.5 + Math.sin(t * 4) * .15, cur.ch.position.z);
     marker.rotation.y = t * 2;
-    if (follow) {
-      camTarget.copy(diceRolling ? new THREE.Vector3() : cur.ch.position).multiplyScalar(.35); camTarget.y = 0;
+  } else marker.visible = false;
+  if (focus && now < focus.until) controls.target.lerp(focus.v, .06);
+  else {
+    focus = null;
+    if (follow && cur && !cur.out && !over) {
+      camTarget.copy(diceRolling ? new THREE.Vector3() : cur.ch.position).multiplyScalar(.45); camTarget.y = 0;
       controls.target.lerp(camTarget, .03);
     }
-  } else marker.visible = false;
+  }
   controls.update();
   renderer.render(scene, camera);
+  if (cardActive) { cardTick(dt, t); cRen.render(cScene, cCam); }
 }
 loop();
 
@@ -1193,11 +1979,11 @@ function startGame() {
   props = {}; SPACES.forEach((s, i) => { if (s.t === 'prop') props[i] = { owner: null, stars: 0 }; });
   players = setup.slice(0, numPlayers).map((s, i) => {
     const ch = makeChar(PIECES[i]); scene.add(ch);
-    return { ...PIECES[i], idx: i, name: s.name.trim() || PIECES[i].name, cpu: s.cpu, pos: 0, money: START_MONEY, skip: 0, carDebt: 0, out: false, moving: false, ch };
+    return { ...PIECES[i], idx: i, name: s.name.trim() || PIECES[i].name, cpu: s.cpu, pos: 0, money: START_MONEY, skip: 0, carDebt: 0, dues: 0, onca: null, marriedTo: null, held: [], out: false, moving: false, ch };
   });
   Object.keys(props).forEach(i => updateCell(+i, false));
   players.forEach(p => { p.ch.position.copy(slotFor(p)); p.ch.rotation.y = -Math.PI / 2; });
-  turn = 0; round = 1; pot = 0; busy = false; over = false;
+  turn = 0; round = 1; pot = 0; busy = false; over = false; focus = null; resetDeck();
   durationMin = +$('#duration').value; startTime = Date.now(); elimAnnounced = false;
   requestAnimationFrame(resize);
   renderPanel(); updateClock();
@@ -1212,13 +1998,21 @@ $('#newBtn').onclick = () => { gid++; over = true; $('#game').style.display = 'n
 $('#muteBtn').onclick = e => { muted = !muted; e.currentTarget.textContent = muted ? '🔇' : '🔊'; };
 $('#camBtn').onclick = e => { follow = !follow; e.currentTarget.textContent = '🎥 Seguir: ' + (follow ? 'sim' : 'não'); };
 document.addEventListener('keydown', e => {
+  if (e.code !== 'Space' && e.code !== 'Enter') return;
+  if (cardStage.style.display === 'block') { if (cardPanel.classList.contains('show')) { e.preventDefault(); $('#cardOk').click(); } return; }
   const b = document.getElementById('rollBtn');
-  if ((e.code === 'Space' || e.code === 'Enter') && b && $('#game').style.display === 'block' && document.activeElement.tagName !== 'BUTTON') {
-    e.preventDefault(); b.click();
-  }
+  if (b && $('#game').style.display === 'block' && document.activeElement.tagName !== 'BUTTON') { e.preventDefault(); b.click(); }
 });
-// atalho para testes no console: __mb.skipMinutes(60) adianta o relógio da partida
-window.__mb = { skipMinutes: m => { startTime -= m * 60000; updateClock(); } };
+window.addEventListener('resize', () => { if (cardActive) cardResize(); });
+// atalhos para testes no console: __mb.skipMinutes(60) adianta o relógio · __mb.nextCard('vidente') escolhe a próxima carta
+window.__mb = {
+  skipMinutes: m => { startTime -= m * 60000; updateClock(); },
+  nextCard: q => { const id = typeof q === 'number' ? q : CARDS.findIndex(c => c.t.toLowerCase().includes(String(q).toLowerCase())); forcedCard = id >= 0 ? id : null; return id >= 0 ? CARDS[id].t : 'não encontrada'; },
+  cards: () => CARDS.map((c, k) => `${k}: [${c.cat}] ${c.t}`),
+  state: () => ({ players: players.map(p => ({ name: p.name, money: p.money, pos: p.pos, out: p.out, held: p.held.map(id => CARDS[id].t), dues: p.dues, onca: p.onca, marriedTo: p.marriedTo, props: owned(p).map(i => SPACES[i].n + ' ' + props[i].stars + '⭐') })), deck: deck.length, discard: discard.length, pot, round }),
+  give: (pi, name, stars = 0) => { const i = propIndex(name); props[i].owner = pi; props[i].stars = stars; updateCell(i); renderPanel(); },
+  play: q => { __mb.nextCard(q); const p = players[turn]; return drawCard(p, 7); },
+};
 </script>
 </body>
 </html>

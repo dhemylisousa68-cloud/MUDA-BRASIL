@@ -2,9 +2,10 @@
 
 Jogo de tabuleiro de negócios em 3D, feito para o navegador. É para 2 a 4 jogadores no mesmo aparelho, e cada um pode ser humano ou computador.
 
-- Tabuleiro 3D com 32 casas. A câmera pode girar e dar zoom.
+- Tabuleiro 3D grande, com 32 casas e uma faixa de terrenos em volta. A câmera pode girar e dar zoom.
+- **Cada imóvel comprado aparece no tabuleiro:** são 17 estabelecimentos 3D diferentes (floricultura com vasos, pet shop com cachorro, hamburgueria com um hambúrguer gigante, hotel com piscina, shopping com cúpula…), com a bandeira do dono. A câmera vai até o terreno, e o prédio cresce a cada estrela.
 - Personagens low-poly andam casa a casa, comemoram e caem quando vão à falência.
-- Os prédios crescem com as estrelas: casa, prédio, torre e arranha-céu.
+- **Carta 3D animada** em 4 etapas: a carta vem até a câmera, gira e revela a frente com um brilho, causa um impacto de raios e faíscas, e o painel com o efeito aparece ao lado.
 - Dados 3D com física simulada. Sons gerados pelo próprio navegador.
 
 O jogo é um único arquivo (`index.html`). O motor 3D, [Three.js](https://threejs.org), é carregado de uma CDN, então não precisa de servidor nem de instalação, e o jogo roda direto no **GitHub Pages**. É preciso ter internet para abrir.
@@ -28,7 +29,15 @@ O jogo é um único arquivo (`index.html`). O motor 3D, [Three.js](https://three
   - 🎪 Feira de Negócios dá R$ 300.
   - 🚓 Fiscalização manda o jogador para a 📑 Burocracia, onde ele perde uma rodada.
   - Dados iguais dão jogada extra.
-- **12 cartas:** carro por impulso (com parcelas na Largada), despesas pagas ao dono de um estabelecimento, compras-surpresa, golpe, estrelas ganhas e perdidas, e "o mais rico banca a festa". Nas despesas com estabelecimentos, se não houver dono o dinheiro vai ao banco. Se o estabelecimento for seu, você paga metade ao banco.
+- **Baralho de 50 cartas**, embaralhado (quando acaba, as cartas usadas voltam):
+  - 12 clássicas: carro por impulso, compras-surpresa, golpe, estrelas ganhas e perdidas, "o mais rico banca a festa"…
+  - 10 de caos: casou por interesse, divórcio milionário, a sogra veio morar com você, amigo da onça, rei do camarote, virou meme nacional, fofoqueiro profissional, dança das cadeiras, inimigo do capitalismo e falso milionário.
+  - 12 de estabelecimentos: despesas pagas ao dono (pet shop, salão, academia, eletrônicos, restaurante, floricultura, hotel, shopping, tecnologia, concessionária), barata no hambúrguer e pão como artigo de luxo.
+  - 8 de risco: vendedor de ovo, vidente, mala misteriosa, dinheiro ou patrimônio, investimento duvidoso, botão vermelho, proposta indecente e informação privilegiada.
+  - 8 raras (uma de cada): o mundo girou, crise mundial, golpe de mestre, Operação Federal, herdeiro secreto, vingança, imperador e carta reversa.
+  - Golpe de mestre, Vingança e Carta reversa ficam guardadas com o jogador e valem uma única vez.
+  - Nas despesas com estabelecimentos, o dinheiro vai ao dono. Se não houver dono, vai ao banco. Se o estabelecimento for seu, você paga metade ao banco.
+  - Nenhuma carta elimina um jogador nos primeiros 60 minutos.
 - **Duração:** 90 minutos por padrão (dá para escolher 60, 45 ou 20). Quando o tempo acaba, a rodada em andamento termina.
 - **🛟 Proteção:** nos primeiros 2/3 da partida (60 dos 90 minutos), ninguém é eliminado. Quem não consegue pagar entrega o imóvel mais valioso, tem as dívidas quitadas e fica com R$ 800. Depois disso, a falência elimina. A partida termina antes do tempo se sobrar só um jogador.
 - **Vitória:** maior patrimônio (dinheiro + imóveis + estrelas, descontadas as dívidas).
@@ -53,5 +62,6 @@ Tudo fica no começo do `<script type="module">` em `index.html`:
 - `START_MONEY`, `PASS_BONUS`, `RECOVERY_MONEY`: valores de dinheiro.
 - `STAR_BONUS`, `STAR_COST`, `MAX_STARS`: regras das estrelas.
 - `SPACES`: as 32 casas (nome, categoria, preço, aluguel).
-- `CARDS`: as cartas.
+- `CARDS`: as 50 cartas (categoria, título, texto e efeito).
 - `PIECES`: as cores e a aparência dos personagens.
+- `BIZ`: o modelo 3D de cada estabelecimento.
