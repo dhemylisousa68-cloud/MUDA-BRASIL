@@ -1508,7 +1508,7 @@ function openShop(p, here = -1, price = 0, msg = '') {
   $('#shopBal').textContent = fmt(p.money);
   $('#shopMsg').innerHTML = msg || (here >= 0 ? `Você caiu na <b>${SPACES[here].n}</b>. Deseja comprar?` : '📋 Consulte os imóveis do tabuleiro.');
   if (here >= 0) shop.page = Math.floor(propList().indexOf(here) / PER_PAGE);
-  $('#shopBack').textContent = here >= 0 ? '↩ Não comprar, voltar ao tabuleiro' : '↩ Voltar ao tabuleiro';
+  $('#shopBack').textContent = '↩ Voltar ao tabuleiro';
   renderShop(); openModal('mShop'); setTimeout(() => document.querySelector('.pcard.here')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 420);
   return new Promise(res => { shop.res = res; });
 }
@@ -1545,7 +1545,14 @@ $('#shopGrid').onclick = e => { const b = e.target.closest('[data-buy]'); if (b 
 $('#shopBack').onclick = $('#shopX').onclick = () => closeShop(false);
 // a decisão de compra (vale também online: passa pelo decide)
 function askBuy(p, i, price, msg) {
-  return decide(p, () => openShop(p, i, price, msg), () => false);
+  // primeiro a mensagem no painel da vez; só ao tocar em Comprar abre o catálogo (Voltar no catálogo volta para a mensagem)
+  return decide(p, async () => {
+    const text = msg || `Você caiu na <b>${SPACES[i].n}</b>. Deseja comprar?`;
+    for (;;) {
+      if (await askUI(text, ["🛒 Comprar", "Agora não"], false) !== 0) return false;
+      if (await openShop(p, i, price, msg)) return true;
+    }
+  }, () => false);
 }
 $('#myPropsBtn').onclick = () => { const me = meNow(); if (me && !shop.res) openShop(me, -1, 0, 'mine'); };
 const rollUI = () => new Promise(res => {
