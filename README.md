@@ -34,7 +34,7 @@ A conexão é direta entre os aparelhos (WebRTC, pela biblioteca [PeerJS](https:
 | 🟣 Caro | Supermercado 1.600 → 350 · Pizzaria 1.700 → 380 · Restaurante 1.800 → 400 · Loja de eletrônicos 2.000 → 450 · Clínica particular 2.200 → 500 · Laboratório 2.400 → 540 |
 | 🟡 Premium | Concessionária 2.600 → 600 · Hotel de luxo 3.000 → 700 · Resort 3.200 → 750 · Empresa de tecnologia 3.400 → 800 · Empresa de investimentos 3.800 → 900 · Shopping center 4.200 → 1.000 · Construtora 4.400 → 1.050 · Imobiliária 4.600 → 1.100 |
 
-- **⭐ Estrelas:** cada estrela soma 50% do aluguel base, até 3 estrelas, e custa 40% do preço do imóvel. O jogador pode comprar 1 estrela por turno, depois de andar. Não é preciso completar um grupo, e não existe aluguel dobrado por grupo.
+- **⭐ Estrelas:** cada estrela soma 50% do aluguel base, até 3 estrelas. Estrelas só se ganham com cartas Muda Brasil (não dá mais para comprar). Não é preciso completar um grupo, e não existe aluguel dobrado por grupo.
 - **12 casas especiais:**
   - 💸 Impostos (R$ 400), 🛡️ Previdência (R$ 200), ⛽ Posto de combustível (R$ 200), 📶 Internet e Telefonia (R$ 150) e 🚌 Transporte (R$ 150) mandam o dinheiro para o 💰 **Fundo Brasil**. Quem cair na 🍀 Lotérica leva o Fundo.
   - 🏦 Banco dá R$ 300 de rendimento.
@@ -42,10 +42,11 @@ A conexão é direta entre os aparelhos (WebRTC, pela biblioteca [PeerJS](https:
   - ✉️ Correios sorteia uma carta Muda Brasil.
   - 🎬 Cinema e 🎡 Parque são descanso: nada acontece.
   - 🎒 Escola particular faz o jogador perder a próxima rodada.
-- **❓ Evento (4 casas)** sorteia uma carta Muda Brasil.
-- **Pegadinhas (33 casas coloridas):** por enquanto não fazem nada; as regras ainda vão ser criadas.
+- **❓ Evento (7 casas)** sorteia uma carta Muda Brasil.
+- **Pegadinhas (30 casas coloridas):** por enquanto não fazem nada; as regras ainda vão ser criadas.
 - Dados iguais dão jogada extra.
 - **🚨 Ladrão:** a cada 3 ou 4 voltas completas (contadas pelo jogador mais adiantado), a sirene pisca em vermelho na tela de todos, o ladrão algemado aparece no canto e um caça-níquel no meio da tela sorteia quem será roubado. Depois rolam 3 dados no tabuleiro: cada ponto vale R$ 50 (por exemplo, 4 + 3 + 4 = 11 pontos = R$ 550), e o sorteado paga esse valor ao banco.
+- **👩‍👧‍👦 Mãe solteira:** a cada 3 a 5 voltas completas ela chega na cidade. Na rodada seguinte aparece 3 vezes, em momentos sorteados, e cobra pensão de quem estiver jogando: 1 dado × R$ 50 (de R$ 50 a R$ 300), pago ao banco.
 - **Baralho de 50 cartas**, embaralhado (quando acaba, as cartas usadas voltam):
   - 12 clássicas: carro por impulso, compras-surpresa, golpe, estrelas ganhas e perdidas, "o mais rico banca a festa"…
   - 10 de caos: casou por interesse, divórcio milionário, a sogra veio morar com você, amigo da onça, rei do camarote, virou meme nacional, fofoqueiro profissional, dança das cadeiras, inimigo do capitalismo e falso milionário.

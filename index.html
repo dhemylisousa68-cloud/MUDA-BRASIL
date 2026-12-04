@@ -278,6 +278,20 @@
   @keyframes tPull { 0%, 100% { transform: translate(-50%, -50%); } 30% { transform: translate(-50%, -49%) rotate(-1deg); } 60% { transform: translate(-50%, -50.5%) rotate(.6deg); } }
   @keyframes tBlink { 0% { opacity: 1; } 50% { opacity: .2; } }
   #glLost { display: none; position: fixed; left: 50%; top: 42%; transform: translate(-50%, -50%); z-index: 70; max-width: min(90vw, 520px); padding: 16px 20px; border-radius: 16px; background: #13265c; border: 3px solid #e2b23c; color: #fff; font: 700 16px 'Segoe UI', sans-serif; text-align: center; box-shadow: 0 10px 30px #0008; }
+  /* ---------- mãe solteira cobrando pensão ---------- */
+  #momFx { position: fixed; inset: 0; z-index: 59; pointer-events: none; display: none; --mh: min(34vh, 250px); }
+  #momFx.on { display: block; }
+  #momFx .dim { position: absolute; inset: 0; background: radial-gradient(ellipse at 82% 58%, #ff4d8a40, transparent 62%); opacity: 0; transition: opacity .45s; }
+  #momFx.in .dim { opacity: 1; }
+  #momImg { position: absolute; right: 18px; bottom: 33%; height: var(--mh); transform: translateX(130%); transition: transform .65s cubic-bezier(.3, 1.35, .5, 1); filter: drop-shadow(0 10px 16px #0007); transform-origin: 50% 100%; }
+  #momFx.in #momImg { transform: none; animation: momStomp 1s .65s ease-in-out infinite; }
+  #momFx.out #momImg { transform: translateX(130%); transition: transform .5s ease-in; animation: none; }
+  #momBubble { position: absolute; right: calc(18px + var(--mh) * 1.05); bottom: calc(33% + var(--mh) * .62); max-width: min(46vw, 320px); padding: 10px 16px; border-radius: 18px; background: #fff; color: #13265c; border: 3px solid #d6338a; font: 900 clamp(14px, 2.2vw, 19px) 'Segoe UI', sans-serif; box-shadow: 0 8px 22px #0006; opacity: 0; transform: scale(.6); transform-origin: 100% 100%; transition: opacity .25s, transform .35s cubic-bezier(.3, 1.6, .5, 1); }
+  #momBubble::after { content: ''; position: absolute; right: -14px; bottom: 10px; border: 9px solid transparent; border-left: 14px solid #d6338a; }
+  #momFx.say #momBubble { opacity: 1; transform: none; }
+  #momBubble.pop { animation: momPop .35s ease-out; }
+  @keyframes momStomp { 0%, 100% { transform: translateY(0) rotate(0); } 25% { transform: translateY(-7px) rotate(-1.6deg); } 50% { transform: translateY(0) rotate(0); } 75% { transform: translateY(-7px) rotate(1.6deg); } }
+  @keyframes momPop { 0% { transform: scale(1); } 40% { transform: scale(1.08); } 100% { transform: scale(1); } }
 </style>
 <script type="importmap">
 { "imports": {
@@ -325,10 +339,11 @@
   <ul class="rules">
     <li>De 2 a 4 jogadores. Todos começam com <b>R$ 5.000</b>, e cada volta pela 🏁 Largada rende <b>R$ 800</b>.</li>
     <li>O tabuleiro tem 75 casas. São 25 imóveis: baratos, intermediários, caros e premium. Caiu num imóvel livre? Pode comprar, e o estabelecimento aparece em 3D no seu terreno. Se ele for de outro jogador, você paga aluguel.</li>
-    <li>⭐ <b>Estrelas:</b> cada uma soma 50% ao aluguel, até o máximo de 3, e custa 40% do preço do imóvel. Dá para comprar 1 estrela por turno, depois de andar.</li>
+    <li>⭐ <b>Estrelas:</b> cada uma soma 50% ao aluguel, até o máximo de 3. Estrelas <b>só se ganham com cartas</b> Muda Brasil.</li>
     <li>🔄 São 50 cartas 3D: clássicas, de caos, de estabelecimentos, de risco e raras. Nenhuma carta elimina nos primeiros 60 minutos. Elas saem nas casas ❓ Evento e ✉️ Correios. 💸 Impostos, Previdência, Posto, Internet e Transporte vão para o Fundo Brasil, e quem cair na 🍀 Lotérica leva tudo.</li>
     <li>🏦 O Banco paga R$ 300, a ✈️ Agência de turismo leva você 3 casas à frente, 🎬 Cinema e 🎡 Parque são descanso e a 🎒 Escola particular faz perder uma rodada. As casas coloridas são pegadinhas (em breve). Dados iguais dão jogada extra.</li>
     <li>🚨 A cada 3 ou 4 voltas aparece o <b>ladrão</b>: o caça-níquel sorteia quem será roubado, e 3 dados dizem quanto (cada ponto vale R$ 50).</li>
+    <li>👩‍👧‍👦 A cada 3 a 5 voltas chega a <b>mãe solteira</b>: durante uma rodada ela aparece 3 vezes e cobra pensão de quem estiver jogando (1 dado × R$ 50).</li>
     <li>🛟 Nos primeiros 2/3 da partida ninguém é eliminado: quem não consegue pagar entrega o imóvel mais valioso, tem as dívidas quitadas e fica com R$ 800. Depois disso, falir elimina.</li>
     <li>⏱️ Quando o tempo acaba (90 minutos por padrão), a rodada em andamento termina e vence o maior patrimônio, já descontadas as dívidas.</li>
     <li>🖱️ Arraste para girar a câmera, use a roda do mouse para zoom e aperte <b>Espaço</b> para rolar os dados.</li>
@@ -411,6 +426,8 @@
     <button class="gbtn" id="fsBtn" title="Tela cheia"><svg><use href="#iFull"/></svg></button>
   </div>
 <div id="glLost">⚠️ O 3D deste aparelho parou (a placa de vídeo reiniciou). Feche outras abas com o jogo ou com 3D e aguarde: o tabuleiro volta sozinho. Se não voltar, recarregue a página.</div>
+<!-- mãe solteira cobrando pensão -->
+<div id="momFx"><div class="dim"></div><div id="momBubble"></div><img id="momImg" src="assets/mae-pensao.png" alt="Mãe solteira com os filhos cobrando pensão"></div>
 <!-- evento do ladrão (aparece na tela de todos os jogadores) -->
 <div id="thiefFx" aria-live="polite">
   <div class="flash"></div><div class="lamp"></div>
@@ -515,7 +532,7 @@ const CATS = [
 const P = (n, g, price, rent) => ({ t: 'prop', n, g, price, rent });
 const EV = () => ({ t: 'card', n: 'Evento', ico: '❓' });
 const TR = () => ({ t: 'trick', n: 'Pegadinha', ico: '🃏' });   // casas de pegadinha: as regras ainda serão criadas
-// 75 casas: Largada, 25 imóveis, 12 casas especiais, 4 eventos e 33 pegadinhas (a ordem segue a arte do tabuleiro)
+// 75 casas: Largada, 25 imóveis, 12 casas especiais, 7 eventos e 30 pegadinhas (a ordem segue a arte do tabuleiro)
 const SPACES = [
   { t: 'start', n: 'Largada', ico: '🏁' },
   { t: 'fair', n: 'Banco', ico: '🏦', amt: 300 }, TR(),
@@ -528,12 +545,12 @@ const SPACES = [
   { t: 'tax', n: 'Impostos', ico: '💸', amt: 400 }, TR(),
   EV(), TR(),
   P('Floricultura', 0, 500, 100), TR(), P('Livraria', 0, 650, 130), TR(), P('Loja de sapatos', 0, 600, 120), TR(),
-  P('Salão de beleza', 0, 700, 140), TR(), P('Pet shop', 0, 800, 160), TR(), P('Autoescola', 1, 900, 200), TR(),
+  P('Salão de beleza', 0, 700, 140), TR(), P('Pet shop', 0, 800, 160), TR(), P('Autoescola', 1, 900, 200), EV(),
   P('Oficina mecânica', 1, 1300, 280), TR(), P('Academia', 1, 1100, 240), TR(), P('Hamburgueria', 1, 1200, 260), TR(),
   P('Padaria', 1, 1000, 220), TR(), P('Restaurante', 2, 1800, 400), TR(), P('Pizzaria', 2, 1700, 380), TR(),
-  P('Supermercado', 2, 1600, 350), TR(), P('Loja de eletrônicos', 2, 2000, 450), TR(), P('Clínica particular', 2, 2200, 500), TR(),
+  P('Supermercado', 2, 1600, 350), EV(), P('Loja de eletrônicos', 2, 2000, 450), TR(), P('Clínica particular', 2, 2200, 500), TR(),
   P('Laboratório', 2, 2400, 540), TR(), P('Concessionária', 3, 2600, 600), TR(), P('Hotel de luxo', 3, 3000, 700), TR(),
-  P('Resort', 3, 3200, 750), TR(), P('Empresa de tecnologia', 3, 3400, 800), TR(), P('Empresa de investimentos', 3, 3800, 900), TR(),
+  P('Resort', 3, 3200, 750), EV(), P('Empresa de tecnologia', 3, 3400, 800), TR(), P('Empresa de investimentos', 3, 3800, 900), TR(),
   P('Shopping center', 3, 4200, 1000), TR(), P('Construtora', 3, 4400, 1050), TR(), P('Imobiliária', 3, 4600, 1100), TR(),
   EV(),
   { t: 'jam', n: 'Escola particular', ico: '🎒' }, TR(),
@@ -1923,7 +1940,7 @@ function tileInfo(i) {
   const sp = SPACES[i], st = props[i];
   let s = sp.n;
   if (sp.t === 'prop') {
-    s += `\nCategoria: ${CATS[sp.g].n}\nCompra: ${fmt(sp.price)}\nAluguel: ${[0, 1, 2, 3].map(k => fmt(rentOf(sp, k))).join(' / ')}\nEstrela: ${fmt(starCost(sp))} cada`;
+    s += `\nCategoria: ${CATS[sp.g].n}\nCompra: ${fmt(sp.price)}\nAluguel: ${[0, 1, 2, 3].map(k => fmt(rentOf(sp, k))).join(' / ')}\nEstrelas: só com cartas Muda Brasil`;
     s += st.owner != null ? `\nDono: ${players[st.owner].name} · ${starsTxt(st.stars)}` : '\nÀ venda';
   } else s += {
     start: `\nGanhe ${fmt(PASS_BONUS)} a cada volta`, card: sp.n === 'Correios' ? '\nChegou correspondência: tire uma carta Muda Brasil' : '\nTire uma carta Muda Brasil', tax: `\nPague ${fmt(sp.amt || 0)} ao Fundo Brasil`,
@@ -2399,26 +2416,8 @@ async function addStar(p, i, why) {
 }
 const starable = p => owned(p).filter(i => props[i].stars < MAX_STARS);
 const propLabel = i => `${SPACES[i].n} · ${starsTxt(props[i].stars)} · aluguel ${fmt(rentOf(SPACES[i], props[i].stars))}`;
-// escolha automática do computador: o imóvel de maior aluguel
+// estrelas só chegam por cartas Muda Brasil · escolha automática do computador: o imóvel de maior aluguel
 const bestStarTarget = list => [...list].sort((a, b) => SPACES[b].rent - SPACES[a].rent)[0];
-async function offerStarPurchase(p) {
-  const list = starable(p).filter(i => starCost(SPACES[i]) <= p.money);
-  if (!list.length) return;
-  let i;
-  if (p.cpu) {
-    const best = bestStarTarget(list);
-    if (p.money - starCost(SPACES[best]) < 1500) return;
-    i = best; await sleep(400);
-  } else {
-    i = await chooseProp('⭐ Quer comprar uma estrela neste turno?', list,
-      k => `${SPACES[k].n}: custa ${fmt(starCost(SPACES[k]))}, aluguel vai para ${fmt(rentOf(SPACES[k], props[k].stars + 1))}`,
-      'Comprar estrela', 'Agora não');
-    if (i < 0) return;
-  }
-  const cost = starCost(SPACES[i]);
-  p.money -= cost; floatText(p, '-' + fmt(cost), 'var(--bad)');
-  await addStar(p, i, `comprou por ${fmt(cost)}`);
-}
 
 // ---------- compra ----------
 async function buyProperty(p, i, price, why) {
@@ -3096,6 +3095,51 @@ async function thiefEvent() {
   renderPanel();
 }
 
+// ================== MÃE SOLTEIRA COBRANDO PENSÃO ==================
+// A cada 3 a 5 voltas completas (do jogador mais adiantado) ela chega e, durante uma rodada,
+// aparece 3 vezes: cobra de quem estiver jogando o valor de 1 dado × R$ 50.
+const PENSION_PIP = 50;
+let pensionAt = 3, pensionLeft = 0, pensionTurns = 0;
+const nextPension = from => from + 3 + Math.floor(rng() * 3);
+const momFx = $('#momFx'), momBubble = $('#momBubble');
+function momSay(html) { momBubble.innerHTML = html; momBubble.classList.remove('pop'); void momBubble.offsetWidth; momBubble.classList.add('pop'); }
+async function momEvent(p) {
+  if (p.out || over) return;
+  momFx.className = 'on'; void momFx.offsetWidth;
+  momFx.classList.add('in'); sfx.whoosh?.();
+  await sleep(750);
+  momSay(`💢 ${esc(p.name)}, cadê a pensão?!`); momFx.classList.add('say'); sfx.impact?.();
+  await sleep(1500);
+  momSay(`🎲 Rola o dado: cada ponto vale ${fmt(PENSION_PIP)}`);
+  const [v] = await rollDice(1);
+  const amt = v * PENSION_PIP;
+  momSay(`🎲 ${v} × ${fmt(PENSION_PIP)} = <span style="color:#c62828">${fmt(amt)}</span>`);
+  log(`👩‍👧‍👦 A mãe solteira cobrou pensão de ${esc(p.name)}: ${v} × ${fmt(PENSION_PIP)} = ${fmt(amt)}`);
+  await sleep(900);
+  await pay(p, amt, null, 'pensão');
+  await sleep(1100);
+  momFx.classList.remove('say'); momFx.classList.add('out');
+  await sleep(600);
+  momFx.className = '';
+  renderPanel();
+}
+// fim de cada turno: distribui as 3 cobranças pela rodada e, quando chega a hora, começa uma nova rodada de cobranças
+async function pensionTurn(p) {
+  if (over) return;
+  if (pensionLeft > 0) {
+    let k = pensionTurns <= pensionLeft ? Math.ceil(pensionLeft / pensionTurns) : (rng() < pensionLeft / pensionTurns ? 1 : 0);
+    pensionTurns--;
+    for (; k > 0 && pensionLeft > 0 && !p.out && !over; k--) { pensionLeft--; await momEvent(p); }
+    if (pensionTurns <= 0) pensionLeft = 0;
+  } else if (maxLaps() >= pensionAt) {
+    pensionAt = nextPension(maxLaps());
+    pensionLeft = 3; pensionTurns = players.filter(q => !q.out).length;
+    banner('👩‍👧‍👦 A mãe solteira chegou! Nesta rodada ela cobra pensão 3 vezes', '#d6338a');
+    log('👩‍👧‍👦 <b>A mãe solteira chegou na cidade: na próxima rodada ela vai cobrar pensão 3 vezes!</b>');
+    await sleep(1200);
+  }
+}
+
 // ================== TURNO ==================
 async function takeTurn() {
   if (busy || over) return;
@@ -3118,11 +3162,11 @@ async function takeTurn() {
     await sleep(250);
     await moveSteps(p, total);
     await resolve(p, total);
-    if (!p.out && !over) await offerStarPurchase(p);
     if (a === b && !p.out && !p.skip && !over) { extra = true; banner('🎲 Dupla! Jogue de novo', '#b08900'); }
   }
   // o ladrão aparece a cada 3 ou 4 voltas completas do jogador mais adiantado
   if (!over && maxLaps() >= thiefAt) { thiefAt = nextThief(maxLaps()); await thiefEvent(); }
+  await pensionTurn(p);
   endTurn(extra);
 }
 function endTurn(extra) {
@@ -3337,7 +3381,7 @@ function startGame(cfg) {
   show(null); $('#win').style.display = 'none';
   $('#log').innerHTML = ''; $('#diceTxt').textContent = ''; $('#prompt').innerHTML = '';
   roster = cfg.roster;
-  makeThumbs(); seedRng(cfg.seed); thiefAt = nextThief(0); decSeq = 0; decVals.clear(); decWait.clear(); net.pending = null;
+  makeThumbs(); seedRng(cfg.seed); thiefAt = nextThief(0); pensionAt = nextPension(0); pensionLeft = 0; pensionTurns = 0; decSeq = 0; decVals.clear(); decWait.clear(); net.pending = null;
   players.forEach(p => scene.remove(p.ch));
   props = {}; SPACES.forEach((s, i) => { if (s.t === 'prop') props[i] = { owner: null, stars: 0 }; });
   players = roster.map((s, i) => {
@@ -3376,7 +3420,7 @@ window.__mb = {
   idx: name => SPACES.findIndex(s => s.n === name), count: () => SPACES.reduce((a, s) => (a[s.t] = (a[s.t] || 0) + 1, a), { total: N }),
   look: (k = turn, d = 7) => { follow = false; focus = null; const v = players[k].ch.position; controls.target.set(v.x, 1.1, v.z); camera.position.set(v.x + d * .5, 1.1 + d * .45, v.z + d); },
   shop: name => { const i = propIndex(name); return askBuy(players[turn], i, SPACES[i].price); },
-  thief: () => thiefEvent(), thiefSoon: () => { thiefAt = 0; }, laps: () => ({ thiefAt, laps: players.map(q => q.laps || 0) }),
+  thief: () => thiefEvent(), thiefSoon: () => { thiefAt = 0; }, pension: () => momEvent(players[turn]), pensionSoon: () => { pensionAt = 0; }, pensionState: () => ({ pensionAt, pensionLeft, pensionTurns }), laps: () => ({ thiefAt, laps: players.map(q => q.laps || 0) }),
   play: q => { __mb.nextCard(q); const p = players[turn]; return drawCard(p, 7); },
 };
 </script>
