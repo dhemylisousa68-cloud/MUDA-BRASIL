@@ -254,7 +254,14 @@
   #banner.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
   #win { position: fixed; inset: 0; display: none; place-items: center; z-index: 50; background: #0d2a4555; backdrop-filter: blur(3px); }
   #win .box { text-align: center; padding: 2rem 2.6rem; border-radius: 22px; background: #fff; border-top: 8px solid var(--gold); animation: pop .5s ease-out; max-width: 92vw; }
-  #win ol { text-align: left; color: var(--muted); }
+  #win ol { text-align: left; color: var(--muted); list-style: none; padding: 0; margin: 1rem 0; min-width: min(80vw, 420px); }
+  #win ol li { display: flex; align-items: center; gap: .6rem; padding: .45rem .7rem; margin: .3rem 0; border-radius: 12px; background: #f3f6fa; }
+  #win ol li:first-child { background: #fff6d6; border: 2px solid var(--gold); }
+  #win ol .md { width: 2.2rem; text-align: center; font: 900 1.35rem "Segoe UI", sans-serif; color: #17324d; }
+  #win ol .nm { flex: 1; color: #17324d; font-weight: 800; }
+  #win ol .nm small { display: block; font-weight: 600; color: var(--muted); }
+  #win ol .vl { font-weight: 900; color: #17324d; white-space: nowrap; }
+  .gbtn.end { background: linear-gradient(180deg, #ef5350, #c62828 60%, #a31f1f); font-size: 24px; line-height: 1; }
   .confetti { position: fixed; top: -12px; width: 9px; height: 14px; z-index: 60; pointer-events: none; animation: fall linear forwards; }
   @keyframes fall { to { transform: translateY(110vh) rotate(720deg); } }
   /* ---------- evento do ladrão: sirene, ladrão algemado no canto e caça-níquel no meio ---------- */
@@ -388,7 +395,7 @@
       🟡 <b>Herança inesperada</b>: o sorteado ganha R$ 1.000 ou um imóvel livre de até esse valor ·
       🔴 <b>Despesas</b>: impostos, multas, fiscalização e acidentes.</li>
     <li>🛟 Nos primeiros 2/3 da partida ninguém é eliminado: quem não consegue pagar entrega o imóvel mais valioso, tem as dívidas quitadas e fica com R$ 800. Depois disso, falir elimina.</li>
-    <li>⏱️ Quando o tempo acaba (90 minutos por padrão), a rodada em andamento termina e vence o maior patrimônio, já descontadas as dívidas.</li>
+    <li>⏱️ Quando o tempo acaba (90 minutos por padrão), a rodada em andamento termina e vence o maior patrimônio, já descontadas as dívidas. O botão 🏁 encerra a partida quando vocês quiserem (online, só o anfitrião) e mostra o ranking.</li>
     <li>🖱️ Arraste para girar a câmera, use a roda do mouse para zoom e aperte <b>Espaço</b> para rolar os dados.</li>
   </ul>
   <button class="big" data-close>Entendi</button>
@@ -464,6 +471,7 @@
     <div class="navy"><svg width="26" height="26"><use href="#iCoins"/></svg>Fundo Brasil: <span id="potTxt">R$ 0</span></div>
   </div>
   <div class="hud" id="hudTR">
+    <button class="gbtn end" id="endBtn" title="Encerrar partida" aria-label="Encerrar partida">🏁</button>
     <button class="gbtn" id="muteBtn" title="Som"><svg><use href="#iSound"/></svg></button>
     <button class="gbtn" id="menuBtn" title="Configurações"><svg><use href="#iGear"/></svg></button>
     <button class="gbtn" id="fsBtn" title="Tela cheia"><svg><use href="#iFull"/></svg></button>
@@ -550,6 +558,13 @@
     <div class="bd"><div class="who" id="cardWho"></div><h3 id="cardTitle"></h3><p id="cardText"></p><div class="note" id="cardNote"></div><button id="cardOk">Continuar</button></div>
   </div>
 </div>
+<div class="mb-modal" id="mEnd"><div class="mb-box" style="text-align:center">
+  <button class="x" data-close>✕</button>
+  <h2>Encerrar a partida?</h2>
+  <p id="endTxt" style="color:var(--muted)">A partida termina agora e vence quem tiver o maior patrimônio (dinheiro + imóveis + estrelas, já descontadas as dívidas).</p>
+  <button class="big" id="endYes">🏁 Encerrar e ver o ranking</button>
+  <button class="big" data-close style="margin-top:.5rem;background:#e9eef5;color:#17324d">Continuar jogando</button>
+</div></div>
 <div id="win"><div class="box">
   <div style="font-size:3.5rem">🏆</div>
   <h2 id="winText"></h2>
@@ -2441,6 +2456,7 @@ function clientOnData(m) {
   else if (m.t === 'start') { closeModals(); net.on = true; net.playing = true; startGame(m); }
   else if (m.t === 'in') applyDecision(m.seq, m.v);
   else if (m.t === 'note') log(m.text);
+  else if (m.t === 'end') endGameNow(m.by);
 }
 function renderWait() {
   $('#waitCode').textContent = net.code;
@@ -3653,11 +3669,34 @@ function finish(p, why) {
   over = true; busy = false; renderPanel(); sfx.win(); updateClock();
   log(`🏆 <b>${esc(p.name)} ${why}</b>`);
   $('#winText').textContent = `${p.name} ${why}`;
+  // ranking: 🥇🥈🥉 e depois a posição; mostra patrimônio, dinheiro, imóveis e estrelas
   $('#ranking').innerHTML = [...players].sort((x, y) => (x.out - y.out) || netWorth(y) - netWorth(x))
-    .map(q => `<li>${esc(q.name)}: ${q.out ? 'falido' : 'patrimônio ' + fmt(netWorth(q)) + (q.carDebt ? ` (já descontadas dívidas de ${fmt(debtOf(q))})` : '')}</li>`).join('');
+    .map((q, k) => {
+      const own = owned(q), st = own.reduce((a, i) => a + props[i].stars, 0);
+      const det = q.out ? 'faliu' : `${fmt(q.money)} em dinheiro · ${own.length} imóve${own.length === 1 ? 'l' : 'is'} · ${st} ⭐${q.carDebt ? ` · dívidas de ${fmt(debtOf(q))} descontadas` : ''}`;
+      return `<li><span class="md">${['🥇', '🥈', '🥉'][k] || k + 1 + 'º'}</span><span class="nm">${dotHTML(q)} ${esc(q.name)}<small>${det}</small></span><span class="vl">${q.out ? '—' : fmt(netWorth(q))}</span></li>`;
+    }).join('');
   celebrate(p, 4);
   setTimeout(() => { $('#win').style.display = 'grid'; confetti(); }, 1800);
 }
+// 🏁 encerrar quando quiser: vence o maior patrimônio. Online, só o anfitrião encerra, e a partida acaba para todos.
+function endGameNow(by) {
+  if (over || !players.length) return;
+  closeModals();
+  const best = [...players].filter(q => !q.out).sort((x, y) => netWorth(y) - netWorth(x))[0];
+  log(`🏁 <b>Partida encerrada${by ? ' por ' + esc(by) : ''}</b>`);
+  finish(best, 'venceu com o maior patrimônio!');
+}
+$('#endBtn').onclick = () => {
+  if (over) return;
+  if (net.on && !net.host) { toast('🏁 Só o anfitrião pode encerrar', 'Peça para quem criou a sala encerrar a partida.', '🏁'); return; }
+  openModal('mEnd');
+};
+$('#endYes').onclick = () => {
+  const by = net.on ? (players.find(q => q.owner === net.id && !q.cpu) || {}).name || 'anfitrião' : '';
+  if (net.on && net.host) broadcast({ t: 'end', by });
+  endGameNow(by);
+};
 function confetti() {
   const colors = ['#009c3b', '#ffdf00', '#002776', '#ffffff'];
   for (let k = 0; k < 160; k++) {
