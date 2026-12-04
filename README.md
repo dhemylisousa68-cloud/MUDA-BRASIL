@@ -4,7 +4,7 @@ Jogo de tabuleiro de negócios em 3D, feito para o navegador. É para 2 a 4 joga
 
 - Tabuleiro 3D grande, com 32 casas e uma faixa de terrenos em volta. A câmera pode girar e dar zoom.
 - **Cada imóvel comprado aparece no tabuleiro:** são 17 estabelecimentos 3D diferentes (floricultura com vasos, pet shop com cachorro, hamburgueria com um hambúrguer gigante, hotel com piscina, shopping com cúpula…), com a bandeira do dono. A câmera vai até o terreno, e o prédio cresce a cada estrela.
-- **Personagens ilustrados** (`assets/chars/`): seis personagens com a arte original, de frente para a câmera, que andam pelo tabuleiro com passos contínuos (as pernas, recortadas no quadril, balançam e sobem; o corpo sobe, desce e inclina na direção do movimento). Também comemoram com um pulo e caem quando vão à falência.
+- **Personagens em 3D**: seis personagens modelados em 3D low-poly no estilo do "Personagem 01 · versão 2" (Ana, Tonho, Beto, Lucas, Marcos e Júlio), com quadris, joelhos, ombros e cotovelos articulados. Andam pelo tabuleiro com passos de verdade, olham em volta e respiram quando estão parados, erguem os braços ao comemorar e caem quando vão à falência. Os rostos dos cartões são fotos dos próprios modelos.
 - **Carta 3D animada** em 4 etapas: a carta vem até a câmera, gira e revela a frente com um brilho, causa um impacto de raios e faíscas, e o painel com o efeito aparece ao lado.
 - Dados 3D com física simulada. Sons gerados pelo próprio navegador.
 - **Tela inteira:** o tabuleiro ocupa a tela toda, com os jogadores no canto esquerdo, a rodada, o relógio e o Fundo Brasil no topo, a vez e o botão **ROLAR DADOS** embaixo, os últimos acontecimentos à direita e o zoom à esquerda. O botão ⛶ (ou Configurações) liga a **tela cheia** do navegador.
@@ -75,5 +75,5 @@ Tudo fica no começo do `<script type="module">` em `index.html`:
 - `STAR_BONUS`, `STAR_COST`, `MAX_STARS`: regras das estrelas.
 - `SPACES`: as 32 casas (nome, categoria, preço, aluguel).
 - `CARDS`: as 50 cartas (categoria, título, texto e efeito).
-- `PIECES`: nome, cor, imagem (`assets/chars/`), altura do quadril e proporção de cada personagem.
+- `PIECES`: nome, cor e modelo (`build`) de cada personagem; os modelos ficam em `buildPerson()`, com a pose de caminhada em `setPose()`.
 - `BIZ`: o modelo 3D de cada estabelecimento.
