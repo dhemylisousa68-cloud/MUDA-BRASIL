@@ -277,6 +277,7 @@
   @keyframes tSway { 0%, 100% { transform: rotate(-1.5deg); } 50% { transform: rotate(1.5deg); } }
   @keyframes tPull { 0%, 100% { transform: translate(-50%, -50%); } 30% { transform: translate(-50%, -49%) rotate(-1deg); } 60% { transform: translate(-50%, -50.5%) rotate(.6deg); } }
   @keyframes tBlink { 0% { opacity: 1; } 50% { opacity: .2; } }
+  #glLost { display: none; position: fixed; left: 50%; top: 42%; transform: translate(-50%, -50%); z-index: 70; max-width: min(90vw, 520px); padding: 16px 20px; border-radius: 16px; background: #13265c; border: 3px solid #e2b23c; color: #fff; font: 700 16px 'Segoe UI', sans-serif; text-align: center; box-shadow: 0 10px 30px #0008; }
 </style>
 <script type="importmap">
 { "imports": {
@@ -409,6 +410,7 @@
     <button class="gbtn" id="menuBtn" title="Configurações"><svg><use href="#iGear"/></svg></button>
     <button class="gbtn" id="fsBtn" title="Tela cheia"><svg><use href="#iFull"/></svg></button>
   </div>
+<div id="glLost">⚠️ O 3D deste aparelho parou (a placa de vídeo reiniciou). Feche outras abas com o jogo ou com 3D e aguarde: o tabuleiro volta sozinho. Se não voltar, recarregue a página.</div>
 <!-- evento do ladrão (aparece na tela de todos os jogadores) -->
 <div id="thiefFx" aria-live="polite">
   <div class="flash"></div><div class="lamp"></div>
@@ -591,11 +593,18 @@ const sfx = {
 // ================== CENA 3D ==================
 const stage = $('#stage');
 const renderer = new THREE.WebGLRenderer({ antialias: true });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));   // menos pesado para a placa de vídeo
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 stage.appendChild(renderer.domElement);
+// se a placa de vídeo reiniciar (muitas abas 3D abertas, por exemplo), o tabuleiro fica em branco:
+// avisa na tela e redesenha assim que o navegador devolver o 3D
+renderer.domElement.addEventListener('webglcontextlost', e => {
+  e.preventDefault(); $('#glLost').style.display = 'block';
+  console.warn('Muda Brasil: o contexto 3D (WebGL) foi perdido');
+});
+renderer.domElement.addEventListener('webglcontextrestored', () => { $('#glLost').style.display = 'none'; resize(); });
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color('#d8e6f0');
@@ -609,7 +618,7 @@ Object.assign(controls, { enableDamping: true, maxPolarAngle: 1.25, minDistance:
 scene.add(new THREE.HemisphereLight('#ffffff', '#9fb3c4', 1.6));
 const sun = new THREE.DirectionalLight('#fff3df', 2.4);
 sun.position.set(22, 46, 18); sun.castShadow = true;
-sun.shadow.mapSize.set(4096, 4096);
+sun.shadow.mapSize.set(2048, 2048);
 Object.assign(sun.shadow.camera, { left: -48, right: 48, top: 40, bottom: -40, near: 1, far: 140 });
 sun.shadow.bias = -0.0006;
 scene.add(sun);
