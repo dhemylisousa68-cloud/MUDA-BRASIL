@@ -10,7 +10,7 @@ Jogo de tabuleiro de negócios em 3D, feito para o navegador. É para 2 a 4 joga
 - **Tela inteira:** o tabuleiro ocupa a tela toda, com os jogadores no canto esquerdo, a rodada, o relógio e o Fundo Brasil no topo, a vez e o botão **ROLAR DADOS** embaixo, os últimos acontecimentos à direita e o zoom à esquerda. O botão ⛶ (ou Configurações) liga a **tela cheia** do navegador.
 - **Catálogo de imóveis:** ao cair num imóvel livre (ou quando uma carta oferece uma compra), abre um catálogo com a foto 3D de cada estabelecimento, a categoria, o preço e o aluguel. O imóvel da vez fica destacado em verde com o botão **Comprar**; os outros ficam para consulta. O botão "Meus imóveis" mostra o que você já tem.
 
-A capa e o painel "Prepare sua partida" usam a arte de `assets/` (`capa.webp` e `painel.webp`), com os botões e campos por cima. Na sala, cada adversário pode ser outra pessoa no mesmo aparelho ou o computador; são 6 personagens.
+A capa e o painel "Prepare sua partida" usam a arte de `assets/` (`capa.webp` e `painel.webp`), com os botões e campos por cima. Em "Escolha seu personagem", os seis cartões mostram os próprios personagens 3D do jogo, fotografados em cima de um pedestal dourado. Na sala, cada adversário pode ser outra pessoa no mesmo aparelho ou o computador; são 6 personagens.
 
 O jogo é um único arquivo (`index.html`) mais as imagens de `assets/`. O motor 3D, [Three.js](https://threejs.org), é carregado de uma CDN, então não precisa de servidor nem de instalação, e o jogo roda direto no **GitHub Pages**. É preciso ter internet para abrir.
 

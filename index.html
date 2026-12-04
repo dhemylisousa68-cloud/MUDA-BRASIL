@@ -45,7 +45,11 @@
   .hot { position: absolute; border: 0; padding: 0; margin: 0; background: transparent; box-shadow: none; cursor: pointer; border-radius: 99cqw; transition: background .15s, box-shadow .15s; }
   .hot:hover:not(:disabled), .hot:focus-visible { background: #ffffff2e; box-shadow: 0 0 0 .25cqw #fffa, 0 0 1.6cqw #ffe27a; transform: none; filter: none; outline: none; }
   .hot:active { background: #00000022; }
-  .pick { border-radius: 1.1cqw; }
+  #pickArea { position: absolute; left: 17.94%; top: 36.66%; width: 63.76%; height: 33.69%; background: #f6ead6; border-radius: 1.2cqw; display: grid; grid-template-columns: repeat(6, 1fr); gap: .75cqw; padding: .3cqw .25cqw; box-sizing: border-box; }
+  .pick { position: relative; border: .2cqw solid #e2b84a; border-radius: 1.1cqw; background: radial-gradient(ellipse at 50% 35%, #fffaf0, #f1e3c8 75%); padding: 0; margin: 0; cursor: pointer; box-shadow: 0 .2cqw .5cqw #b8860b33; transition: transform .2s, box-shadow .2s; }
+  .pick img { position: absolute; inset: 2% 0 0; width: 100%; height: 98%; object-fit: contain; object-position: 50% 100%; pointer-events: none; transition: transform .25s; }
+  .pick:hover { transform: translateY(-.3cqw); box-shadow: 0 .6cqw 1.2cqw #b8860b55; }
+  .pick:hover img, .pick.sel img { transform: scale(1.04); transform-origin: 50% 100%; }
   .pick.sel { box-shadow: 0 0 0 .35cqw #3fd25a, 0 0 1.6cqw #3fd25a; }
   .pick.sel::after { content: '✓ Selecionado'; position: absolute; left: 50%; bottom: 0; transform: translate(-50%, 35%); white-space: nowrap; background: linear-gradient(#2fbf4b, #158a2e); color: #fff; font-weight: 800; font-size: 1.05cqw; padding: .25cqw .8cqw; border-radius: 99cqw; border: .15cqw solid #fff; }
   #mask1 { position: absolute; inset: 0; pointer-events: none; display: none; }
@@ -320,12 +324,7 @@
     <button class="hot" id="btnBack" style="left:1.5%;top:2.3%;width:5.4%;height:8.6%;border-radius:1.2cqw" aria-label="Voltar"></button>
     <input id="nameIn" maxlength="14" placeholder="Digite seu nome" autocomplete="off" style="left:38.6%;top:24%;width:38.9%;height:4.5%">
     <div id="mask1"><i class="m-frame"></i><i class="m-badge"></i></div>
-    <button class="hot pick" data-i="0" style="left:18.24%;top:37.2%;width:10.94%;height:32.1%" aria-label="Personagem 1"></button>
-    <button class="hot pick" data-i="1" style="left:29.72%;top:37.2%;width:9.87%;height:32.1%" aria-label="Personagem 2"></button>
-    <button class="hot pick" data-i="2" style="left:40.07%;top:37.2%;width:9.99%;height:32.1%" aria-label="Personagem 3"></button>
-    <button class="hot pick" data-i="3" style="left:50.54%;top:37.2%;width:9.87%;height:32.1%" aria-label="Personagem 4"></button>
-    <button class="hot pick" data-i="4" style="left:60.89%;top:37.2%;width:9.87%;height:32.1%" aria-label="Personagem 5"></button>
-    <button class="hot pick" data-i="5" style="left:71.29%;top:37.2%;width:10.05%;height:32.1%" aria-label="Personagem 6"></button>
+    <div id="pickArea"><button class="pick" data-i="0"><img alt=""></button><button class="pick" data-i="1"><img alt=""></button><button class="pick" data-i="2"><img alt=""></button><button class="pick" data-i="3"><img alt=""></button><button class="pick" data-i="4"><img alt=""></button><button class="pick" data-i="5"><img alt=""></button></div>
     <button class="hot" id="btnCreate" style="left:20.6%;top:84%;width:26.9%;height:9%" aria-label="Criar sala"></button>
     <input id="codeIn" maxlength="8" placeholder="Digite o código" autocomplete="off" style="left:53.8%;top:81.4%;width:24.2%;height:4.5%">
     <button class="hot" id="btnJoin" style="left:53.4%;top:87.4%;width:25.1%;height:7%" aria-label="Entrar na sala"></button>
@@ -2084,7 +2083,8 @@ function chooseProp(question, list, label, okText, skipText, who = players[turn]
 }
 // ================== CATÁLOGO DE IMÓVEIS ==================
 // fotos 3D de cada estabelecimento e do rosto de cada personagem, geradas uma vez num renderizador separado
-const thumbs = {}, avatars = [];
+const thumbs = {}, avatars = [], fulls = [];
+function fillPicks() { document.querySelectorAll(".pick").forEach(el => { const k = +el.dataset.i, im = el.querySelector("img"); if (fulls[k] && im.src !== fulls[k]) im.src = fulls[k]; el.title = PIECES[k].name; el.setAttribute("aria-label", PIECES[k].name); }); }
 function makeThumbs() {
   if (avatars.length) return;
   const r = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
@@ -2114,6 +2114,21 @@ function makeThumbs() {
     const look = new THREE.Vector3(0, 2.62 * MODEL_S * CHAR_S, 0);
     avatars[k] = shot(g, new THREE.Vector3(.25, .12, 1), look, 3.2 * MODEL_S * CHAR_S);
   });
+  // corpo inteiro em cima de um pedestal dourado, para os cartões de "Escolha seu personagem"
+  r.setSize(340, 620); cam.aspect = 340 / 620; cam.fov = 26; cam.updateProjectionMatrix();
+  PIECES.forEach((pc, k) => {
+    const g = makeChar(pc), u = g.userData; g.children[0].visible = false;
+    const ped = new THREE.Group(); g.add(ped);
+    cyl(.78, .84, .2, '#d9a520', 28, 0, .1, 0, ped); cyl(.84, .84, .04, '#f4cf55', 28, 0, .2, 0, ped); cyl(.7, .7, .05, '#2f8a3e', 28, 0, .23, 0, ped);
+    u.model.position.y = .25;
+    // pose simpática: um braço acenando
+    u.raise = 0; setPose(g, 0, 0);
+    const a = u.arms[0]; a.piv.rotation.set(-.5, 0, -1.9); a.elbow.rotation.x = -1.3;
+    u.head.rotation.set(.04, .12, 0);
+    g.rotation.y = .28;
+    fulls[k] = shot(g, new THREE.Vector3(.05, .16, 1), new THREE.Vector3(0, 1.42, 0), 6.3);
+  });
+  fillPicks();
   r.dispose(); r.forceContextLoss();
 }
 const CAT_TABS = [['all', 'Todos'], [0, 'Baratos'], [1, 'Intermediários'], [2, 'Caros'], [3, 'Premium']];
