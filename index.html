@@ -373,7 +373,7 @@
   <button class="x" data-close>✕</button>
   <h2>Como jogar</h2>
   <ul class="rules">
-    <li>De 2 a 4 jogadores. Todos começam com <b>R$ 5.000</b>, e cada volta pela 🏁 Largada rende <b>R$ 800</b>.</li>
+    <li>De 2 a 6 jogadores. Todos começam com <b>R$ 5.000</b>, e cada volta pela 🏁 Largada rende <b>R$ 800</b>.</li>
     <li>O tabuleiro tem 75 casas. São 25 imóveis: baratos, intermediários, caros e premium. Caiu num imóvel livre? Pode comprar, e o estabelecimento aparece em 3D no seu terreno. Se ele for de outro jogador, você paga aluguel.</li>
     <li>⭐ <b>Estrelas:</b> cada uma soma 50% ao aluguel, até o máximo de 3. Ganhe estrelas com cartas Muda Brasil ou compre no fim do seu turno, mas só depois de ter <b>4 imóveis</b> e com pelo menos <b>R$ 10.000</b> na conta para cada estrela.</li>
     <li>🔄 São 50 cartas 3D: clássicas, de caos, de estabelecimentos, de risco e raras. Nenhuma carta elimina nos primeiros 60 minutos. Elas saem nas casas ❓ Evento e ✉️ Correios. 💸 Impostos, Previdência, Posto, Internet e Transporte vão para o Fundo Brasil, e quem cair na 🍀 Lotérica leva tudo.</li>
@@ -421,7 +421,7 @@
   <div class="codebox" id="roomCodeBox">⏳ Abrindo a sala online…</div>
   <div id="roomList"></div>
   <button class="ghost" id="addP" style="width:100%;margin-top:.3rem">➕ Adicionar jogador neste aparelho</button>
-  <div class="note2">Passe o <b>código da sala</b> para seus amigos: eles abrem o jogo, tocam em Jogar, digitam o código e entram na sala. Você também pode adicionar o computador ou pessoas que vão jogar neste aparelho. Máximo de 4 jogadores.</div>
+  <div class="note2">Passe o <b>código da sala</b> para seus amigos: eles abrem o jogo, tocam em Jogar, digitam o código e entram na sala. Você também pode adicionar o computador ou pessoas que vão jogar neste aparelho. Máximo de 6 jogadores.</div>
   <button class="big" id="roomStart">🎲 Começar partida</button>
 </div></div>
 
@@ -568,6 +568,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 window.__mbOK = true;
 
 // ================== REGRAS ==================
+const MAX_PLAYERS = 6;   // um por personagem
 const START_MONEY = 5000, PASS_BONUS = 800, RECOVERY_MONEY = 800;
 const STAR_BONUS = .5, STAR_COST = .4, MAX_STARS = 3;
 const STAR_MIN_PROPS = 4, STAR_MIN_CASH = 10000;   // comprar estrela: só com 4 imóveis e pelo menos R$ 10.000 na conta (por estrela)
@@ -1958,7 +1959,8 @@ const timeUp = () => logicMin >= durationMin;
 function slotFor(p) {
   const same = players.filter(q => !q.out && q.pos === p.pos);
   const k = Math.max(0, same.indexOf(p)), n = Math.max(1, same.length);
-  const OFF = { 1: [[0, 0]], 2: [[-.6, 0], [.6, 0]], 3: [[-.62, -.15], [.62, -.15], [0, .5]], 4: [[-.6, -.3], [.6, -.3], [-.6, .45], [.6, .45]] }[n][k];
+  const OFF = { 1: [[0, 0]], 2: [[-.6, 0], [.6, 0]], 3: [[-.62, -.15], [.62, -.15], [0, .5]], 4: [[-.6, -.3], [.6, -.3], [-.6, .45], [.6, .45]],
+    5: [[-.82, -.3], [0, -.3], [.82, -.3], [-.42, .48], [.42, .48]], 6: [[-.82, -.3], [0, -.3], [.82, -.3], [-.82, .48], [0, .48], [.82, .48]] }[Math.min(n, 6)][k];
   const o = outward(p.pos), tg = tangent(p.pos);
   const v = worldPos(p.pos).add(o.clone().multiplyScalar(o.lengthSq() ? -.55 : 0));
   v.add(tg.multiplyScalar(OFF[0])).add((o.lengthSq() ? o : new THREE.Vector3(0, 0, 1)).multiplyScalar(-OFF[1]));
@@ -2317,7 +2319,7 @@ const lobbyMsg = () => ({ t: 'lobby', code: net.code, roster: roster.map(r => ({
 function hostOnData(c, m) {
   if (m.t === 'join') {
     if (net.playing) return c.send({ t: 'full', why: 'A partida desta sala já começou.' });
-    if (roster.length >= 4) return c.send({ t: 'full', why: 'A sala já está cheia (4 jogadores).' });
+    if (roster.length >= MAX_PLAYERS) return c.send({ t: 'full', why: 'A sala já está cheia (6 jogadores).' });
     let piece = +m.piece; if (!(piece >= 0 && piece < PIECES.length) || roster.some(r => r.piece === piece)) piece = nextFree();
     roster.push({ name: String(m.name || PIECES[piece].name).slice(0, 14), piece, cpu: false, owner: c.peer });
     sfx.coin(); renderRoom(); broadcast(lobbyMsg());
@@ -3649,7 +3651,7 @@ function renderPicks() {
 document.querySelectorAll('.pick').forEach(el => el.onclick = () => { myPiece = +el.dataset.i; renderPicks(); sfx.hop(); });
 renderPicks();
 const nextFree = () => PIECES.findIndex((p, k) => !roster.some(r => r.piece === k));
-function addOpponent() { const k = nextFree(); if (k >= 0 && roster.length < 4) roster.push({ name: PIECES[k].name, piece: k, cpu: true, owner: net.id }); }
+function addOpponent() { const k = nextFree(); if (k >= 0 && roster.length < MAX_PLAYERS) roster.push({ name: PIECES[k].name, piece: k, cpu: true, owner: net.id }); }
 const isRemote = r => !r.cpu && r.owner && r.owner !== net.id;
 function renderRoom() {
   $('#roomCodeBox').innerHTML = net.host && net.code
@@ -3665,7 +3667,7 @@ function renderRoom() {
     <select data-k="${k}" data-f="cpu"><option value="c" ${r.cpu ? 'selected' : ''}>Computador</option><option value="h" ${r.cpu ? '' : 'selected'}>Humano</option></select>
     <button class="no rm" data-rm="${k}" title="Remover">✕</button>`}
   </div>`).join('');
-  $('#addP').disabled = roster.length >= 4;
+  $('#addP').disabled = roster.length >= MAX_PLAYERS;
   $('#roomStart').disabled = roster.length < 2;
 }
 const roomChanged = () => { renderRoom(); if (net.host) broadcast(lobbyMsg()); };

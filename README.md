@@ -1,6 +1,6 @@
 # 🌎 Muda Brasil 3D
 
-Jogo de tabuleiro de negócios em 3D, feito para o navegador. É para 2 a 4 jogadores: no mesmo aparelho, contra o computador ou **online, cada um no seu aparelho**.
+Jogo de tabuleiro de negócios em 3D, feito para o navegador. É para 2 a 6 jogadores: no mesmo aparelho, contra o computador ou **online, cada um no seu aparelho**.
 
 - Tabuleiro 3D em forma de cidade: 75 casas num retângulo de cantos arredondados, com uma praça no meio (bandeira, chafarizes, bancos e árvores) e uma faixa de terrenos em volta. A câmera pode girar e dar zoom.
 - **Cada imóvel comprado aparece no tabuleiro:** são 25 estabelecimentos 3D diferentes (floricultura com vasos, pet shop com cachorro, hamburgueria com um hambúrguer gigante, hotel com piscina, shopping com cúpula…), com a bandeira do dono. A câmera vai até o terreno, e o prédio cresce a cada estrela.
