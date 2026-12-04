@@ -51,7 +51,7 @@ A conexão é direta entre os aparelhos (WebRTC, pela biblioteca [PeerJS](https:
   - 🔵 **Processo judicial:** o juiz sorteia um autor e um réu; no dado, 1 a 3 ganha o autor e 4 a 6 ganha o réu. O perdedor paga R$ 600 ao vencedor. Comuns: briga de vizinhos, acordo na justiça, rivalidade.
   - 🟣 **Vidente maluca:** a bola de cristal brilha e treme, e sai um acontecimento bom (+R$ 400 a +R$ 800) ou ruim (−R$ 300 a −R$ 500). Comuns: mala misteriosa, gênio da lâmpada, mau-olhado.
   - 🩷 **Carnaval fora de época:** confete, música e dança; o jogador mais rico paga R$ 150 a cada adversário. Comuns: aniversário, amigo secreto, festa junina.
-  - ⚫ **Abdução empresarial:** um disco voador para sobre um imóvel sorteado (entre os que têm estrela) e abduz uma estrela com o raio. Comuns: falha tecnológica, crise econômica, apagão.
+  - ⚫ **Abdução empresarial:** um disco voador para sobre um imóvel de quem caiu na casa (sorteado entre os dele que têm estrela) e abduz uma estrela com o raio; se ele não tiver estrela, sai uma pegadinha comum. Comuns: falha tecnológica, crise econômica, apagão.
   - 🟡 **Herança inesperada:** a vovó aparece com o testamento e o baú; o caça-níquel sorteia o herdeiro, que escolhe R$ 1.000 ou um imóvel livre de até esse valor. Comuns: dinheiro encontrado, raspadinha, bônus de vendas.
   - 🔴 **Despesas obrigatórias** (só comuns): impostos atrasados, multa de trânsito, fiscalização (R$ 100 por imóvel), acidente de carro.
   - Depois de acontecer, os especiais azul, roxo, rosa, preto e amarelo descansam até o jogador mais adiantado completar mais uma volta, para não ficarem repetitivos. Durante as animações a câmera fica travada.

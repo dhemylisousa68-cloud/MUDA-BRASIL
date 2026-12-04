@@ -384,7 +384,7 @@
       🔵 <b>Processo judicial</b>: o juiz sorteia autor e réu, e quem perder no dado paga R$ 600 ao outro ·
       🟣 <b>Vidente maluca</b>: um acontecimento bom ou ruim ·
       🩷 <b>Carnaval fora de época</b>: o mais rico paga R$ 150 a cada adversário ·
-      ⚫ <b>Abdução empresarial</b>: um disco voador leva uma estrela de um imóvel sorteado ·
+      ⚫ <b>Abdução empresarial</b>: um disco voador leva uma estrela de um imóvel de quem caiu na casa ·
       🟡 <b>Herança inesperada</b>: o sorteado ganha R$ 1.000 ou um imóvel livre de até esse valor ·
       🔴 <b>Despesas</b>: impostos, multas, fiscalização e acidentes.</li>
     <li>🛟 Nos primeiros 2/3 da partida ninguém é eliminado: quem não consegue pagar entrega o imóvel mais valioso, tem as dívidas quitadas e fica com R$ 800. Depois disso, falir elimina.</li>
@@ -3458,11 +3458,11 @@ async function carnivalEvent() {
 }
 
 // ================== ⚫ ABDUÇÃO EMPRESARIAL (casa preta) ==================
-// Um disco voador para sobre um imóvel sorteado (entre os que têm estrela) e abduz uma estrela com o raio.
+// Um disco voador para sobre um imóvel de quem caiu na casa (sorteado entre os dele que têm estrela) e abduz uma estrela com o raio.
 const ufoFx = $('#ufoFx');
-const starredProps = () => Object.keys(props).map(Number).filter(i => props[i].owner != null && props[i].stars > 0);
-async function ufoEvent() {
-  const list = starredProps();
+// (sem imóvel com estrela, a casa preta sai como pegadinha comum)
+async function ufoEvent(p) {
+  const list = starredOf(p);
   if (!list.length) return;
   const i = pickOne(list), owner = players[props[i].owner];
   banner('🛸 Abdução empresarial!', '#6a3fd8');
@@ -3591,7 +3591,7 @@ async function trickTile(p, c) {
   else if (c === 'laranja') { if (two && L >= pensionAt) special = () => { pensionAt = nextPension(L); return momEvent(); }; }
   else if (ready) special = {
     azul: two && judgeEvent, roxo: () => psychicEvent(p), rosa: two && carnivalEvent,
-    preto: starredProps().length > 0 && ufoEvent, amarelo: inheritEvent,
+    preto: starredOf(p).length > 0 && (() => ufoEvent(p)), amarelo: inheritEvent,
   }[c] || null;
   banner(`${T.ico} Pegadinha ${c}!`, T.cor);
   controls.enabled = false;   // tabuleiro travado durante a animação
@@ -3882,7 +3882,7 @@ window.__mb = {
   look: (k = turn, d = 7) => { follow = false; focus = null; const v = players[k].ch.position; controls.target.set(v.x, 1.1, v.z); camera.position.set(v.x + d * .5, 1.1 + d * .45, v.z + d); },
   shop: name => { const i = propIndex(name); return askBuy(players[turn], i, SPACES[i].price); },
   thief: () => thiefEvent(), thiefSoon: () => { thiefAt = 0; }, pension: () => momEvent(), pensionSoon: () => { pensionAt = 0; }, charge: () => { players[turn].pension = (players[turn].pension || 0) + 1; return momCharge(players[turn]); }, laps: () => ({ thiefAt, pensionAt, trickCool, laps: players.map(q => q.laps || 0) }),
-  judge: () => judgeEvent(), psychic: () => psychicEvent(players[turn]), carnival: () => carnivalEvent(), ufo: () => ufoEvent(), inherit: () => inheritEvent(),
+  judge: () => judgeEvent(), psychic: () => psychicEvent(players[turn]), carnival: () => carnivalEvent(), ufo: () => ufoEvent(players[turn]), inherit: () => inheritEvent(),
   trick: c => trickTile(players[turn], c), common: c => commonTrick(players[turn], c), tricks: () => SPACES.map((s, i) => s.t === 'trick' ? i + ':' + s.c : null).filter(Boolean),
   play: q => { __mb.nextCard(q); const p = players[turn]; return drawCard(p, 7); },
 };
