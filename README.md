@@ -1,16 +1,26 @@
 # 🌎 Muda Brasil 3D
 
-Jogo de tabuleiro de negócios em 3D, feito para o navegador. É para 2 a 4 jogadores no mesmo aparelho, e cada um pode ser humano ou computador.
+Jogo de tabuleiro de negócios em 3D, feito para o navegador. É para 2 a 4 jogadores: no mesmo aparelho, contra o computador ou **online, cada um no seu aparelho**.
 
 - Tabuleiro 3D grande, com 32 casas e uma faixa de terrenos em volta. A câmera pode girar e dar zoom.
 - **Cada imóvel comprado aparece no tabuleiro:** são 17 estabelecimentos 3D diferentes (floricultura com vasos, pet shop com cachorro, hamburgueria com um hambúrguer gigante, hotel com piscina, shopping com cúpula…), com a bandeira do dono. A câmera vai até o terreno, e o prédio cresce a cada estrela.
 - Personagens low-poly andam casa a casa, comemoram e caem quando vão à falência.
 - **Carta 3D animada** em 4 etapas: a carta vem até a câmera, gira e revela a frente com um brilho, causa um impacto de raios e faíscas, e o painel com o efeito aparece ao lado.
 - Dados 3D com física simulada. Sons gerados pelo próprio navegador.
+- **Tela inteira:** o tabuleiro ocupa a tela toda, com os jogadores no canto esquerdo, a rodada, o relógio e o Fundo Brasil no topo, a vez e o botão **ROLAR DADOS** embaixo, os últimos acontecimentos à direita e o zoom à esquerda. O botão ⛶ (ou Configurações) liga a **tela cheia** do navegador.
+- **Catálogo de imóveis:** ao cair num imóvel livre (ou quando uma carta oferece uma compra), abre um catálogo com a foto 3D de cada estabelecimento, a categoria, o preço e o aluguel. O imóvel da vez fica destacado em verde com o botão **Comprar**; os outros ficam para consulta. O botão "Meus imóveis" mostra o que você já tem.
 
 A capa e o painel "Prepare sua partida" usam a arte de `assets/` (`capa.webp` e `painel.webp`), com os botões e campos por cima. Na sala, cada adversário pode ser outra pessoa no mesmo aparelho ou o computador; são 6 personagens.
 
 O jogo é um único arquivo (`index.html`) mais as imagens de `assets/`. O motor 3D, [Three.js](https://threejs.org), é carregado de uma CDN, então não precisa de servidor nem de instalação, e o jogo roda direto no **GitHub Pages**. É preciso ter internet para abrir.
+
+## Jogar online
+
+1. Toque em **Jogar**, escolha o nome e o personagem e toque em **Criar sala**. Aparece um **código de 5 letras**.
+2. Os amigos abrem o jogo no aparelho deles, tocam em **Jogar**, digitam o código e tocam em **Entrar na sala**.
+3. Quando todos aparecerem na sala, o anfitrião toca em **Começar partida**. Também dá para misturar jogadores online com o computador.
+
+A conexão é direta entre os aparelhos (WebRTC, pela biblioteca [PeerJS](https://peerjs.com)), sem servidor próprio. O anfitrião precisa ficar com o jogo aberto até o fim. Se alguém sair, as escolhas dele passam a ser automáticas.
 
 ## Regras
 
@@ -44,7 +54,7 @@ O jogo é um único arquivo (`index.html`) mais as imagens de `assets/`. O motor
 - **🛟 Proteção:** nos primeiros 2/3 da partida (60 dos 90 minutos), ninguém é eliminado. Quem não consegue pagar entrega o imóvel mais valioso, tem as dívidas quitadas e fica com R$ 800. Depois disso, a falência elimina. A partida termina antes do tempo se sobrar só um jogador.
 - **Vitória:** maior patrimônio (dinheiro + imóveis + estrelas, descontadas as dívidas).
 
-Controles: arraste para girar a câmera, use a roda do mouse para zoom, passe o mouse sobre as casas para ver os detalhes, e aperte **Espaço** para rolar os dados.
+Controles: arraste para girar a câmera, use a roda do mouse ou os botões ＋ e － para o zoom (⌖ centraliza), passe o mouse sobre as casas para ver os detalhes, e aperte **Espaço** para rolar os dados.
 
 ## Publicar no GitHub Pages
 

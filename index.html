@@ -69,47 +69,138 @@
   .rrow select { padding: .4rem .5rem; }
   .rrow .tag { font-size: .75rem; background: #1d7a3a; color: #fff; border-radius: 99px; padding: .1rem .5rem; }
   .rrow .rm { padding: .3rem .6rem; }
+  .codebox { text-align: center; font-size: 1.05rem; margin: -.3rem 0 .6rem; padding: .6rem; border-radius: 12px; background: #0f2456; color: #fff; border: 2px solid #e2b23c; }
+  .codebox b { font-size: 1.7rem; letter-spacing: 4px; color: #ffe27a; margin: 0 .4rem; vertical-align: middle; }
+  .codebox button { padding: .3rem .7rem; font-size: .85rem; vertical-align: middle; }
   .note2 { font-size: .86rem; color: #6a4f0f; background: #fff3c7; border: 1px solid #ecd27c; border-radius: 10px; padding: .55rem .75rem; margin-top: .8rem; }
 
-  /* ---------- jogo ---------- */
-  #game { display: none; padding: .8rem; max-width: 1400px; margin: 0 auto; }
-  header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: .6rem; }
-  .tools { display: flex; gap: .5rem; }
-  .tools button { padding: .45rem .8rem; font-size: .9rem; }
-  .layout { display: flex; gap: 1rem; align-items: stretch; }
-  @media (max-width: 960px) { .layout { flex-direction: column; } }
-  #stageWrap { position: relative; flex: 1; min-width: 0; height: min(84vh, 860px); border-radius: 20px; overflow: hidden; box-shadow: 0 16px 40px #2a4a6a26; background: #d8e6f0; }
-  @media (max-width: 960px) { #stageWrap { height: 62vh; } }
+  /* ---------- jogo em tela cheia: o tabuleiro ocupa tudo e o painel fica por cima ---------- */
+  #game { display: none; position: fixed; inset: 0; overflow: hidden; background: #d8e6f0; }
+  #stageWrap { position: absolute; inset: 0; }
   #stage { position: absolute; inset: 0; }
   #stage canvas { display: block; touch-action: none; }
-  .hint { position: absolute; left: 12px; bottom: 10px; font-size: .78rem; color: #4b6680; background: #ffffffb0; padding: .25rem .6rem; border-radius: 8px; pointer-events: none; }
-  #clock { position: absolute; right: 12px; top: 12px; font-weight: 800; background: #ffffffd0; padding: .35rem .7rem; border-radius: 10px; font-size: .9rem; font-variant-numeric: tabular-nums; }
-  #clock.danger { color: var(--bad); }
   #tip { position: absolute; display: none; pointer-events: none; z-index: 8; background: #fff; color: var(--text); border-radius: 10px; padding: .5rem .7rem; font-size: .8rem; box-shadow: 0 6px 18px #0003; white-space: pre-line; max-width: 240px; }
   .float { position: absolute; z-index: 7; font-weight: 900; pointer-events: none; white-space: nowrap; font-size: 1.15rem; transform: translate(-50%, -50%); text-shadow: 0 2px 0 #fff, 0 0 6px #fff; animation: floatUp 1.5s ease-out forwards; }
   @keyframes floatUp { to { transform: translate(-50%, -260%); opacity: 0; } }
-
-  aside { width: 340px; flex: none; display: flex; flex-direction: column; gap: .8rem; }
-  @media (max-width: 960px) { aside { width: auto; } }
-  .card-ui { background: var(--panel); border-radius: 18px; padding: 1rem; box-shadow: 0 10px 30px #2a4a6a1a; }
-  #turnInfo { font-weight: 800; display: flex; align-items: center; gap: .5rem; font-size: 1.1rem; }
-  .meta { font-size: .85rem; color: var(--muted); margin: .35rem 0 .2rem; }
-  #diceTxt { font-weight: 700; min-height: 1.4em; }
-  #prompt { min-height: 2.8rem; display: flex; flex-direction: column; gap: .5rem; margin-top: .5rem; }
-  #prompt .q { animation: rise .25s; }
+  .hud { position: absolute; z-index: 10; }
+  .glass { background: linear-gradient(#ffffffef, #f4f8fbe8); border: 1px solid #ffffff; border-radius: 18px; box-shadow: 0 10px 28px #17324d2e; backdrop-filter: blur(6px); }
+  /* canto superior esquerdo: logo e jogadores */
+  #hudTL { left: 14px; top: 12px; width: 236px; display: flex; flex-direction: column; gap: .55rem; max-height: calc(100vh - 24px); }
+  .logo { display: flex; align-items: center; gap: .5rem; padding: .35rem .85rem .35rem .45rem; width: fit-content; background: linear-gradient(#1b3a7a, #0f2456); border: 3px solid #e2b23c; border-radius: 999px; box-shadow: 0 6px 18px #0f245655; }
+  .logo .globe { font-size: 1.6rem; filter: drop-shadow(0 2px 2px #0005); }
+  .logo b { color: #fff; font-size: 1.25rem; font-weight: 900; letter-spacing: .5px; text-shadow: 0 2px 0 #0006; line-height: 1; }
+  .logo b span { color: #ffd84a; }
+  #players { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: .45rem; overflow-y: auto; }
+  #players li { display: flex; align-items: center; gap: .55rem; padding: .5rem .6rem; border-radius: 16px; border: 3px solid transparent; }
+  #players li.cur { border-color: #2fbf4b; box-shadow: 0 0 0 3px #2fbf4b44, 0 10px 28px #17324d2e; }
+  #players li.out { opacity: .45; }
+  #players li.out .nm { text-decoration: line-through; }
+  .ava { width: 46px; height: 46px; border-radius: 50%; flex: none; background: #cfe3f1 center/cover; border: 3px solid #fff; box-shadow: 0 2px 6px #0003; display: grid; place-items: center; color: #fff; font-weight: 900; }
+  #players .info { flex: 1; min-width: 0; }
+  #players .nm { font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .95rem; }
+  #players .cash { font-weight: 900; color: var(--money); font-variant-numeric: tabular-nums; font-size: 1rem; }
+  #players .sub { font-size: .76rem; color: var(--muted); display: flex; gap: .55rem; flex-wrap: wrap; }
+  /* barra do topo: rodada, relógio e fundo */
+  #hudTop { left: 50%; top: 12px; transform: translateX(-50%); display: flex; align-items: stretch; padding: .15rem; border-radius: 999px; }
+  #hudTop > div { display: flex; align-items: center; gap: .4rem; padding: .45rem 1rem; font-weight: 800; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  #hudTop > div + div { border-left: 1px solid #d5e0ea; }
+  #hudTop small { display: block; font-size: .66rem; color: var(--muted); font-weight: 700; line-height: 1; }
+  #hudTop .v { font-size: 1.05rem; line-height: 1.15; }
+  #clockBox.danger .v { color: var(--bad); }
+  #potBox .v { color: var(--money); }
+  /* canto superior direito: botões redondos */
+  #hudTR { right: 14px; top: 12px; display: flex; gap: .5rem; }
+  .rbtn { width: 46px; height: 46px; border-radius: 50%; padding: 0; display: grid; place-items: center; font-size: 1.25rem; background: linear-gradient(#ffffff, #eaf1f7); color: var(--text); border: 1px solid #fff; box-shadow: 0 6px 16px #17324d33; }
+  .rbtn.on { background: linear-gradient(#3fd25a, #1d9a3a); color: #fff; }
+  /* aviso no topo */
+  #toast { left: 50%; top: 82px; transform: translate(-50%, -20px); opacity: 0; pointer-events: none; transition: opacity .3s, transform .3s; display: flex; align-items: center; gap: .7rem; padding: .6rem .6rem .6rem .8rem; min-width: 280px; max-width: min(460px, 92vw); border-left: 6px solid #2fbf4b; }
+  #toast.show { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+  #toast .ic { font-size: 1.7rem; }
+  #toast .tx { flex: 1; min-width: 0; }
+  #toast b { display: block; font-size: .98rem; }
+  #toast span { font-size: .84rem; color: var(--muted); }
+  #toast button { padding: .2rem .55rem; background: transparent; box-shadow: none; color: var(--muted); font-size: 1rem; }
+  /* painel de baixo: a vez e as decisões */
+  #hudTurn { left: 50%; bottom: 14px; transform: translateX(-50%); width: min(540px, calc(100vw - 28px)); padding: .8rem 1rem .9rem; }
+  #turnInfo { font-weight: 900; display: flex; align-items: center; justify-content: center; gap: .5rem; font-size: 1.15rem; }
+  #turnInfo .dot { width: 28px; height: 28px; }
+  #diceTxt { font-weight: 700; text-align: center; color: var(--muted); font-size: .9rem; min-height: 1.2em; }
+  #prompt { display: flex; flex-direction: column; gap: .5rem; margin-top: .4rem; }
+  #prompt:empty { margin: 0; }
+  #prompt .q { animation: rise .25s; text-align: center; }
+  #prompt .q.wait { color: var(--muted); font-weight: 600; display: flex; justify-content: center; align-items: center; gap: .4rem; }
   #prompt select { width: 100%; }
   #prompt .btns { display: flex; gap: .5rem; }
   #prompt .btns button { flex: 1; }
-  #players { list-style: none; padding: 0; margin: 0; }
-  #players li { display: flex; align-items: center; gap: .55rem; padding: .5rem .4rem; border-radius: 10px; border: 1px solid transparent; }
-  #players li.cur { background: #fff8cc; border-color: #f0dc6a; }
-  #players li.out { opacity: .4; text-decoration: line-through; }
-  #players .info { flex: 1; min-width: 0; }
-  #players .nm { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  #players .sub { font-size: .76rem; color: var(--muted); }
-  #players .cash { font-weight: 800; color: var(--money); font-variant-numeric: tabular-nums; white-space: nowrap; }
-  #log { font-size: .82rem; color: var(--muted); max-height: 220px; overflow-y: auto; margin: .4rem 0 0; padding-left: 1.1rem; }
-  #log li { margin: .25rem 0; animation: rise .3s; }
+  #prompt .btns.col { flex-direction: column; }
+  #rollBtn { font-size: 1.35rem; font-weight: 900; letter-spacing: 1px; padding: .85rem 1rem; background: linear-gradient(#3fd25a, #17923a); color: #fff; box-shadow: 0 5px 0 #0f6a29, 0 10px 24px #17923a66; text-shadow: 0 2px 0 #0005; }
+  .turnTools { display: flex; justify-content: center; gap: .5rem; margin-top: .6rem; }
+  .turnTools button { padding: .4rem .9rem; font-size: .88rem; }
+  /* canto inferior direito: últimos acontecimentos */
+  #hudLog { right: 14px; bottom: 14px; width: 300px; padding: .7rem .8rem; }
+  #hudLog .hd { display: flex; justify-content: space-between; align-items: center; font-weight: 800; font-size: .9rem; margin-bottom: .3rem; }
+  #hudLog .hd button { padding: .2rem .6rem; font-size: .76rem; }
+  #log { font-size: .8rem; color: var(--text); max-height: 128px; overflow: hidden; margin: 0; padding: 0; list-style: none; }
+  #hudLog.full #log { max-height: 52vh; overflow-y: auto; }
+  #log li { padding: .28rem 0; border-bottom: 1px dashed #d5e0ea; animation: rise .3s; }
+  #log li:last-child { border: 0; }
+  /* canto inferior esquerdo: zoom */
+  #hudBL { left: 14px; bottom: 14px; display: flex; flex-direction: column; gap: .5rem; }
+  @media (max-width: 1100px) { #hudLog { width: 250px; } #hudTL { width: 205px; } }
+  @media (max-width: 860px) {
+    #hudTL { width: auto; right: 14px; flex-direction: row; align-items: flex-start; max-height: none; }
+    .logo { display: none; }
+    #players { flex-direction: row; overflow-x: auto; overflow-y: hidden; width: 100%; padding-bottom: 2px; }
+    #players li { min-width: 150px; padding: .35rem .45rem; gap: .4rem; }
+    .ava { width: 34px; height: 34px; }
+    #hudTop { top: 82px; font-size: .9rem; }
+    #hudTR { top: auto; bottom: calc(14px + var(--turnH, 150px)); flex-direction: column; }
+    #hudTop > div { padding: .25rem .6rem; } #hudTop .v { font-size: .95rem; }
+    #hudLog { display: none; }
+    #hudLog.full { display: block; left: 14px; right: 14px; width: auto; top: 90px; bottom: auto; }
+    #hudBL { bottom: calc(14px + var(--turnH, 150px)); }
+    #toast { top: 138px; }
+  }
+  /* ---------- catálogo de imóveis ---------- */
+  #mShop .mb-box { width: min(1000px, 96vw); padding: 0; overflow: hidden; display: flex; flex-direction: column; max-height: 94vh; }
+  .shop-hd { display: flex; align-items: center; gap: .7rem; padding: .75rem 1rem; background: linear-gradient(#1fae4b, #0b6b2c); color: #fff; border-bottom: 4px solid #e2b23c; }
+  .shop-hd h2 { all: unset; font-size: 1.35rem; font-weight: 900; letter-spacing: .5px; text-shadow: 0 2px 0 #0005; flex: 1; }
+  .shop-hd .who { display: flex; align-items: center; gap: .45rem; background: #ffffff26; padding: .25rem .7rem .25rem .3rem; border-radius: 999px; font-weight: 800; }
+  .shop-hd .ava { width: 34px; height: 34px; border-width: 2px; }
+  .shop-hd .x { position: static; background: #ffffff; color: #17324d; padding: .3rem .65rem; }
+  .shop-body { padding: .9rem 1.1rem 1rem; overflow-y: auto; }
+  .shop-info { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem; margin-bottom: .7rem; }
+  .shop-info .bal { font-weight: 800; background: #fff; border: 2px solid #1d7a3a; border-radius: 999px; padding: .35rem .9rem; }
+  .shop-info .bal b { color: var(--money); font-size: 1.1rem; }
+  .shop-info .msg { flex: 1; min-width: 220px; font-weight: 700; font-size: 1.02rem; }
+  .shop-tabs { display: flex; gap: .4rem; flex-wrap: wrap; margin-bottom: .8rem; }
+  .shop-tabs button { padding: .4rem .95rem; font-size: .88rem; background: #fff; color: #17324d; border: 2px solid #d8c9a3; box-shadow: none; border-radius: 999px; }
+  .shop-tabs button.on { background: #17324d; color: #fff; border-color: #17324d; }
+  .shop-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: .8rem; }
+  @media (max-width: 760px) { .shop-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 520px) { #mShop { padding: .4rem; } .shop-grid { gap: .5rem; } .pcard h4 { font-size: .9rem; } .pcard .nums { font-size: .74rem; } .pcard .nums b { font-size: .86rem; } .pcard .act { font-size: .78rem; padding: .4rem .3rem; } .shop-body { padding: .7rem; } .shop-hd h2 { font-size: 1.05rem; } }
+  .pcard { position: relative; background: #fff; border-radius: 16px; border: 3px solid #e3d3a8; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 4px 12px #6a4f0f1a; }
+  .pcard .img { position: relative; aspect-ratio: 2 / 1; background: linear-gradient(#bfe3ff, #e9f6ff 62%, #9ed58b 62%, #7cc46a) center/cover; }
+  .pcard .img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+  .pcard .badge { position: absolute; left: .5rem; top: .5rem; color: #fff; font-size: .72rem; font-weight: 800; padding: .15rem .55rem; border-radius: 999px; border: 2px solid #fff; }
+  .pcard .owner { position: absolute; right: .5rem; top: .5rem; background: #fff; font-size: .72rem; font-weight: 800; padding: .1rem .5rem .1rem .15rem; border-radius: 999px; display: flex; align-items: center; gap: .3rem; box-shadow: 0 1px 4px #0003; }
+  .pcard .owner .dot { width: 20px; height: 20px; font-size: .62rem; border-width: 1px; }
+  .pcard .bd { padding: .55rem .7rem .7rem; display: flex; flex-direction: column; gap: .35rem; flex: 1; }
+  .pcard h4 { margin: 0; font-size: 1.02rem; }
+  .pcard .nums { display: flex; justify-content: space-between; font-size: .84rem; color: var(--muted); }
+  .pcard .nums b { display: block; color: var(--text); font-size: .98rem; }
+  .pcard .nums .old { text-decoration: line-through; color: var(--muted); font-size: .76rem; font-weight: 600; }
+  .pcard .act { margin-top: auto; width: 100%; padding: .5rem; font-size: .92rem; }
+  .pcard .lock { background: #e8edf2; color: #6c7f93; box-shadow: none; cursor: default; }
+  .pcard .lock:hover { transform: none; filter: none; }
+  .pcard.here { border-color: #2fbf4b; box-shadow: 0 0 0 4px #2fbf4b55, 0 8px 22px #1d9a3a44; }
+  .pcard.here .act { background: linear-gradient(#3fd25a, #17923a); color: #fff; box-shadow: 0 4px 0 #0f6a29; font-size: 1.02rem; font-weight: 900; }
+  .pcard .here-tag { position: absolute; left: 50%; bottom: -.1rem; transform: translateX(-50%); background: #2fbf4b; color: #fff; font-weight: 900; font-size: .78rem; padding: .15rem .8rem; border-radius: 999px 999px 0 0; white-space: nowrap; }
+  .pcard.mine { border-color: #1e88e5; }
+  .shop-ft { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem; margin-top: .9rem; }
+  .shop-ft .pages { display: flex; align-items: center; gap: .4rem; font-size: .88rem; color: var(--muted); font-weight: 700; }
+  .shop-ft .pages button { padding: .3rem .7rem; }
+  .shop-ft .back { background: #17324d; color: #fff; box-shadow: 0 3px 0 #0b1a2b; }
 
   /* ---------- carta Muda Brasil em 3D ---------- */
   #cardStage { position: fixed; inset: 0; display: none; z-index: 45; background: radial-gradient(circle at 50% 45%, #1b2f6be6, #050b1ff4); }
@@ -208,6 +299,8 @@
     <select id="cfgSound"><option value="1">Ligado</option><option value="0">Desligado</option></select>
     <strong>Câmera</strong>
     <select id="cfgCam"><option value="1">Seguir o jogador da vez</option><option value="0">Livre</option></select>
+    <strong>Tela</strong>
+    <button class="ghost" id="cfgFs">⛶ Tela cheia</button>
   </div>
   <button class="big" data-close>Salvar</button>
 </div></div>
@@ -215,51 +308,85 @@
 <div class="mb-modal" id="mRoom"><div class="mb-box">
   <button class="x" data-close>✕</button>
   <h2>Sua sala</h2>
+  <div class="codebox" id="roomCodeBox">⏳ Abrindo a sala online…</div>
   <div id="roomList"></div>
-  <button class="ghost" id="addP" style="width:100%;margin-top:.3rem">➕ Adicionar jogador</button>
-  <div class="note2">Nesta versão, todos jogam no mesmo aparelho: cada adversário pode ser outra pessoa (Humano) ou o computador.</div>
+  <button class="ghost" id="addP" style="width:100%;margin-top:.3rem">➕ Adicionar jogador neste aparelho</button>
+  <div class="note2">Passe o <b>código da sala</b> para seus amigos: eles abrem o jogo, tocam em Jogar, digitam o código e entram na sala. Você também pode adicionar o computador ou pessoas que vão jogar neste aparelho. Máximo de 4 jogadores.</div>
   <button class="big" id="roomStart">🎲 Começar partida</button>
 </div></div>
 
-<div class="mb-modal" id="mJoin"><div class="mb-box">
-  <button class="x" data-close>✕</button>
-  <h2>Entrar em uma sala</h2>
-  <p style="line-height:1.5">As salas online, para jogar com amigos em outros aparelhos usando um código, ainda não estão disponíveis. Por enquanto, use <b>Criar sala</b> e jogue com seus amigos no mesmo aparelho.</p>
-  <button class="big" data-close>Ok</button>
+<div class="mb-modal" id="mWait"><div class="mb-box">
+  <button class="x" id="waitLeave">✕</button>
+  <h2>Sala <span id="waitCode"></span></h2>
+  <div id="waitList"></div>
+  <p class="note2" id="waitMsg">Conectando…</p>
 </div></div>
 
-<!-- ======= JOGO ======= -->
+<!-- ======= JOGO (tela inteira) ======= -->
 <section id="game">
-  <header>
-    <h1>🌎 Muda <span>Brasil</span></h1>
-    <div class="tools">
-      <button class="ghost" id="camBtn" title="Câmera">🎥 Seguir: sim</button>
-      <button class="ghost" id="muteBtn" title="Som">🔊</button>
-      <button class="ghost" id="newBtn">Nova partida</button>
-    </div>
-  </header>
-  <div class="layout">
-    <div id="stageWrap">
-      <div id="stage"></div>
-      <div id="clock"></div>
-      <div id="tip"></div>
-      <div class="hint">🖱️ Arraste para girar · roda do mouse para zoom · passe o mouse nas casas</div>
-    </div>
-    <aside>
-      <div class="card-ui">
-        <div id="turnInfo"></div>
-        <div class="meta" id="meta"></div>
-        <div id="diceTxt"></div>
-        <div id="prompt"></div>
-      </div>
-      <div class="card-ui"><ul id="players"></ul></div>
-      <div class="card-ui" style="flex:1">
-        <strong style="font-size:.9rem">📰 Notícias da partida</strong>
-        <ol id="log" reversed></ol>
-      </div>
-    </aside>
+  <div id="stageWrap">
+    <div id="stage"></div>
+    <div id="tip"></div>
+  </div>
+  <div class="hud" id="hudTL">
+    <div class="logo"><span class="globe">🌎</span><b>MUDA <span>BRASIL</span></b></div>
+    <ul id="players"></ul>
+  </div>
+  <div class="hud glass" id="hudTop">
+    <div><span>🔁</span><div><small>Rodada</small><span class="v" id="roundTxt">1</span></div></div>
+    <div id="clockBox"><span>⏱️</span><div><small id="clockSub">Tempo</small><span class="v" id="clock">90:00</span></div></div>
+    <div id="potBox"><span>💰</span><div><small>Fundo Brasil</small><span class="v" id="potTxt">R$ 0</span></div></div>
+  </div>
+  <div class="hud" id="hudTR">
+    <button class="rbtn" id="muteBtn" title="Som">🔊</button>
+    <button class="rbtn" id="menuBtn" title="Configurações">⚙️</button>
+    <button class="rbtn" id="fsBtn" title="Tela cheia">⛶</button>
+  </div>
+  <div class="hud glass" id="toast"><span class="ic" id="toastIc">🏪</span><div class="tx"><b id="toastT"></b><span id="toastS"></span></div><button id="toastX" title="Fechar">✕</button></div>
+  <div class="hud glass" id="hudTurn">
+    <div id="turnInfo"></div>
+    <div id="diceTxt"></div>
+    <div id="prompt"></div>
+    <div class="turnTools"><button class="ghost" id="myPropsBtn">🏠 Meus imóveis</button><button class="ghost" id="allPropsBtn">📋 Catálogo</button></div>
+  </div>
+  <div class="hud glass" id="hudLog">
+    <div class="hd"><span>📰 Últimos acontecimentos</span><button class="ghost" id="logBtn">Ver histórico</button></div>
+    <ol id="log"></ol>
+  </div>
+  <div class="hud" id="hudBL">
+    <button class="rbtn" id="zoomIn" title="Aproximar">＋</button>
+    <button class="rbtn" id="zoomOut" title="Afastar">－</button>
+    <button class="rbtn" id="recenter" title="Centralizar">⌖</button>
   </div>
 </section>
+
+<div class="mb-modal" id="mMenu"><div class="mb-box">
+  <button class="x" data-close>✕</button>
+  <h2>Configurações</h2>
+  <div class="cfg">
+    <label for="gSound">Som</label>
+    <select id="gSound"><option value="1">Ligado</option><option value="0">Desligado</option></select>
+    <label for="gCam">Câmera</label>
+    <select id="gCam"><option value="1">Seguir o jogador da vez</option><option value="0">Livre</option></select>
+    <label>Tela</label>
+    <button class="ghost" id="gFs">⛶ Tela cheia</button>
+  </div>
+  <div class="note2">🖱️ Arraste para girar o tabuleiro, use a roda do mouse (ou os botões ＋ e －) para o zoom e passe o mouse nas casas para ver os detalhes.</div>
+  <button class="big" id="newBtn">🏁 Sair e começar nova partida</button>
+</div></div>
+
+<div class="mb-modal" id="mShop"><div class="mb-box">
+  <div class="shop-hd"><h2>🏪 Comprar imóveis</h2><div class="who" id="shopWho"></div><button class="x" id="shopX">✕</button></div>
+  <div class="shop-body">
+    <div class="shop-info"><div class="msg" id="shopMsg"></div><div class="bal">Seu saldo: <b id="shopBal"></b></div></div>
+    <div class="shop-tabs" id="shopTabs"></div>
+    <div class="shop-grid" id="shopGrid"></div>
+    <div class="shop-ft">
+      <div class="pages"><button class="ghost" id="shopPrev">◀</button><span id="shopCount"></span><button class="ghost" id="shopNext">▶</button></div>
+      <button class="back" id="shopBack">↩ Voltar ao tabuleiro</button>
+    </div>
+  </div>
+</div></div>
 
 <div id="banner"></div>
 <div id="cardStage">
@@ -1015,7 +1142,7 @@ const dice = [0, 1].map(k => box(1, 1, 1, diceMats, k ? 1.3 : -1.3, .5, k ? -.45
 let diceRolling = false;
 // n = 1 rola só um dado (cartas de risco)
 async function rollDice(n = 2) {
-  const vals = [1 + Math.floor(Math.random() * 6), 1 + Math.floor(Math.random() * 6)].slice(0, n);
+  const vals = [1 + Math.floor(rng() * 6), 1 + Math.floor(rng() * 6)].slice(0, n);
   diceRolling = true;
   const ticker = setInterval(sfx.tick, 90);
   await Promise.all(dice.slice(0, n).map((d, k) => {
@@ -1083,8 +1210,10 @@ marker.rotation.x = Math.PI; marker.scale.setScalar(1.4); scene.add(marker);
 let players = [], props = {}, turn = 0, round = 1, pot = 0, busy = false, over = false, gid = 0, follow = true;
 let durationMin = 90, startTime = 0, elimAnnounced = false;
 const elapsedMin = () => (Date.now() - startTime) / 60000;
-const elimAllowed = () => elapsedMin() >= durationMin * 2 / 3;
-const timeUp = () => elapsedMin() >= durationMin;
+let logicMin = 0; // minuto da partida usado pelas regras (o mesmo em todos os aparelhos)
+const realElim = () => elapsedMin() >= durationMin * 2 / 3;
+const elimAllowed = () => logicMin >= durationMin * 2 / 3;
+const timeUp = () => logicMin >= durationMin;
 
 function slotFor(p) {
   const same = players.filter(q => !q.out && q.pos === p.pos);
@@ -1154,31 +1283,49 @@ function flashCell(i) {
 }
 
 // ================== INTERFACE ==================
+// rosto do personagem (foto 3D gerada no início) ou a bolinha com a inicial
+const avaHTML = q => avatars[q.piece]
+  ? `<span class="ava" style="background-image:url(${avatars[q.piece]});border-color:${q.color}"></span>`
+  : `<span class="ava" style="background:${q.color}">${esc((q.name || '?')[0]).toUpperCase()}</span>`;
+// quem "sou eu" neste aparelho: online, o meu jogador; offline, o humano da vez (ou o primeiro humano)
+const meNow = () => net.on ? players.find(q => q.owner === net.id && !q.cpu) : (!players[turn]?.cpu ? players[turn] : players.find(q => !q.cpu));
 function renderPanel() {
   const p = players[turn];
-  $('#turnInfo').innerHTML = `${dotHTML(p)} Vez de ${esc(p.name)}${p.cpu ? ' 🤖' : ''}`;
-  $('#meta').innerHTML = `Rodada ${round} · 💰 Fundo Brasil: <b>${fmt(pot)}</b>`;
+  const mine = isLocal(p) && !p.out && !over;
+  $('#turnInfo').innerHTML = over ? '🏁 Fim de jogo' : `${dotHTML(p)} ${mine ? `Sua vez, ${esc(p.name)}!` : `Vez de ${esc(p.name)}${p.cpu ? ' 🤖' : ''}`}`;
+  $('#roundTxt').textContent = round;
+  $('#potTxt').textContent = fmt(pot);
   $('#players').innerHTML = players.map(q => `
-    <li class="${q === p ? 'cur' : ''} ${q.out ? 'out' : ''}">
-      ${dotHTML(q)}
-      <div class="info"><div class="nm">${esc(q.name)}${q.cpu ? ' 🤖' : ''}${q.skip ? ' 📑' : ''}${q.carDebt ? ' 🚗' : ''}${q.dues ? ' 👵' : ''}${q.onca != null ? ' 🐆' : ''}${q.marriedTo != null ? ' 💍' : ''}${q.held.map(id => ' ' + CARDS[id].ico).join('')}</div>
-      <div class="sub">${owned(q).length} imóveis · ${owned(q).reduce((s, i) => s + props[i].stars, 0)} ⭐ · patrimônio ${fmt(netWorth(q))}</div></div>
-      <span class="cash">${q.out ? 'falido' : fmt(q.money)}</span>
+    <li class="glass ${q === p && !over ? 'cur' : ''} ${q.out ? 'out' : ''}">
+      ${avaHTML(q)}
+      <div class="info"><div class="nm">${esc(q.name)}${net.on && isLocal(q) ? ' (você)' : ''}${q.cpu ? ' 🤖' : ''}${q.skip ? ' 📑' : ''}${q.carDebt ? ' 🚗' : ''}${q.dues ? ' 👵' : ''}${q.onca != null ? ' 🐆' : ''}${q.marriedTo != null ? ' 💍' : ''}${q.held.map(id => ' ' + CARDS[id].ico).join('')}</div>
+      <div class="cash">${q.out ? 'falido' : fmt(q.money)}</div>
+      <div class="sub" title="patrimônio ${fmt(netWorth(q))}"><span>🏠 ${owned(q).length}</span><span>⭐ ${owned(q).reduce((s, i) => s + props[i].stars, 0)}</span></div></div>
     </li>`).join('');
-  $('#newBtn').disabled = busy && !over;
-  if (!busy && !over && !p.cpu) showRollButton(); else if (!busy || over) $('#prompt').innerHTML = '';
+  $('#newBtn').disabled = busy && !over && !net.on;
+  $('#myPropsBtn').disabled = !meNow();
+  if (!net.on && !busy && !over && !p.cpu) showRollButton(); else if (!busy || over) $('#prompt').innerHTML = '';
 }
 function updateClock() {
   if (!startTime || $('#game').style.display !== 'block') return;
   const left = Math.max(0, durationMin * 60 - (Date.now() - startTime) / 1000);
   const mm = String(Math.floor(left / 60)).padStart(2, '0'), ss = String(Math.floor(left % 60)).padStart(2, '0');
-  const el = $('#clock');
-  el.textContent = over ? '⏱️ Fim de jogo' : left > 0 ? `⏱️ ${mm}:${ss} · ${elimAllowed() ? '⚠️ falência elimina' : '🛟 sem eliminação'}` : '⏱️ Última rodada!';
-  el.classList.toggle('danger', elimAllowed() && !over);
-  if (elimAllowed() && !elimAnnounced && !over) { elimAnnounced = true; banner('⚠️ A partir de agora, falências eliminam!', 'var(--bad)'); log('⚠️ <b>Fim da proteção: a partir de agora, falência elimina.</b>'); }
+  $('#clock').textContent = over ? 'Fim' : left > 0 ? `${mm}:${ss}` : 'Última rodada!';
+  $('#clockSub').textContent = over ? 'Tempo' : realElim() ? '⚠️ falência elimina' : '🛟 sem eliminação';
+  $('#clockBox').classList.toggle('danger', realElim() && !over);
+  if (realElim() && !elimAnnounced && !over) { elimAnnounced = true; banner('⚠️ A partir de agora, falências eliminam!', 'var(--bad)'); log('⚠️ <b>Fim da proteção: a partir de agora, falência elimina.</b>'); }
 }
 setInterval(updateClock, 1000);
 function log(msg) { const li = document.createElement('li'); li.innerHTML = msg; $('#log').prepend(li); }
+// aviso no topo da tela (some sozinho; o ✕ fecha antes)
+let toastT;
+function toast(title, sub = '', ico = '📣', color = '#2fbf4b') {
+  $('#toastIc').textContent = ico; $('#toastT').innerHTML = title; $('#toastS').innerHTML = sub;
+  const t = $('#toast'); t.style.borderLeftColor = color; t.classList.add('show');
+  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 4200);
+}
+$('#toastX').onclick = () => { clearTimeout(toastT); $('#toast').classList.remove('show'); };
+$('#logBtn').onclick = e => { const f = $('#hudLog').classList.toggle('full'); e.currentTarget.textContent = f ? 'Fechar histórico' : 'Ver histórico'; };
 let bannerT;
 function banner(text, color = '#17324d') {
   const b = $('#banner'); b.textContent = text; b.style.color = color;
@@ -1193,16 +1340,47 @@ function floatText(p, text, color) {
   d.style.top = (-v.y * .5 + .5) * stage.clientHeight + 'px';
   $('#stageWrap').appendChild(d); setTimeout(() => d.remove(), 1600);
 }
-function ask(question, options, col = options.length > 2) {
+// ================== DECISÕES SINCRONIZADAS ==================
+// Online, todos os aparelhos rodam o mesmo jogo com o mesmo sorteio (semente).
+// Só as decisões das pessoas viajam pela rede: cada uma tem um número de ordem, e o anfitrião confirma o valor para todos.
+let decSeq = 0;
+const decVals = new Map(), decWait = new Map();
+const isLocal = p => net.on ? p.owner === net.id && !p.cpu : !p.cpu;
+function decide(who, ui, auto) {
+  const seq = ++decSeq;
+  if (!net.on) return ui();
+  return new Promise(res => {
+    decWait.set(seq, res);
+    if (decVals.has(seq)) return applyDecision(seq, decVals.get(seq), true);
+    const mine = who === 'host' ? net.host : isLocal(who);
+    if (mine) ui().then(v => netSubmit(seq, v));
+    else if (who !== 'host') {
+      if (net.host && net.gone.has(who.owner)) return netApply(seq, auto());
+      if (net.host) net.pending = { seq, who, auto };
+      $('#prompt').innerHTML = `<div class="q wait">⏳ Aguardando ${dotHTML(who)} ${esc(who.name)} decidir…</div>`;
+    }
+  });
+}
+function applyDecision(seq, v, again) {
+  if (decVals.has(seq) && !again) return;
+  decVals.set(seq, v);
+  const w = decWait.get(seq);
+  if (w) { decWait.delete(seq); if ($('#prompt .wait')) $('#prompt').innerHTML = ''; w(v); }
+}
+function askUI(question, options, col) {
   return new Promise(res => {
     $('#prompt').innerHTML = `<div class="q">${question}</div><div class="btns${col ? ' col' : ''}">${options.map((o, k) =>
       `<button class="${k ? 'no' : ''}" data-k="${k}">${o}</button>`).join('')}</div>`;
     $('#prompt').querySelectorAll('button').forEach(b => b.onclick = () => { $('#prompt').innerHTML = ''; res(+b.dataset.k); });
   });
 }
+// who: quem decide (por padrão, o jogador da vez)
+function ask(question, options, col = options.length > 2, who = players[turn]) {
+  return decide(who, () => askUI(question, options, col), () => options.length - 1);
+}
 // escolher um imóvel numa lista (retorna o índice da casa ou -1)
-function chooseProp(question, list, label, okText, skipText) {
-  return new Promise(res => {
+function chooseProp(question, list, label, okText, skipText, who = players[turn]) {
+  return decide(who, () => new Promise(res => {
     $('#prompt').innerHTML = `<div class="q">${question}</div>
       <select id="propSel">${list.map(i => `<option value="${i}">${esc(label(i))}</option>`).join('')}</select>
       <div class="btns"><button data-k="ok">${okText}</button>${skipText ? `<button class="no" data-k="skip">${skipText}</button>` : ''}</div>`;
@@ -1210,11 +1388,196 @@ function chooseProp(question, list, label, okText, skipText) {
       const v = b.dataset.k === 'ok' ? +$('#propSel').value : -1;
       $('#prompt').innerHTML = ''; res(v);
     });
+  }), () => skipText ? -1 : list[0]);
+}
+// ================== CATÁLOGO DE IMÓVEIS ==================
+// fotos 3D de cada estabelecimento e do rosto de cada personagem, geradas uma vez num renderizador separado
+const thumbs = {}, avatars = [];
+function makeThumbs() {
+  if (Object.keys(thumbs).length) return;
+  const r = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+  r.outputColorSpace = THREE.SRGBColorSpace; r.setClearColor(0x000000, 0);
+  const sc = new THREE.Scene();
+  sc.add(new THREE.HemisphereLight('#ffffff', '#9fb3c4', 1.8));
+  const sl = new THREE.DirectionalLight('#fff3df', 2.4); sl.position.set(4, 9, 8); sc.add(sl);
+  const cam = new THREE.PerspectiveCamera(30, 1, .1, 200);
+  const shot = (g, dir, look, dist) => {
+    sc.add(g);
+    cam.position.copy(look).addScaledVector(dir.normalize(), dist); cam.lookAt(look);
+    r.render(sc, cam); const url = r.domElement.toDataURL('image/png');
+    sc.remove(g); return url;
+  };
+  // imóveis: o modelo inteiro, visto de frente e um pouco de cima
+  r.setSize(400, 200); cam.aspect = 2; cam.updateProjectionMatrix();
+  SPACES.forEach((sp, i) => {
+    if (sp.t !== 'prop' || !BIZ[sp.n]) return;
+    const g = new THREE.Group(); BIZ[sp.n](g, []);
+    const sph = new THREE.Box3().setFromObject(g).getBoundingSphere(new THREE.Sphere());
+    thumbs[i] = shot(g, new THREE.Vector3(.55, .5, 1), sph.center, sph.radius / Math.sin(THREE.MathUtils.degToRad(15)) * .92);
+  });
+  // rostos dos personagens
+  r.setSize(128, 128); cam.aspect = 1; cam.updateProjectionMatrix();
+  PIECES.forEach((pc, k) => {
+    const g = makeChar(pc); g.rotation.y = 0;
+    const b = new THREE.Box3().setFromObject(g), top = b.max.y, kk = top / 1.75;
+    avatars[k] = shot(g, new THREE.Vector3(.25, .12, 1), new THREE.Vector3(0, top - .42 * kk, 0), 1.55 * kk);
+  });
+  r.dispose(); r.forceContextLoss();
+}
+const CAT_TABS = [['all', 'Todos'], [0, 'Baratos'], [1, 'Intermediários'], [2, 'Caros'], [3, 'Premium']];
+const PER_PAGE = 6;
+const shop = { tab: 'all', page: 0, p: null, here: -1, price: 0, res: null };
+const propList = () => SPACES.map((sp, i) => i).filter(i => SPACES[i].t === 'prop');
+// abre o catálogo. here = casa que pode ser comprada (-1 só para consultar). Retorna true se comprou.
+function openShop(p, here = -1, price = 0, msg = '') {
+  makeThumbs();
+  Object.assign(shop, { p, here, price, page: 0, tab: 'all', mineOnly: false });
+  if (msg === 'mine') { shop.mineOnly = true; msg = `🏠 Imóveis de <b>${esc(p.name)}</b>`; }
+  $('#shopWho').innerHTML = `${avaHTML(p)} ${esc(p.name)}`;
+  $('#shopBal').textContent = fmt(p.money);
+  $('#shopMsg').innerHTML = msg || (here >= 0 ? `Você caiu na <b>${SPACES[here].n}</b>. Deseja comprar?` : '📋 Consulte os imóveis do tabuleiro.');
+  if (here >= 0) shop.page = Math.floor(propList().indexOf(here) / PER_PAGE);
+  $('#shopBack').textContent = here >= 0 ? '↩ Não comprar, voltar ao tabuleiro' : '↩ Voltar ao tabuleiro';
+  renderShop(); openModal('mShop'); setTimeout(() => document.querySelector('.pcard.here')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 420);
+  return new Promise(res => { shop.res = res; });
+}
+function closeShop(v) { $('#mShop').classList.remove('on'); const r = shop.res; shop.res = null; if (r) r(v); }
+function renderShop() {
+  const all = propList().filter(i => (shop.tab === 'all' || SPACES[i].g === shop.tab) && (!shop.mineOnly || props[i].owner === shop.p.idx));
+  const pages = Math.max(1, Math.ceil(all.length / PER_PAGE));
+  shop.page = Math.min(Math.max(shop.page, 0), pages - 1);
+  const list = all.slice(shop.page * PER_PAGE, shop.page * PER_PAGE + PER_PAGE);
+  $('#shopTabs').innerHTML = CAT_TABS.map(([k, n]) => `<button data-tab="${k}" class="${shop.tab === k ? 'on' : ''}">${n}</button>`).join('');
+  $('#shopGrid').innerHTML = list.length ? list.map(i => {
+    const sp = SPACES[i], st = props[i], o = st.owner != null ? players[st.owner] : null, here = i === shop.here;
+    const price = here ? shop.price : sp.price;
+    const act = here ? `<button class="act" data-buy="${i}" ${shop.p.money < price ? 'disabled' : ''}>🛒 Comprar por ${fmt(price)}</button>`
+      : o ? `<button class="act lock" disabled>${o === shop.p ? '✅ Seu imóvel' : `Dono: ${esc(o.name)}`} ${'⭐'.repeat(st.stars)}</button>`
+      : `<button class="act lock" disabled>🔒 Visite para comprar</button>`;
+    return `<div class="pcard ${here ? 'here' : ''} ${o && o === shop.p ? 'mine' : ''}">
+      <div class="img">${thumbs[i] ? `<img src="${thumbs[i]}" alt="">` : ''}
+        <span class="badge" style="background:${CATS[sp.g].color}">${CATS[sp.g].n}</span>
+        ${o ? `<span class="owner">${dotHTML(o)}${esc(o.name)}</span>` : ''}
+        ${here ? '<span class="here-tag">📍 Você está aqui</span>' : ''}</div>
+      <div class="bd"><h4>${sp.n}</h4>
+        <div class="nums"><span>Preço<b>${fmt(price)}${price !== sp.price ? ` <span class="old">${fmt(sp.price)}</span>` : ''}</b></span>
+          <span style="text-align:right">Aluguel<b>${fmt(rentOf(sp, st.stars))}</b></span></div>
+        ${act}</div></div>`;
+  }).join('') : '<p style="grid-column:1/-1;text-align:center;color:var(--muted)">Nenhum imóvel aqui ainda.</p>';
+  $('#shopCount').textContent = `Mostrando ${list.length} de ${all.length} imóveis${pages > 1 ? ` · página ${shop.page + 1}/${pages}` : ''}`;
+  $('#shopPrev').disabled = shop.page === 0; $('#shopNext').disabled = shop.page >= pages - 1;
+}
+$('#shopTabs').onclick = e => { const t = e.target.dataset.tab; if (t == null) return; shop.tab = t === 'all' ? 'all' : +t; shop.page = 0; renderShop(); };
+$('#shopPrev').onclick = () => { shop.page--; renderShop(); };
+$('#shopNext').onclick = () => { shop.page++; renderShop(); };
+$('#shopGrid').onclick = e => { const b = e.target.closest('[data-buy]'); if (b && !b.disabled) { sfx.coin(); closeShop(true); } };
+$('#shopBack').onclick = $('#shopX').onclick = () => closeShop(false);
+// a decisão de compra (vale também online: passa pelo decide)
+function askBuy(p, i, price, msg) {
+  return decide(p, () => openShop(p, i, price, msg), () => false);
+}
+$('#myPropsBtn').onclick = () => { const me = meNow(); if (me && !shop.res) openShop(me, -1, 0, 'mine'); };
+$('#allPropsBtn').onclick = () => { if (!shop.res) openShop(meNow() || players[turn]); };
+const rollUI = () => new Promise(res => {
+  $('#prompt').innerHTML = `<div class="btns"><button id="rollBtn">🎲 ROLAR DADOS</button></div>`;
+  $('#rollBtn').onclick = () => { $('#prompt').innerHTML = ''; res(1); };
+});
+function showRollButton() {
+  $('#prompt').innerHTML = `<div class="btns"><button id="rollBtn">🎲 ROLAR DADOS</button></div>`;
+  $('#rollBtn').onclick = takeTurn;
+}
+// sorteio com semente (igual em todos os aparelhos)
+let rng = Math.random;
+function seedRng(a) { rng = () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+// ================== SALAS ONLINE (PeerJS / WebRTC) ==================
+const net = { on: false, host: false, id: null, peer: null, conns: [], hostConn: null, code: '', gone: new Set(), pending: null, playing: false };
+const PEER_PREFIX = 'mudabrasil-v1-';
+function loadPeer() {
+  return window.Peer ? Promise.resolve() : new Promise((res, rej) => {
+    const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';
+    s.onload = res; s.onerror = () => rej(new Error('Não foi possível carregar a conexão online.')); document.head.appendChild(s);
   });
 }
-function showRollButton() {
-  $('#prompt').innerHTML = `<div class="btns"><button id="rollBtn">🎲 Rolar dados</button></div>`;
-  $('#rollBtn').onclick = takeTurn;
+function openPeer(id) {
+  return new Promise((res, rej) => {
+    const p = id ? new Peer(id) : new Peer();
+    const t = setTimeout(() => { p.destroy(); rej(new Error('O servidor de salas não respondeu.')); }, 12000);
+    p.once('open', () => { clearTimeout(t); res(p); });
+    p.once('error', e => { clearTimeout(t); p.destroy(); rej(e); });
+  });
+}
+function netLeave() {
+  try { net.peer && net.peer.destroy(); } catch (e) {}
+  Object.assign(net, { on: false, host: false, id: null, peer: null, conns: [], hostConn: null, code: '', gone: new Set(), pending: null, playing: false });
+}
+const genCode = () => Array.from({ length: 5 }, () => 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[Math.floor(Math.random() * 31)]).join('');
+async function hostRoom() {
+  await loadPeer();
+  for (let k = 0; k < 3 && !net.peer; k++) {
+    const code = genCode();
+    try { net.peer = await openPeer(PEER_PREFIX + code); net.code = code; }
+    catch (e) { if (e.type !== 'unavailable-id' || k === 2) throw e; }
+  }
+  net.id = net.peer.id; net.host = true;
+  net.peer.on('error', e => console.warn('sala', e.type));
+  net.peer.on('disconnected', () => { try { net.peer.reconnect(); } catch (e) {} });
+  net.peer.on('connection', c => {
+    c.on('data', m => hostOnData(c, m));
+    c.on('close', () => hostDrop(c));
+    net.conns.push(c);
+  });
+}
+const broadcast = m => net.conns.forEach(c => { if (c.open) c.send(m); });
+const lobbyMsg = () => ({ t: 'lobby', code: net.code, roster: roster.map(r => ({ name: r.name, piece: r.piece, cpu: r.cpu, owner: r.owner })) });
+function hostOnData(c, m) {
+  if (m.t === 'join') {
+    if (net.playing) return c.send({ t: 'full', why: 'A partida desta sala já começou.' });
+    if (roster.length >= 4) return c.send({ t: 'full', why: 'A sala já está cheia (4 jogadores).' });
+    let piece = +m.piece; if (!(piece >= 0 && piece < PIECES.length) || roster.some(r => r.piece === piece)) piece = nextFree();
+    roster.push({ name: String(m.name || PIECES[piece].name).slice(0, 14), piece, cpu: false, owner: c.peer });
+    sfx.coin(); renderRoom(); broadcast(lobbyMsg());
+  } else if (m.t === 'in') netApply(m.seq, m.v);
+}
+function hostDrop(c) {
+  net.conns = net.conns.filter(x => x !== c);
+  if (!net.playing) { roster = roster.filter(r => r.owner !== c.peer); renderRoom(); broadcast(lobbyMsg()); return; }
+  net.gone.add(c.peer);
+  const who = players.find(p => p.owner === c.peer);
+  if (who) { const txt = `🔌 ${esc(who.name)} saiu da partida; as escolhas dele(a) passam a ser automáticas`; log(txt); broadcast({ t: 'note', text: txt }); }
+  const pd = net.pending;
+  if (pd && pd.who.owner === c.peer && !decVals.has(pd.seq)) netApply(pd.seq, pd.auto());
+}
+function netApply(seq, v) {   // só no anfitrião: o primeiro valor de cada decisão vale para todos
+  if (decVals.has(seq)) return;
+  broadcast({ t: 'in', seq, v });
+  applyDecision(seq, v);
+}
+function netSubmit(seq, v) { if (net.host) netApply(seq, v); else if (net.hostConn && net.hostConn.open) net.hostConn.send({ t: 'in', seq, v }); }
+async function joinRoom(code, name, piece) {
+  await loadPeer();
+  net.peer = await openPeer(); net.id = net.peer.id; net.host = false; net.code = code;
+  const c = net.peer.connect(PEER_PREFIX + code, { reliable: true }); net.hostConn = c;
+  await new Promise((res, rej) => {
+    const t = setTimeout(() => rej(new Error('Não foi possível conectar à sala.')), 15000);
+    c.on('open', () => { clearTimeout(t); res(); });
+    net.peer.on('error', e => { clearTimeout(t); rej(e.type === 'peer-unavailable' ? new Error('Sala não encontrada. Confira o código.') : e); });
+  });
+  c.on('data', clientOnData);
+  c.on('close', () => { if (net.peer) { banner('🔌 O anfitrião saiu da sala', 'var(--bad)'); log('🔌 <b>A conexão com o anfitrião caiu.</b> A partida não pode continuar.'); $('#waitMsg').textContent = 'A conexão com o anfitrião caiu.'; } });
+  c.send({ t: 'join', name, piece });
+}
+function clientOnData(m) {
+  if (m.t === 'lobby') { roster = m.roster; renderWait(); }
+  else if (m.t === 'full') { $('#waitMsg').textContent = m.why; netLeave(); }
+  else if (m.t === 'start') { closeModals(); net.on = true; net.playing = true; startGame(m); }
+  else if (m.t === 'in') applyDecision(m.seq, m.v);
+  else if (m.t === 'note') log(m.text);
+}
+function renderWait() {
+  $('#waitCode').textContent = net.code;
+  $('#waitList').innerHTML = roster.map(r => `<div class="rrow"><span class="dot" style="background:${PIECES[r.piece].color}">${esc((r.name || '?')[0]).toUpperCase()}</span><b style="flex:1">${esc(r.name)}</b><span class="tag">${r.cpu ? '🤖 computador' : r.owner === net.id ? 'você · ' + esc(PIECES[r.piece].name) : '🌐 ' + esc(PIECES[r.piece].name)}</span></div>`).join('');
+  $('#waitMsg').textContent = 'Conectado! Aguardando o anfitrião começar a partida…';
 }
 
 const ray = new THREE.Raycaster(), mouse = new THREE.Vector2();
@@ -1269,7 +1632,7 @@ async function pay(p, v, to, why, o = {}) {
   // 🔁 Carta reversa: quem paga é o adversário (até R$ 800); não vale para aluguel
   if (o.card && !o.rent && !o.noReverse && to && to !== 'pot' && !to.out && heldIdx(p, 'reversa') >= 0) {
     const amt = Math.min(v, 800);
-    const use = p.cpu ? v >= 150 : (await ask(`🔁 ${esc(p.name)}, usar a <b>Carta reversa</b>? Em vez de pagar ${fmt(v)} a ${esc(to.name)}, é ${esc(to.name)} quem paga ${fmt(amt)} a você.`, ['Usar Carta reversa', 'Pagar normalmente'])) === 0;
+    const use = p.cpu ? v >= 150 : (await ask(`🔁 ${esc(p.name)}, usar a <b>Carta reversa</b>? Em vez de pagar ${fmt(v)} a ${esc(to.name)}, é ${esc(to.name)} quem paga ${fmt(amt)} a você.`, ['Usar Carta reversa', 'Pagar normalmente'], false, p)) === 0;
     if (use) {
       useHeld(p, 'reversa'); sfx.card();
       banner(`🔁 Carta reversa! ${to.name} paga ${p.name}`, '#8e24aa');
@@ -1280,7 +1643,7 @@ async function pay(p, v, to, why, o = {}) {
   }
   if (p.money < v) {
     // proteção: ninguém é eliminado nos primeiros 2/3 da partida, e nenhuma carta elimina nos primeiros 60 minutos
-    const safe = !elimAllowed() || (o.card && elapsedMin() < CARD_SAFE_MIN);
+    const safe = !elimAllowed() || (o.card && logicMin < CARD_SAFE_MIN);
     if (safe) { await recovery(p, v, to, why); return; }
     await raiseFunds(p, v);
   }
@@ -1385,6 +1748,7 @@ async function buyProperty(p, i, price, why) {
   if (price > 0) floatText(p, '-' + fmt(price), 'var(--bad)');
   sfx.coin(); setTimeout(sfx.star, 250);
   banner(`🏪 ${p.name} abriu: ${SPACES[i].n}!`, CATS[SPACES[i].g].color);
+  toast(`${esc(p.name)} comprou ${SPACES[i].n}`, price > 0 ? `Compra realizada por ${fmt(price)}` : 'Ganhou o imóvel de presente', '🏪', CATS[SPACES[i].g].color);
   log(`🏪 ${esc(p.name)} comprou <b>${SPACES[i].n}</b> por ${fmt(price)}${why ? ` (${why})` : ''}`);
   renderPanel(); await sleep(1400);
 }
@@ -1458,7 +1822,7 @@ function useHeld(p, k) { const x = heldIdx(p, k); if (x < 0) return false; disca
 // 🗡️ Vingança: devolve uma carta usada diretamente contra você
 async function hostile(att, vic, label) {
   if (heldIdx(vic, 'vinganca') < 0) return false;
-  const use = vic.cpu || (await ask(`🗡️ ${esc(vic.name)}, ${esc(att.name)} usou <b>${esc(label)}</b> contra você. Usar a carta Vingança e devolver o efeito?`, ['Usar Vingança', 'Não usar'])) === 0;
+  const use = vic.cpu || (await ask(`🗡️ ${esc(vic.name)}, ${esc(att.name)} usou <b>${esc(label)}</b> contra você. Usar a carta Vingança e devolver o efeito?`, ['Usar Vingança', 'Não usar'], false, vic)) === 0;
   if (!use) return false;
   useHeld(vic, 'vinganca'); sfx.siren();
   banner(`🗡️ Vingança! ${vic.name} devolveu a carta`, '#8e24aa');
@@ -1498,19 +1862,21 @@ const CARDS = [
   E('classica', '🏥 Precisou de atendimento particular', 'Pague R$ 450 ao dono da clínica.', 'Clínica particular', 450, 'atendimento particular'),
   E('classica', '👟 Foi comprar uma meia…', 'Pague R$ 200 ao dono da loja de sapatos.', 'Loja de sapatos', 200, 'foi comprar uma meia'),
   E('classica', '🔧 O carro resolveu parar', 'Pague R$ 350 ao dono da oficina.', 'Oficina mecânica', 350, 'carro quebrado'),
-  K('classica', '🏢 Virou empresário sem querer', 'Compre o imóvel livre mais barato pelo preço da tabela.', async p => {
+  K('classica', '🏢 Virou empresário sem querer', 'Você pode comprar o imóvel livre mais barato pelo preço da tabela.', async p => {
     const free = freeProps().sort((a, b) => SPACES[a].price - SPACES[b].price);
     if (!free.length) return log('🏢 Nenhum imóvel livre: nada acontece');
     const i = free[0];
     if (p.money < SPACES[i].price) return log(`🏢 ${esc(p.name)} não tinha ${fmt(SPACES[i].price)} para comprar ${SPACES[i].n}`);
+    if (!p.cpu && !(await askBuy(p, i, SPACES[i].price, `🏢 <b>Virou empresário sem querer:</b> você pode comprar <b>${SPACES[i].n}</b> pelo preço da tabela.`))) return log(`🏢 ${esc(p.name)} preferiu não comprar ${SPACES[i].n}`);
     await buyProperty(p, i, SPACES[i].price, 'virou empresário sem querer');
   }),
-  K('classica', '🔨 Arrematou sem perceber', 'Compre um imóvel livre sorteado com 25% de desconto. Você paga no máximo R$ 1.500; o banco cobre o restante.', async p => {
+  K('classica', '🔨 Arrematou sem perceber', 'Você pode comprar um imóvel livre sorteado com 25% de desconto. Você paga no máximo R$ 1.500; o banco cobre o restante.', async p => {
     const free = freeProps();
     if (!free.length) return log('🔨 Nenhum imóvel livre: nada acontece');
-    const i = free[Math.floor(Math.random() * free.length)];
+    const i = free[Math.floor(rng() * free.length)];
     const price = Math.min(Math.round(SPACES[i].price * .75), 1500);
     if (p.money < price) return log(`🔨 ${esc(p.name)} não tinha ${fmt(price)} para arrematar ${SPACES[i].n}`);
+    if (!p.cpu && !(await askBuy(p, i, price, `🔨 <b>Arrematou sem perceber:</b> <b>${SPACES[i].n}</b> com desconto, por ${fmt(price)}. Deseja comprar?`))) return log(`🔨 ${esc(p.name)} preferiu não arrematar ${SPACES[i].n}`);
     await buyProperty(p, i, price, 'arrematou com desconto');
   }),
   K('classica', '💸 Caiu no golpe do investimento garantido', 'Pague R$ 500 ao banco.', p => pay(p, 500, null, 'golpe do investimento garantido', CARD_PAY), { neg: true }),
@@ -1650,7 +2016,7 @@ const CARDS = [
     if (p.cpu) i = bestStarTarget(list);
     else { i = await chooseProp('😏 Qual estrela você quer comprar por R$ 500?', list, ownerLabel, 'Fazer proposta', 'Desistir'); if (i < 0) return log(`😏 ${esc(p.name)} desistiu da proposta`); }
     const o = players[props[i].owner];
-    const ok = o.cpu ? 500 > starCost(SPACES[i]) : (await ask(`😏 ${esc(o.name)}, ${esc(p.name)} oferece R$ 500 por uma estrela de <b>${SPACES[i].n}</b>. Aceita?`, ['Aceitar', 'Recusar'])) === 0;
+    const ok = o.cpu ? 500 > starCost(SPACES[i]) : (await ask(`😏 ${esc(o.name)}, ${esc(p.name)} oferece R$ 500 por uma estrela de <b>${SPACES[i].n}</b>. Aceita?`, ['Aceitar', 'Recusar'], false, o)) === 0;
     if (!ok) return log(`😏 ${esc(o.name)} recusou a proposta indecente`);
     await pay(p, 500, o, 'proposta indecente aceita');
     await loseStar(o, i, 'vendida na proposta indecente');
@@ -1714,7 +2080,7 @@ const isNeg = (c, p) => typeof c.neg === 'function' ? c.neg(p) : !!c.neg;
 
 // ---------- baralho ----------
 let deck = [], discard = [], forcedCard = null;
-function shuffle(a) { a = [...a]; for (let k = a.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [a[k], a[j]] = [a[j], a[k]]; } return a; }
+function shuffle(a) { a = [...a]; for (let k = a.length - 1; k > 0; k--) { const j = Math.floor(rng() * (k + 1)); [a[k], a[j]] = [a[j], a[k]]; } return a; }
 function resetDeck() { deck = shuffle(CARDS.map((c, k) => k)); discard = []; }
 function drawFromDeck() {
   if (forcedCard != null) {
@@ -1866,7 +2232,7 @@ async function showCard(p, c, note) {
     const ok = $('#cardOk'); let done = false;
     const fin = () => { if (done) return; done = true; ok.onclick = null; res(); };
     ok.onclick = fin; ok.focus({ preventScroll: true });
-    if (p.cpu) setTimeout(fin, 2800);
+    if (!isLocal(p)) setTimeout(fin, 2800);
   });
   cardIdle = false; cardPanel.classList.remove('show'); step.textContent = '';
   const p0 = card3.position.clone(), sc = card3.scale.x;
@@ -1885,12 +2251,13 @@ async function resolve(p, dice) {
     if (st.owner == null) {
       if (p.money < sp.price) { log(`🏦 ${esc(p.name)} não tem dinheiro para comprar ${sp.n}`); return; }
       const buy = p.cpu ? p.money - sp.price >= 1000
-        : (await ask(`Comprar <b>${sp.n}</b> (${CATS[sp.g].n}) por ${fmt(sp.price)}? Aluguel de ${fmt(sp.rent)}, até ${fmt(rentOf(sp, 3))} com 3 ⭐.`, ['Comprar', 'Passar'])) === 0;
+        : await askBuy(p, i, sp.price);
       if (p.cpu) await sleep(500);
       if (buy) await buyProperty(p, i, sp.price);
       else log(`🚶 ${esc(p.name)} não comprou ${sp.n}`);
     } else if (st.owner !== p.idx) {
       flashCell(i);
+      toast(`${esc(p.name)} caiu em ${sp.n}`, `Aluguel de ${fmt(rentOf(sp, st.stars))} para ${esc(players[st.owner].name)}`, '💸', '#d93636');
       await pay(p, rentOf(sp, st.stars), players[st.owner], `aluguel em ${sp.n}${st.stars ? ' ' + '⭐'.repeat(st.stars) : ''}`, { rent: true });
     }
   } else if (sp.t === 'tax' || sp.t === 'toll') {
@@ -1928,6 +2295,9 @@ async function takeTurn() {
   if (busy || over) return;
   busy = true; $('#prompt').innerHTML = ''; renderPanel();
   const p = players[turn];
+  // online: o anfitrião informa o minuto da partida, e a pessoa da vez rola os dados no próprio aparelho
+  logicMin = net.on ? await decide('host', async () => elapsedMin(), () => elapsedMin()) : elapsedMin();
+  if (net.on && !p.cpu && !(p.skip > 0)) await decide(p, rollUI, () => 1);
   let extra = false;
   if (p.skip > 0) {
     p.skip--; banner(`📑 ${p.name} está preso na Burocracia`, '#1e40af');
@@ -1964,7 +2334,7 @@ function endTurn(extra) {
     }
   }
   busy = false; renderPanel();
-  if (players[turn].cpu) { const id = gid; setTimeout(() => { if (id === gid) takeTurn(); }, 900); }
+  if (players[turn].cpu || net.on) { const id = gid; setTimeout(() => { if (id === gid) takeTurn(); }, players[turn].cpu ? 900 : 300); }
 }
 function finish(p, why) {
   over = true; busy = false; renderPanel(); sfx.win(); updateClock();
@@ -2042,7 +2412,7 @@ function show(id) {
 const openModal = id => $('#' + id).classList.add('on');
 const closeModals = () => document.querySelectorAll('.mb-modal').forEach(m => m.classList.remove('on'));
 document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', closeModals));
-document.querySelectorAll('.mb-modal').forEach(m => m.addEventListener('click', e => { if (e.target === m) closeModals(); }));
+document.querySelectorAll('.mb-modal').forEach(m => m.addEventListener('click', e => { if (e.target === m && m.id !== 'mWait' && m.id !== 'mRoom' && m.id !== 'mShop') closeModals(); }));
 $('#btnPlay').onclick = () => { sfx.card(); show('panel'); setTimeout(() => $('#nameIn').focus(), 60); };
 $('#btnHow').onclick = () => openModal('mHow');
 $('#btnCfg').onclick = () => openModal('mCfg');
@@ -2054,11 +2424,17 @@ function renderPicks() {
 document.querySelectorAll('.pick').forEach(el => el.onclick = () => { myPiece = +el.dataset.i; renderPicks(); sfx.hop(); });
 renderPicks();
 const nextFree = () => PIECES.findIndex((p, k) => !roster.some(r => r.piece === k));
-function addOpponent() { const k = nextFree(); if (k >= 0 && roster.length < 4) roster.push({ name: PIECES[k].name, piece: k, cpu: true }); }
+function addOpponent() { const k = nextFree(); if (k >= 0 && roster.length < 4) roster.push({ name: PIECES[k].name, piece: k, cpu: true, owner: net.id }); }
+const isRemote = r => !r.cpu && r.owner && r.owner !== net.id;
 function renderRoom() {
+  $('#roomCodeBox').innerHTML = net.host && net.code
+    ? `Código da sala: <b id="roomCode">${net.code}</b> <button class="ghost" id="copyCode">Copiar</button>`
+    : net.host ? '⏳ Abrindo a sala online…' : '⚠️ Sala online indisponível agora: dá para jogar neste aparelho.';
+  const cc = $('#copyCode'); if (cc) cc.onclick = () => { navigator.clipboard?.writeText(net.code); cc.textContent = 'Copiado!'; };
   $('#roomList').innerHTML = roster.map((r, k) => `<div class="rrow">
     <span class="dot" style="background:${PIECES[r.piece].color}">${esc((r.name || '?')[0]).toUpperCase()}</span>
-    ${k === 0 ? `<b style="flex:1">${esc(r.name)}</b><span class="tag">você · ${esc(PIECES[r.piece].name)}</span>` : `
+    ${k === 0 ? `<b style="flex:1">${esc(r.name)}</b><span class="tag">você · ${esc(PIECES[r.piece].name)}</span>`
+    : isRemote(r) ? `<b style="flex:1">${esc(r.name)}</b><span class="tag">🌐 online · ${esc(PIECES[r.piece].name)}</span><button class="no rm" data-rm="${k}" title="Remover">✕</button>` : `
     <input data-k="${k}" maxlength="14" value="${esc(r.name)}">
     <select data-k="${k}" data-f="piece">${PIECES.map((p, i) => i === r.piece || !roster.some(x => x.piece === i) ? `<option value="${i}" ${i === r.piece ? 'selected' : ''}>${esc(p.name)}</option>` : '').join('')}</select>
     <select data-k="${k}" data-f="cpu"><option value="c" ${r.cpu ? 'selected' : ''}>Computador</option><option value="h" ${r.cpu ? '' : 'selected'}>Humano</option></select>
@@ -2067,49 +2443,117 @@ function renderRoom() {
   $('#addP').disabled = roster.length >= 4;
   $('#roomStart').disabled = roster.length < 2;
 }
+const roomChanged = () => { renderRoom(); if (net.host) broadcast(lobbyMsg()); };
 $('#roomList').addEventListener('input', e => { const k = +e.target.dataset.k; if (e.target.tagName === 'INPUT') roster[k].name = e.target.value; });
 $('#roomList').addEventListener('change', e => {
   const k = +e.target.dataset.k, f = e.target.dataset.f;
-  if (f === 'piece') { const old = PIECES[roster[k].piece].name; roster[k].piece = +e.target.value; if (!roster[k].name.trim() || roster[k].name === old) roster[k].name = PIECES[roster[k].piece].name; renderRoom(); }
+  if (e.target.tagName === 'INPUT') return roomChanged();
+  if (f === 'piece') { const old = PIECES[roster[k].piece].name; roster[k].piece = +e.target.value; if (!roster[k].name.trim() || roster[k].name === old) roster[k].name = PIECES[roster[k].piece].name; }
   if (f === 'cpu') roster[k].cpu = e.target.value === 'c';
+  roomChanged();
 });
-$('#roomList').addEventListener('click', e => { const k = e.target.dataset.rm; if (k != null) { roster.splice(+k, 1); renderRoom(); } });
-$('#addP').onclick = () => { addOpponent(); renderRoom(); };
-$('#btnCreate').onclick = () => {
-  const name = $('#nameIn').value.trim() || PIECES[myPiece].name;
-  roster = [{ name, piece: myPiece, cpu: false }];
+$('#roomList').addEventListener('click', e => {
+  const k = e.target.dataset.rm; if (k == null) return;
+  const r = roster[+k];
+  if (isRemote(r)) { const c = net.conns.find(x => x.peer === r.owner); if (c) { c.send({ t: 'full', why: 'O anfitrião removeu você da sala.' }); setTimeout(() => c.close(), 300); } }
+  roster.splice(+k, 1); roomChanged();
+});
+$('#addP').onclick = () => { addOpponent(); roomChanged(); };
+const myName = () => $('#nameIn').value.trim() || PIECES[myPiece].name;
+$('#btnCreate').onclick = async () => {
+  netLeave();
+  roster = [{ name: myName(), piece: myPiece, cpu: false, owner: null }];
   addOpponent();
   sfx.card(); renderRoom(); openModal('mRoom');
+  net.host = true; renderRoom();
+  try {
+    await hostRoom();
+    roster.forEach(r => { r.owner = net.id; });
+    roomChanged();
+  } catch (e) { console.warn(e); net.host = false; net.peer = null; renderRoom(); }
 };
-$('#btnJoin').onclick = () => openModal('mJoin');
-$('#roomStart').onclick = () => { closeModals(); startGame(); };
-$('#cfgSound').onchange = e => { muted = e.target.value === '0'; $('#muteBtn').textContent = muted ? '🔇' : '🔊'; };
-$('#cfgCam').onchange = e => { follow = e.target.value === '1'; $('#camBtn').textContent = '🎥 Seguir: ' + (follow ? 'sim' : 'não'); };
+// fechar a sala
+$('#mRoom .x').addEventListener('click', () => netLeave());
+$('#btnJoin').onclick = async () => {
+  const code = $('#codeIn').value.trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+  if (code.length < 4) { $('#codeIn').focus(); $('#codeIn').placeholder = 'Digite o código da sala'; return; }
+  netLeave(); roster = [];
+  $('#waitCode').textContent = code; $('#waitList').innerHTML = ''; $('#waitMsg').textContent = 'Conectando à sala…';
+  openModal('mWait');
+  try { await joinRoom(code, myName(), myPiece); }
+  catch (e) { $('#waitMsg').textContent = '❌ ' + (e.message || 'Não foi possível entrar na sala.'); netLeave(); }
+};
+$('#waitLeave').onclick = () => { netLeave(); closeModals(); };
+$('#roomStart').onclick = () => { closeModals(); launch(); };
+$('#cfgCam').onchange = e => setFollow(e.target.value === '1');
+// botões do jogo: som, configurações, tela cheia, zoom e centralizar
+function setMuted(v) { muted = v; $('#muteBtn').textContent = muted ? '🔇' : '🔊'; $('#cfgSound').value = $('#gSound').value = muted ? '0' : '1'; }
+function setFollow(v) { follow = v; $('#cfgCam').value = $('#gCam').value = follow ? '1' : '0'; }
+$('#cfgSound').onchange = $('#gSound').onchange = e => setMuted(e.target.value === '0');
+$('#gCam').onchange = e => setFollow(e.target.value === '1');
+$('#muteBtn').onclick = () => setMuted(!muted);
+$('#menuBtn').onclick = () => openModal('mMenu');
+const fsOn = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+function toggleFs() {
+  const d = document.documentElement;
+  if (fsOn()) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+  else { const r = (d.requestFullscreen || d.webkitRequestFullscreen); if (r) Promise.resolve(r.call(d)).catch(() => {}); }
+}
+const fsSync = () => { const on = fsOn(); $('#fsBtn').classList.toggle('on', on); $('#fsBtn').title = on ? 'Sair da tela cheia' : 'Tela cheia'; $('#gFs').textContent = on ? '⛶ Sair da tela cheia' : '⛶ Tela cheia'; $('#cfgFs') && ($('#cfgFs').textContent = $('#gFs').textContent); };
+document.addEventListener('fullscreenchange', fsSync); document.addEventListener('webkitfullscreenchange', fsSync);
+$('#fsBtn').onclick = $('#gFs').onclick = toggleFs;
+if ($('#cfgFs')) $('#cfgFs').onclick = toggleFs;
+function zoomBy(k) {
+  focus = null;
+  const off = camera.position.clone().sub(controls.target);
+  const len = THREE.MathUtils.clamp(off.length() * k, controls.minDistance, controls.maxDistance);
+  const from = camera.position.clone(), to = controls.target.clone().add(off.setLength(len));
+  tween(260, e => camera.position.lerpVectors(from, to, e), easeOut);
+}
+$('#zoomIn').onclick = () => zoomBy(.78);
+$('#zoomOut').onclick = () => zoomBy(1.28);
+$('#recenter').onclick = () => {
+  focus = null; setFollow(false);
+  const p0 = camera.position.clone(), t0 = controls.target.clone(), p1 = new THREE.Vector3(26, 34, 40), t1 = new THREE.Vector3();
+  tween(600, e => { camera.position.lerpVectors(p0, p1, e); controls.target.lerpVectors(t0, t1, e); }, easeOut);
+};
+// no celular, os botões ficam acima do painel da vez
+new ResizeObserver(() => $('#game').style.setProperty('--turnH', $('#hudTurn').offsetHeight + 12 + 'px')).observe($('#hudTurn'));
+setTimeout(() => { try { makeThumbs(); } catch (e) { console.warn(e); } }, 1200);
 
-function startGame() {
+// o anfitrião (ou o jogo offline) começa a partida
+function launch() {
+  const cfg = { t: 'start', roster: roster.map(r => ({ ...r })), seed: Math.floor(Math.random() * 2 ** 31), duration: +$('#duration').value };
+  net.on = !!(net.host && net.peer && roster.some(isRemote));
+  if (net.on) { net.playing = true; broadcast(cfg); }
+  startGame(cfg);
+}
+function startGame(cfg) {
   gid++;
   show(null); $('#win').style.display = 'none';
-  $('#log').innerHTML = ''; $('#diceTxt').textContent = '';
+  $('#log').innerHTML = ''; $('#diceTxt').textContent = ''; $('#prompt').innerHTML = '';
+  roster = cfg.roster;
+  makeThumbs(); seedRng(cfg.seed); decSeq = 0; decVals.clear(); decWait.clear(); net.pending = null;
   players.forEach(p => scene.remove(p.ch));
   props = {}; SPACES.forEach((s, i) => { if (s.t === 'prop') props[i] = { owner: null, stars: 0 }; });
   players = roster.map((s, i) => {
     const pc = PIECES[s.piece], ch = makeChar(pc); scene.add(ch);
-    return { ...pc, idx: i, name: s.name.trim() || pc.name, cpu: s.cpu, pos: 0, money: START_MONEY, skip: 0, carDebt: 0, dues: 0, onca: null, marriedTo: null, held: [], out: false, moving: false, ch };
+    return { ...pc, idx: i, piece: s.piece, owner: s.owner, name: String(s.name).trim() || pc.name, cpu: s.cpu, pos: 0, money: START_MONEY, skip: 0, carDebt: 0, dues: 0, onca: null, marriedTo: null, held: [], out: false, moving: false, ch };
   });
   Object.keys(props).forEach(i => updateCell(+i, false));
   players.forEach(p => { p.ch.position.copy(slotFor(p)); p.ch.rotation.y = -Math.PI / 2; });
-  turn = 0; round = 1; pot = 0; busy = false; over = false; focus = null; resetDeck();
-  durationMin = +$('#duration').value; startTime = Date.now(); elimAnnounced = false;
+  turn = 0; round = 1; pot = 0; busy = false; over = false; focus = null; logicMin = 0; resetDeck();
+  durationMin = cfg.duration; startTime = Date.now(); elimAnnounced = false;
+  $('#againBtn').disabled = net.on && !net.host;
+  $('#againBtn').textContent = net.on && !net.host ? 'Aguardando o anfitrião…' : 'Jogar de novo';
   requestAnimationFrame(resize);
   renderPanel(); updateClock();
-  log(`🌎 Partida de ${durationMin} minutos iniciada: hora de mudar o Brasil!`);
-  if (players[0].cpu) { const id = gid; setTimeout(() => { if (id === gid) takeTurn(); }, 900); }
+  log(`🌎 Partida de ${durationMin} minutos iniciada${net.on ? ` na sala online <b>${net.code}</b>` : ''}: hora de mudar o Brasil!`);
+  if (players[0].cpu || net.on) { const id = gid; setTimeout(() => { if (id === gid) takeTurn(); }, players[0].cpu ? 900 : 300); }
 }
 
-$('#againBtn').onclick = startGame;
-$('#newBtn').onclick = () => { gid++; over = true; show('panel'); };
-$('#muteBtn').onclick = e => { muted = !muted; e.currentTarget.textContent = muted ? '🔇' : '🔊'; };
-$('#camBtn').onclick = e => { follow = !follow; e.currentTarget.textContent = '🎥 Seguir: ' + (follow ? 'sim' : 'não'); };
+$('#againBtn').onclick = () => { if (net.on && !net.host) return; launch(); };
+$('#newBtn').onclick = () => { gid++; over = true; if (net.on) netLeave(); show('panel'); };
 document.addEventListener('keydown', e => {
   if (e.code !== 'Space' && e.code !== 'Enter') return;
   if (cardStage.style.display === 'block') { if (cardPanel.classList.contains('show')) { e.preventDefault(); $('#cardOk').click(); } return; }
@@ -2124,6 +2568,7 @@ window.__mb = {
   cards: () => CARDS.map((c, k) => `${k}: [${c.cat}] ${c.t}`),
   state: () => ({ players: players.map(p => ({ name: p.name, money: p.money, pos: p.pos, out: p.out, held: p.held.map(id => CARDS[id].t), dues: p.dues, onca: p.onca, marriedTo: p.marriedTo, props: owned(p).map(i => SPACES[i].n + ' ' + props[i].stars + '⭐') })), deck: deck.length, discard: discard.length, pot, round }),
   give: (pi, name, stars = 0) => { const i = propIndex(name); props[i].owner = pi; props[i].stars = stars; updateCell(i); renderPanel(); },
+  shop: name => { const i = propIndex(name); return askBuy(players[turn], i, SPACES[i].price); },
   play: q => { __mb.nextCard(q); const p = players[turn]; return drawCard(p, 7); },
 };
 </script>
