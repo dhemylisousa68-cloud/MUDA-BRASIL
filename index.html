@@ -296,6 +296,43 @@
   #momBubble.pop { animation: momPop .35s ease-out; }
   @keyframes momStomp { 0%, 100% { transform: translateY(0) rotate(0); } 25% { transform: translateY(-7px) rotate(-1.6deg); } 50% { transform: translateY(0) rotate(0); } 75% { transform: translateY(-7px) rotate(1.6deg); } }
   @keyframes momPop { 0% { transform: scale(1); } 40% { transform: scale(1.08); } 100% { transform: scale(1); } }
+  /* ---------- palco dos eventos das pegadinhas (juiz, vidente, carnaval, herança, pensão) ---------- */
+  #evFx { position: fixed; inset: 0; z-index: 58; pointer-events: none; display: none; --c: #d6338a; --eh: min(38vh, 310px); }
+  #evFx.on { display: block; }
+  #evFx .dim { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 85%, color-mix(in srgb, var(--c) 45%, transparent), transparent 62%); opacity: 0; transition: opacity .45s; }
+  #evFx.in .dim { opacity: 1; }
+  #evImg { position: absolute; left: 50%; bottom: 1vh; height: var(--eh); max-width: 96vw; object-fit: contain; transform: translate(-50%, 125%); transition: transform .65s cubic-bezier(.3, 1.35, .5, 1), left .5s, height .5s; filter: drop-shadow(0 12px 18px #0008); }
+  #evFx.in #evImg { transform: translate(-50%, 0); }
+  #evFx.side #evImg { left: 17%; height: min(30vh, 230px); }
+  #evFx.out #evImg { transform: translate(-50%, 125%); transition: transform .45s ease-in; }
+  #evFx.shake #evImg { animation: evShake .12s linear infinite; filter: drop-shadow(0 0 22px #c77dffee) drop-shadow(0 0 46px #8e44c9aa) brightness(1.12); }
+  #evCap { position: absolute; left: 50%; bottom: calc(1vh + var(--eh) + 10px); max-width: min(92vw, 620px); padding: 12px 20px; border-radius: 18px; background: #fff; color: #13265c; border: 4px solid var(--c); font: 900 clamp(16px, 2.3vw, 23px) 'Segoe UI', sans-serif; text-align: center; box-shadow: 0 8px 24px #0007; opacity: 0; transform: translateX(-50%) scale(.6); transition: opacity .25s, transform .35s cubic-bezier(.3, 1.6, .5, 1); }
+  #evCap small { font-weight: 700; font-size: .78em; color: #4b6680; }
+  #evFx.say #evCap { opacity: 1; transform: translateX(-50%); }
+  #evCap.pop { animation: evPop .35s ease-out; }
+  @keyframes evShake { 0%, 100% { transform: translate(-50%, 0) rotate(0); } 25% { transform: translate(calc(-50% - 3px), -2px) rotate(-.6deg); } 75% { transform: translate(calc(-50% + 3px), 1px) rotate(.6deg); } }
+  @keyframes evPop { 0% { scale: 1; } 40% { scale: 1.07; } 100% { scale: 1; } }
+  /* ---------- disco voador abduzindo a estrela de um imóvel ---------- */
+  #ufoFx { position: fixed; inset: 0; z-index: 57; pointer-events: none; display: none; --x: 50vw; --y: 50vh; --w: min(30vw, 250px); }
+  #ufoFx.on { display: block; }
+  #ufoFx .ship { position: absolute; left: var(--x); top: calc(var(--y) - var(--w)); width: var(--w); aspect-ratio: 482 / 192; overflow: hidden; transform: translate(-50%, -50%) translate(-70vw, -60vh) rotate(-20deg); transition: transform 1.4s cubic-bezier(.25, .9, .35, 1); filter: drop-shadow(0 14px 18px #0009); }
+  #ufoFx .ship img { width: 100%; display: block; }
+  #ufoFx.in .ship { transform: translate(-50%, -50%); animation: ufoHover 1.3s 1.4s ease-in-out infinite; }
+  #ufoFx.away .ship { transform: translate(-50%, -50%) translate(80vw, -70vh) rotate(16deg); transition: transform 1s ease-in; animation: none; }
+  #ufoFx .beam { position: absolute; left: var(--x); top: calc(var(--y) - var(--w) * .82); width: calc(var(--w) * .8); height: calc(var(--w) * .82 + 16px); transform: translateX(-50%) scaleY(0); transform-origin: 50% 0; clip-path: polygon(36% 0, 64% 0, 100% 100%, 0 100%); background: linear-gradient(#d6b4ff, #8af0ffcc 45%, #8af0ff33); mix-blend-mode: screen; transition: transform .5s ease-out; }
+  #ufoFx.beam .beam { transform: translateX(-50%) scaleY(1); animation: beamPulse .35s ease-in-out infinite alternate; }
+  #ufoFx .star { position: absolute; left: var(--x); top: var(--y); font-size: calc(var(--w) * .22); transform: translate(-50%, -50%); opacity: 0; filter: drop-shadow(0 0 12px #ffd84d); }
+  #ufoFx.lift .star { animation: starLift 1.7s ease-in forwards; }
+  @keyframes ufoHover { 0%, 100% { transform: translate(-50%, -50%); } 50% { transform: translate(-50%, calc(-50% - 9px)); } }
+  @keyframes beamPulse { from { opacity: .6; } to { opacity: 1; } }
+  @keyframes starLift { 0% { opacity: 0; transform: translate(-50%, -50%) scale(.6); } 15% { opacity: 1; } 85% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, calc(-50% - var(--w) * .8)) scale(.35) rotate(360deg); } }
+  /* ---------- cartão das pegadinhas comuns ---------- */
+  #trickCard { position: fixed; left: 50%; top: 15%; z-index: 58; width: min(86vw, 380px); padding-bottom: 18px; border-radius: 20px; background: #fffdf7; border: 4px solid var(--c); box-shadow: 0 14px 40px #0008; text-align: center; overflow: hidden; pointer-events: none; opacity: 0; transform: translateX(-50%) scale(.5) rotate(-6deg); transition: opacity .25s, transform .45s cubic-bezier(.3, 1.5, .5, 1); --c: #2fae4f; }
+  #trickCard.show { opacity: 1; transform: translateX(-50%) scale(1) rotate(0); }
+  #trickCard .tc-cat { background: var(--c); color: #fff; font: 900 14px 'Segoe UI', sans-serif; letter-spacing: .06em; text-transform: uppercase; padding: 10px 12px 8px; }
+  #trickCard .tc-ico { font-size: 58px; line-height: 1.15; margin-top: 10px; }
+  #trickCard .tc-t { font: 900 25px 'Segoe UI', sans-serif; color: #13265c; }
+  #trickCard .tc-d { font: 600 17px 'Segoe UI', sans-serif; color: #34465e; padding: 6px 20px 0; }
 </style>
 <script type="importmap">
 { "imports": {
@@ -338,11 +375,18 @@
   <ul class="rules">
     <li>De 2 a 4 jogadores. Todos começam com <b>R$ 5.000</b>, e cada volta pela 🏁 Largada rende <b>R$ 800</b>.</li>
     <li>O tabuleiro tem 75 casas. São 25 imóveis: baratos, intermediários, caros e premium. Caiu num imóvel livre? Pode comprar, e o estabelecimento aparece em 3D no seu terreno. Se ele for de outro jogador, você paga aluguel.</li>
-    <li>⭐ <b>Estrelas:</b> cada uma soma 50% ao aluguel, até o máximo de 3. Estrelas <b>só se ganham com cartas</b> Muda Brasil.</li>
+    <li>⭐ <b>Estrelas:</b> cada uma soma 50% ao aluguel, até o máximo de 3. Ganhe estrelas com cartas Muda Brasil ou compre no fim do seu turno, mas só depois de ter <b>4 imóveis</b> e com pelo menos <b>R$ 10.000</b> na conta para cada estrela.</li>
     <li>🔄 São 50 cartas 3D: clássicas, de caos, de estabelecimentos, de risco e raras. Nenhuma carta elimina nos primeiros 60 minutos. Elas saem nas casas ❓ Evento e ✉️ Correios. 💸 Impostos, Previdência, Posto, Internet e Transporte vão para o Fundo Brasil, e quem cair na 🍀 Lotérica leva tudo.</li>
-    <li>🏦 O Banco paga R$ 300, a ✈️ Agência de turismo leva você 3 casas à frente, 🎬 Cinema e 🎡 Parque são descanso e a 🎒 Escola particular faz perder uma rodada. As casas coloridas são pegadinhas (em breve). Dados iguais dão jogada extra.</li>
-    <li>🚨 A cada 3 ou 4 voltas aparece o <b>ladrão</b>: o caça-níquel sorteia quem será roubado, e 3 dados dizem quanto (cada ponto vale R$ 50).</li>
-    <li>👩‍👧‍👦 A cada 3 a 5 voltas chega a <b>mãe solteira</b>: durante uma rodada ela aparece 3 vezes e cobra pensão de quem estiver jogando (1 dado × R$ 50).</li>
+    <li>🏦 O Banco paga R$ 300, a ✈️ Agência de turismo leva você 3 casas à frente, 🎬 Cinema e 🎡 Parque são descanso e a 🎒 Escola particular faz perder uma rodada. Dados iguais dão jogada extra.</li>
+    <li>🎨 <b>Pegadinhas:</b> são 24 casas coloridas, 3 de cada cor. Cada cor tem um evento especial; quando ele não está disponível, a casa sorteia uma pegadinha comum da mesma cor:
+      🟢 <b>Ladrão</b> (depois de 3 voltas): o caça-níquel sorteia quem será roubado e 3 dados dizem quanto, R$ 50 por ponto ·
+      🟠 <b>Pensão surpresa</b> (a partir da 2ª volta): “Quem é o pai?”, e o sorteado paga R$ 300 nas próximas 3 passagens pela Largada ·
+      🔵 <b>Processo judicial</b>: o juiz sorteia autor e réu, e quem perder no dado paga R$ 600 ao outro ·
+      🟣 <b>Vidente maluca</b>: um acontecimento bom ou ruim ·
+      🩷 <b>Carnaval fora de época</b>: o mais rico paga R$ 150 a cada adversário ·
+      ⚫ <b>Abdução empresarial</b>: um disco voador leva uma estrela de um imóvel sorteado ·
+      🟡 <b>Herança inesperada</b>: o sorteado ganha R$ 1.000 ou um imóvel livre de até esse valor ·
+      🔴 <b>Despesas</b>: impostos, multas, fiscalização e acidentes.</li>
     <li>🛟 Nos primeiros 2/3 da partida ninguém é eliminado: quem não consegue pagar entrega o imóvel mais valioso, tem as dívidas quitadas e fica com R$ 800. Depois disso, falir elimina.</li>
     <li>⏱️ Quando o tempo acaba (90 minutos por padrão), a rodada em andamento termina e vence o maior patrimônio, já descontadas as dívidas.</li>
     <li>🖱️ Arraste para girar a câmera, use a roda do mouse para zoom e aperte <b>Espaço</b> para rolar os dados.</li>
@@ -425,6 +469,10 @@
     <button class="gbtn" id="fsBtn" title="Tela cheia"><svg><use href="#iFull"/></svg></button>
   </div>
 <div id="glLost">⚠️ O 3D deste aparelho parou (a placa de vídeo reiniciou). Feche outras abas com o jogo ou com 3D e aguarde: o tabuleiro volta sozinho. Se não voltar, recarregue a página.</div>
+<!-- eventos das pegadinhas coloridas (aparecem na tela de todos os jogadores) -->
+<div id="evFx" aria-live="polite"><div class="dim"></div><img id="evImg" alt=""><div id="evCap"></div></div>
+<div id="ufoFx"><div class="beam"></div><div class="star">⭐</div><div class="ship"><img src="assets/ovni.gif" alt="Disco voador"></div></div>
+<div id="trickCard" aria-live="polite"><div class="tc-cat"></div><div class="tc-ico"></div><div class="tc-t"></div><div class="tc-d"></div></div>
 <!-- mãe solteira cobrando pensão -->
 <div id="momFx"><div class="dim"></div><div id="momBubble"></div><img id="momImg" src="assets/mae-pensao.png" alt="Mãe solteira com os filhos cobrando pensão"></div>
 <!-- evento do ladrão (aparece na tela de todos os jogadores) -->
@@ -522,6 +570,7 @@ window.__mbOK = true;
 // ================== REGRAS ==================
 const START_MONEY = 5000, PASS_BONUS = 800, RECOVERY_MONEY = 800;
 const STAR_BONUS = .5, STAR_COST = .4, MAX_STARS = 3;
+const STAR_MIN_PROPS = 4, STAR_MIN_CASH = 10000;   // comprar estrela: só com 4 imóveis e pelo menos R$ 10.000 na conta (por estrela)
 const CATS = [
   { n: 'Barato', color: '#43a047' },
   { n: 'Intermediário', color: '#1e88e5' },
@@ -530,7 +579,7 @@ const CATS = [
 ];
 const P = (n, g, price, rent) => ({ t: 'prop', n, g, price, rent });
 const EV = () => ({ t: 'card', n: 'Evento', ico: '❓' });
-const TR = () => ({ t: 'trick', n: 'Pegadinha', ico: '🃏' });   // casas de pegadinha: as regras ainda serão criadas
+const TR = () => ({ t: 'trick', n: 'Pegadinha', ico: '🃏' });   // casas de pegadinha: a cor (sp.c) é sorteada logo abaixo
 // 75 casas: Largada, 25 imóveis, 12 casas especiais, 7 eventos e 30 pegadinhas (a ordem segue a arte do tabuleiro)
 const SPACES = [
   { t: 'start', n: 'Largada', ico: '🏁' },
@@ -558,6 +607,25 @@ const SPACES = [
   { t: 'pot', n: 'Lotérica', ico: '🍀' }, TR(),
   { t: 'card', n: 'Correios', ico: '✉️' },
 ];
+// mais lugares para tirar cartas: 6 das 30 pegadinhas viram Evento (ficam 13 Eventos + Correios e 24 pegadinhas)
+{ let k = 0; SPACES.forEach((s, i) => { if (s.t === 'trick' && k++ % 5 === 2) SPACES[i] = EV(); }); }
+// as 8 cores de pegadinha (3 casas de cada), espalhadas ao acaso com um sorteio fixo: o tabuleiro é igual em todos os aparelhos
+const TRICK = {
+  verde:    { cor: '#2fae4f', nome: 'Roubos e golpes',          ico: '🕵️' },
+  laranja:  { cor: '#f07f1a', nome: 'Problemas pessoais',       ico: '💔' },
+  amarelo:  { cor: '#f2b705', nome: 'Sorte e riqueza',          ico: '🍀' },
+  vermelho: { cor: '#e03131', nome: 'Despesas obrigatórias',    ico: '🧾' },
+  roxo:     { cor: '#8e44c9', nome: 'Mistérios',                ico: '🔮' },
+  azul:     { cor: '#2f80d8', nome: 'Disputas entre jogadores', ico: '⚖️' },
+  preto:    { cor: '#2b2d36', nome: 'Caos empresarial',         ico: '🛸' },
+  rosa:     { cor: '#e46aa8', nome: 'Eventos coletivos',        ico: '🎉' },
+};
+{
+  const cores = Object.keys(TRICK).flatMap(c => [c, c, c]);
+  let a = 20261204; const r = () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  for (let k = cores.length - 1; k > 0; k--) { const j = Math.floor(r() * (k + 1)); [cores[k], cores[j]] = [cores[j], cores[k]]; }
+  let k = 0; SPACES.forEach(s => { if (s.t === 'trick') s.c = cores[k++]; });
+}
 const N = SPACES.length; // 75
 const JAM = SPACES.findIndex(s => s.t === 'jam');
 const starCost = sp => Math.round(sp.price * STAR_COST);
@@ -603,6 +671,10 @@ const sfx = {
   star: () => [880, 1175, 1568].forEach((f, k) => setTimeout(() => beep(f, .12, 'triangle', .05), k * 90)),
   siren: () => [0, 1, 2, 3].forEach(k => setTimeout(() => beep(k % 2 ? 600 : 900, .18, 'square', .03), k * 180)),
   bust: () => beep(300, .9, 'sawtooth', .05, -260),
+  gavel: () => [0, 280].forEach(d => setTimeout(() => { beep(150, .1, 'square', .07, -70); beep(80, .2, 'sine', .09); }, d)),
+  magic: () => [0, 1, 2, 3, 4, 5, 6].forEach(k => setTimeout(() => beep(880 + k * 170, .3, 'sine', .025, 260), k * 85)),
+  ufo: () => [0, 1, 2, 3, 4, 5].forEach(k => setTimeout(() => beep(k % 2 ? 520 : 380, .32, 'sine', .035, k % 2 ? -140 : 140), k * 160)),
+  samba: () => { for (let k = 0; k < 20; k++) setTimeout(() => { if (k % 2 === 0) beep(k % 4 ? 95 : 65, .18, 'sine', .09); beep(k % 2 ? 1500 : 1900, .035, 'square', .012); if (k % 4 === 3) beep(660 + (k % 8) * 20, .1, 'triangle', .03); }, k * 210); },
   win: () => [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => beep(f, .25, 'triangle', .06), i * 150)),
 };
 
@@ -767,14 +839,13 @@ function tileGeo(i) {
   geo.addGroup(0, sideCount, 0); geo.addGroup(sideCount, 6, 1);
   return geo;
 }
-const TRICK_COLORS = ['#8e44c9', '#2fae4f', '#2f80d8', '#f2b705', '#d6338a'];
 const tileMeshes = [], tileTop = [];
 SPACES.forEach((sp, i) => {
   const big = sp.t === 'start';
   const tex = canvasTex(256, 296, (g, w, h) => {
     g.textAlign = 'center'; g.textBaseline = 'middle';
     if (sp.t === 'trick') {
-      g.fillStyle = TRICK_COLORS[i % TRICK_COLORS.length]; g.fillRect(0, 0, w, h);
+      g.fillStyle = TRICK[sp.c].cor; g.fillRect(0, 0, w, h);
       const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#ffffff40'); gr.addColorStop(1, '#00000025'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
       g.strokeStyle = '#ffffffaa'; g.lineWidth = 8; g.strokeRect(16, 16, w - 32, h - 32);
       return;
@@ -798,7 +869,7 @@ SPACES.forEach((sp, i) => {
     }
   });
   const top = new THREE.MeshStandardMaterial({ map: tex, roughness: .9 });
-  const side = mat(sp.t === 'trick' ? TRICK_COLORS[i % TRICK_COLORS.length] : '#e9f0e4');
+  const side = mat(sp.t === 'trick' ? TRICK[sp.c].cor : '#e9f0e4');
   const m = new THREE.Mesh(tileGeo(i), [side, top]);
   m.receiveShadow = true; m.userData.i = i; scene.add(m);
   tileMeshes[i] = m; tileTop[i] = top;
@@ -1939,12 +2010,12 @@ function tileInfo(i) {
   const sp = SPACES[i], st = props[i];
   let s = sp.n;
   if (sp.t === 'prop') {
-    s += `\nCategoria: ${CATS[sp.g].n}\nCompra: ${fmt(sp.price)}\nAluguel: ${[0, 1, 2, 3].map(k => fmt(rentOf(sp, k))).join(' / ')}\nEstrelas: só com cartas Muda Brasil`;
+    s += `\nCategoria: ${CATS[sp.g].n}\nCompra: ${fmt(sp.price)}\nAluguel: ${[0, 1, 2, 3].map(k => fmt(rentOf(sp, k))).join(' / ')}\nEstrelas: por cartas, ou compre com 4 imóveis e ${fmt(STAR_MIN_CASH)} na conta`;
     s += st.owner != null ? `\nDono: ${players[st.owner].name} · ${starsTxt(st.stars)}` : '\nÀ venda';
   } else s += {
     start: `\nGanhe ${fmt(PASS_BONUS)} a cada volta`, card: sp.n === 'Correios' ? '\nChegou correspondência: tire uma carta Muda Brasil' : '\nTire uma carta Muda Brasil', tax: `\nPague ${fmt(sp.amt || 0)} ao Fundo Brasil`,
     toll: `\nPague ${fmt(sp.amt || 0)} ao Fundo Brasil`, fair: `\nReceba ${fmt(sp.amt || 0)}`,
-    jam: '\nPerde a próxima rodada', pot: `\nLeve o Fundo Brasil: ${fmt(pot)}`, rest: '\nDescanso: nada acontece', trip: `\nAvance ${sp.amt} casas`, trick: '\nCasa de pegadinha (em breve)',
+    jam: '\nPerde a próxima rodada', pot: `\nLeve o Fundo Brasil: ${fmt(pot)}`, rest: '\nDescanso: nada acontece', trip: `\nAvance ${sp.amt} casas`, trick: sp.c ? `\n${TRICK[sp.c].ico} Casa ${sp.c}: ${TRICK[sp.c].nome}` : '',
   }[sp.t];
   return s;
 }
@@ -2431,8 +2502,27 @@ async function addStar(p, i, why) {
 }
 const starable = p => owned(p).filter(i => props[i].stars < MAX_STARS);
 const propLabel = i => `${SPACES[i].n} · ${starsTxt(props[i].stars)} · aluguel ${fmt(rentOf(SPACES[i], props[i].stars))}`;
-// estrelas só chegam por cartas Muda Brasil · escolha automática do computador: o imóvel de maior aluguel
+// escolha automática do computador: o imóvel de maior aluguel
 const bestStarTarget = list => [...list].sort((a, b) => SPACES[b].rent - SPACES[a].rent)[0];
+// comprar estrela no fim do turno: só quem tem 4 imóveis ou mais e pelo menos R$ 10.000 na conta (vale para cada estrela)
+const canBuyStar = p => owned(p).length >= STAR_MIN_PROPS && p.money >= STAR_MIN_CASH;
+async function offerStarPurchase(p) {
+  if (!canBuyStar(p)) return;
+  const list = starable(p).filter(i => starCost(SPACES[i]) <= p.money);
+  if (!list.length) return;
+  let i;
+  if (p.cpu) {
+    i = bestStarTarget(list); await sleep(400);
+  } else {
+    i = await chooseProp(`⭐ Você tem ${owned(p).length} imóveis e ${fmt(p.money)} na conta: quer comprar uma estrela?`, list,
+      k => `${SPACES[k].n}: custa ${fmt(starCost(SPACES[k]))}, aluguel vai para ${fmt(rentOf(SPACES[k], props[k].stars + 1))}`,
+      'Comprar estrela', 'Agora não');
+    if (i < 0) return;
+  }
+  const cost = starCost(SPACES[i]);
+  p.money -= cost; floatText(p, '-' + fmt(cost), 'var(--bad)');
+  await addStar(p, i, `comprou por ${fmt(cost)}`);
+}
 
 // ---------- compra ----------
 async function buyProperty(p, i, price, why) {
@@ -2470,6 +2560,8 @@ async function passStart(p) {
     await sleep(400);
     await pay(p, v, null, 'a sogra ainda mora com você', { card: true });
   }
+  // 👩‍👧‍👦 pensão surpresa: a mãe cobra a parcela em cada passagem pela Largada
+  if (p.pension > 0 && !p.out) { await sleep(400); await momCharge(p); }
 }
 async function moveSteps(p, n, dir = 1) { for (let k = 0; k < n; k++) await step(p, dir, 360); }
 async function goJam(p) {
@@ -2985,7 +3077,7 @@ async function resolve(p, dice) {
     banner(`✈️ ${p.name} viajou: avance ${sp.amt} casas!`, '#1e63c8'); log(`✈️ ${esc(p.name)} passou na ${sp.n} e avançou ${sp.amt} casas`);
     await sleep(600); await moveSteps(p, sp.amt); await resolve(p, dice);
   } else if (sp.t === 'trick') {
-    log(`🃏 ${esc(p.name)} caiu numa casa de pegadinha (em breve)`);
+    await trickTile(p, sp.c);
   } else if (sp.t === 'blitz') {
     await goJam(p);
   }
@@ -3004,13 +3096,7 @@ async function celebrate(p, times = 1) {
   ch.scale.setScalar(s); u.raise = 0;
 }
 
-// ================== EVENTO DO LADRÃO ==================
-// Aparece a cada 3 ou 4 voltas completas (contadas pelo jogador mais adiantado). A sirene pisca,
-// o ladrão algemado entra no canto da tela, o caça-níquel sorteia quem será roubado e 3 dados
-// definem o valor: cada ponto vale R$ 50.
-const THIEF_PIP = 50;
-let thiefAt = 3;
-const nextThief = from => from + 3 + Math.floor(rng() * 2);
+// ================== CAÇA-NÍQUEL (sorteio com os nomes dos jogadores) ==================
 const maxLaps = () => Math.max(0, ...players.filter(q => !q.out).map(q => q.laps || 0));
 const slotCv = $('#slotCv'), slotG = slotCv.getContext('2d');
 const slotAva = {};
@@ -3066,10 +3152,93 @@ function drawSlot(list, off, blur, won) {
 }
 const fx = $('#thiefFx'), slotWrap = $('#slotWrap');
 const fxOn = (...c) => c.forEach(k => fx.classList.add(k)), fxOff = (...c) => c.forEach(k => fx.classList.remove(k));
+// gira o caça-níquel e para no nome sorteado (o sorteio já foi feito com rng: aqui é só a animação)
+async function spinSlot(list, winner, title, doneText, ms = 3400) {
+  const n = list.length, start = Math.floor(Math.random() * n);
+  drawSlot(list, start, 0); fxOn('slot');
+  $('#slotMsg').textContent = title; fxOn('msg');
+  await sleep(600);
+  slotWrap.classList.add('pull', 'spin');
+  const end = start + n * (5 + Math.ceil(12 / n)) + ((list.indexOf(winner) - start) % n + n) % n;
+  let last = start, tickRow = start;
+  await tween(ms, e => {
+    const off = start + (end - start) * e, sp = Math.abs(off - last); last = off;
+    drawSlot(list, off, Math.min(7, sp * 9), false);
+    if (Math.floor(off) !== tickRow) { tickRow = Math.floor(off); sfx.tick(); }
+  }, t => 1 - (1 - t) ** 3);
+  drawSlot(list, end, 0, true);
+  slotWrap.classList.remove('pull', 'spin'); slotWrap.classList.add('win');
+  $('#slotMsg').textContent = doneText;
+  sfx.coin();
+  await sleep(1800);
+  slotWrap.classList.remove('win'); fxOff('slot');
+}
+
+// ================== PALCO DOS EVENTOS (aparece na tela de todos os jogadores) ==================
+const evFx = $('#evFx'), evImg = $('#evImg'), evCap = $('#evCap');
+['carnaval', 'heranca', 'ovni'].forEach(n => { new Image().src = `assets/${n}.gif`; });
+// Nestes GIFs os últimos quadros trazem nomes e valores desenhados na arte (ex.: "CARLOS", "R$ 600").
+// Como os nomes e valores do jogo são calculados na hora, tocamos só os primeiros quadros, que estão limpos.
+const EV_FRAMES = { mae: 4, juiz: 4, vidente: 5 }, evFrames = {}, evFramesP = {};
+async function loadEvFrames(n, k) {
+  try {
+    if (window.ImageDecoder) {
+      const buf = await (await fetch(`assets/${n}.gif`)).arrayBuffer();
+      const dec = new ImageDecoder({ data: buf, type: 'image/gif' }); await dec.tracks.ready;
+      const list = [];
+      for (let f = 0; f < k; f++) {
+        const { image } = await dec.decode({ frameIndex: f });
+        const c = document.createElement('canvas'); c.width = image.displayWidth; c.height = image.displayHeight;
+        c.getContext('2d').drawImage(image, 0, 0);
+        list.push({ src: c.toDataURL(), ms: Math.max(120, (image.duration || 650000) / 1000) }); image.close();
+      }
+      evFrames[n] = list; return;
+    }
+  } catch (e) { }
+  // navegador sem ImageDecoder: fica parado no primeiro quadro
+  try {
+    const im = new Image(); im.src = `assets/${n}.gif`; await im.decode();
+    const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; c.getContext('2d').drawImage(im, 0, 0);
+    evFrames[n] = [{ src: c.toDataURL(), ms: 1e9 }];
+  } catch (e) { evFrames[n] = null; }
+}
+Object.entries(EV_FRAMES).forEach(([n, k]) => { evFramesP[n] = loadEvFrames(n, k); });
+let evAnimT = 0;
+async function evShow(name, color, alt) {
+  evFx.style.setProperty('--c', color);
+  clearTimeout(evAnimT);
+  if (EV_FRAMES[name]) await evFramesP[name];
+  const fr = evFrames[name];
+  if (fr && fr.length) {
+    let k = 0; evImg.src = fr[0].src;
+    const tick = () => { k = (k + 1) % fr.length; evImg.src = fr[k].src; evAnimT = setTimeout(tick, fr[k].ms); };
+    if (fr.length > 1) evAnimT = setTimeout(tick, fr[0].ms);
+  } else evImg.src = `assets/${name}.gif`;
+  evImg.alt = alt;
+  evFx.className = 'on'; void evFx.offsetWidth; evFx.classList.add('in');
+  await sleep(700);
+}
+function evSay(html) { evCap.innerHTML = html; evFx.classList.add('say'); evCap.classList.remove('pop'); void evCap.offsetWidth; evCap.classList.add('pop'); }
+// o personagem vai para o canto e o caça-níquel aparece no meio
+async function evSpin(list, winner, title, doneText, ms) {
+  evFx.classList.remove('say'); evFx.classList.add('side'); fx.className = 'on';
+  await spinSlot(list, winner, title, doneText, ms);
+  fx.className = ''; evFx.classList.remove('side');
+}
+async function evHide() { evFx.classList.remove('say', 'shake'); evFx.classList.add('out'); await sleep(550); evFx.className = ''; clearTimeout(evAnimT); renderPanel(); }
+const pickOne = list => list[Math.floor(rng() * list.length)];
+
+// ================== 🟢 LADRÃO (casa verde) ==================
+// Fica disponível depois de 3 voltas completas (do jogador mais adiantado); a primeira casa verde em que alguém cair
+// chama o ladrão. Depois ele some por mais 3 ou 4 voltas. A sirene pisca, o ladrão algemado entra no canto da tela,
+// o caça-níquel sorteia quem será roubado e 3 dados definem o valor: cada ponto vale R$ 50.
+const THIEF_PIP = 50;
+let thiefAt = 3;
+const nextThief = from => from + 3 + Math.floor(rng() * 2);
 async function thiefEvent() {
-  const alive = players.filter(q => !q.out);
-  if (alive.length < 2) return;
-  const victim = alive[Math.floor(rng() * alive.length)];
+  const list = alive();
+  if (list.length < 2) return;
+  const victim = pickOne(list);
   log('🚨 <b>Sirene! Um ladrão está à solta no tabuleiro!</b>');
   // 1) sirene vermelha
   fx.className = 'on siren'; sfx.siren(); setTimeout(sfx.siren, 800);
@@ -3078,24 +3247,8 @@ async function thiefEvent() {
   $('#thiefImg').src = 'assets/ladrao.gif?' + Date.now(); fxOn('thief');
   await sleep(900);
   // 3) caça-níquel sorteia o nome
-  const list = [...alive]; const n = list.length, start = Math.floor(Math.random() * n);
-  drawSlot(list, start, 0); fxOn('slot');
-  $('#slotMsg').textContent = '🎰 Quem será roubado?'; fxOn('msg');
-  await sleep(600);
-  slotWrap.classList.add('pull', 'spin');
-  const end = start + n * (5 + Math.ceil(12 / n)) + ((list.indexOf(victim) - start) % n + n) % n;
-  let last = start, tickRow = start;
-  await tween(3400, e => {
-    const off = start + (end - start) * e, sp = Math.abs(off - last); last = off;
-    drawSlot(list, off, Math.min(7, sp * 9), false);
-    if (Math.floor(off) !== tickRow) { tickRow = Math.floor(off); sfx.tick(); }
-  }, t => 1 - (1 - t) ** 3);
-  drawSlot(list, end, 0, true);
-  slotWrap.classList.remove('pull', 'spin'); slotWrap.classList.add('win');
-  $('#slotMsg').textContent = `🚨 O ladrão escolheu ${victim.name}!`;
-  sfx.coin?.();
-  await sleep(1800);
-  slotWrap.classList.remove('win'); fxOff('slot', 'siren'); fxOn('noslot');
+  await spinSlot(list, victim, '🎰 Quem será roubado?', `🚨 O ladrão escolheu ${victim.name}!`);
+  fxOff('siren'); fxOn('noslot');
   // 4) três dados no tabuleiro: cada ponto vale R$ 50
   $('#slotMsg').textContent = `🎲 3 dados: cada ponto vale ${fmt(THIEF_PIP)}`;
   const vals = await rollDice(3);
@@ -3110,49 +3263,259 @@ async function thiefEvent() {
   renderPanel();
 }
 
-// ================== MÃE SOLTEIRA COBRANDO PENSÃO ==================
-// A cada 3 a 5 voltas completas (do jogador mais adiantado) ela chega e, durante uma rodada,
-// aparece 3 vezes: cobra de quem estiver jogando o valor de 1 dado × R$ 50.
-const PENSION_PIP = 50;
-let pensionAt = 3, pensionLeft = 0, pensionTurns = 0;
+// ================== 🟠 PENSÃO SURPRESA (casa laranja) ==================
+// A partir da 2ª volta. A mãe chega com os dois filhos e pergunta "Quem é o pai?": o caça-níquel sorteia um jogador,
+// que paga R$ 300 em cada uma das próximas 3 passagens pela Largada. Depois ela só volta 3 a 5 voltas mais tarde.
+const PENSION_VAL = 300, PENSION_TIMES = 3;
+let pensionAt = 2;
 const nextPension = from => from + 3 + Math.floor(rng() * 3);
 const momFx = $('#momFx'), momBubble = $('#momBubble');
 function momSay(html) { momBubble.innerHTML = html; momBubble.classList.remove('pop'); void momBubble.offsetWidth; momBubble.classList.add('pop'); }
-async function momEvent(p) {
-  if (p.out || over) return;
-  momFx.className = 'on'; void momFx.offsetWidth;
-  momFx.classList.add('in'); sfx.whoosh?.();
-  await sleep(750);
-  momSay(`💢 ${esc(p.name)}, cadê a pensão?!`); momFx.classList.add('say'); sfx.impact?.();
-  await sleep(1500);
-  momSay(`🎲 Rola o dado: cada ponto vale ${fmt(PENSION_PIP)}`);
-  const [v] = await rollDice(1);
-  const amt = v * PENSION_PIP;
-  momSay(`🎲 ${v} × ${fmt(PENSION_PIP)} = <span style="color:#c62828">${fmt(amt)}</span>`);
-  log(`👩‍👧‍👦 A mãe solteira cobrou pensão de ${esc(p.name)}: ${v} × ${fmt(PENSION_PIP)} = ${fmt(amt)}`);
+async function momEvent() {
+  const list = alive();
+  if (list.length < 2) return;
+  const dad = pickOne(list);
+  await evShow('mae', TRICK.laranja.cor, 'Mãe com os dois filhos cobrando pensão');
+  sfx.siren(); evSay('👩‍👧‍👦 Quem é o pai?!');
+  log('👩‍👧‍👦 <b>A mãe chegou com os dois filhos: “Quem é o pai?”</b>');
+  await sleep(1800);
+  await evSpin(list, dad, '👶 Quem é o pai?', `👶 O pai é ${dad.name}!`);
+  dad.pension = (dad.pension || 0) + PENSION_TIMES;
+  evSay(`💢 ${esc(dad.name)}, você vai pagar <b style="color:#c62828">${fmt(PENSION_VAL)}</b> de pensão nas próximas ${PENSION_TIMES} passagens pela Largada!`);
+  log(`👶 ${esc(dad.name)} é o pai: vai pagar ${fmt(PENSION_VAL)} de pensão nas próximas ${PENSION_TIMES} passagens pela Largada`);
+  toast(`👩‍👧‍👦 ${esc(dad.name)} é o pai!`, `Paga ${fmt(PENSION_VAL)} nas próximas ${PENSION_TIMES} passagens pela Largada`, '👶');
+  await sleep(2800);
+  await evHide();
+}
+// cobrança na Largada: ela entra pela direita e cobra a parcela
+async function momCharge(p) {
+  if (p.out || over || !(p.pension > 0)) return;
+  p.pension--;
+  momFx.className = 'on'; void momFx.offsetWidth; momFx.classList.add('in');
+  await sleep(700);
+  momSay(`💢 ${esc(p.name)}, a pensão! ${fmt(PENSION_VAL)} ${p.pension ? `(faltam ${p.pension})` : '(última)'}`); momFx.classList.add('say');
+  await sleep(1300);
+  await pay(p, PENSION_VAL, null, `pensão${p.pension ? `, faltam ${p.pension}` : ', última parcela'}`);
   await sleep(900);
-  await pay(p, amt, null, 'pensão');
-  await sleep(1100);
   momFx.classList.remove('say'); momFx.classList.add('out');
   await sleep(600);
   momFx.className = '';
   renderPanel();
 }
-// fim de cada turno: distribui as 3 cobranças pela rodada e, quando chega a hora, começa uma nova rodada de cobranças
-async function pensionTurn(p) {
-  if (over) return;
-  if (pensionLeft > 0) {
-    let k = pensionTurns <= pensionLeft ? Math.ceil(pensionLeft / pensionTurns) : (rng() < pensionLeft / pensionTurns ? 1 : 0);
-    pensionTurns--;
-    for (; k > 0 && pensionLeft > 0 && !p.out && !over; k--) { pensionLeft--; await momEvent(p); }
-    if (pensionTurns <= 0) pensionLeft = 0;
-  } else if (maxLaps() >= pensionAt) {
-    pensionAt = nextPension(maxLaps());
-    pensionLeft = 3; pensionTurns = players.filter(q => !q.out).length;
-    banner('👩‍👧‍👦 A mãe solteira chegou! Nesta rodada ela cobra pensão 3 vezes', '#d6338a');
-    log('👩‍👧‍👦 <b>A mãe solteira chegou na cidade: na próxima rodada ela vai cobrar pensão 3 vezes!</b>');
-    await sleep(1200);
+
+// ================== 🔵 PROCESSO JUDICIAL (casa azul) ==================
+// O juiz bate o martelo e sorteia um autor e um réu. Um dado decide: 1 a 3 ganha o autor, 4 a 6 ganha o réu.
+// O perdedor paga R$ 600 ao vencedor.
+const LAWSUIT_VAL = 600;
+async function judgeEvent() {
+  const list = alive();
+  if (list.length < 2) return;
+  const autor = pickOne(list), rest = list.filter(q => q !== autor), reu = pickOne(rest);
+  await evShow('juiz', TRICK.azul.cor, 'Juiz batendo o martelo');
+  sfx.gavel(); evSay('⚖️ Ordem no tribunal! Vamos sortear o autor e o réu do processo');
+  log('⚖️ <b>Processo judicial! O juiz vai sortear o autor e o réu</b>');
+  await sleep(1800);
+  await evSpin(list, autor, '📜 Quem é o autor?', `📜 Autor: ${autor.name}`, 2600);
+  if (rest.length > 1) await evSpin(rest, reu, '🧑‍⚖️ Quem é o réu?', `🧑‍⚖️ Réu: ${reu.name}`, 2600);
+  evSay(`📜 ${esc(autor.name)} (autor) × ${esc(reu.name)} (réu)<br><small>🎲 1 a 3: ganha o autor · 4 a 6: ganha o réu</small>`);
+  await sleep(1500);
+  const [v] = await rollDice(1);
+  const win = v <= 3 ? autor : reu, lose = win === autor ? reu : autor;
+  sfx.gavel();
+  evSay(`🎲 Saiu ${v}: <b>${esc(win.name)}</b> ganhou o processo!<br>${esc(lose.name)} paga <b style="color:#c62828">${fmt(LAWSUIT_VAL)}</b>`);
+  log(`⚖️ Processo: ${esc(autor.name)} (autor) × ${esc(reu.name)} (réu). Dado ${v}: ${esc(win.name)} venceu`);
+  await sleep(1300);
+  await pay(lose, LAWSUIT_VAL, win, 'perdeu o processo judicial');
+  await sleep(1200);
+  await evHide();
+}
+
+// ================== 🟣 VIDENTE MALUCA (casa roxa) ==================
+// A bola de cristal brilha e treme e a vidente sorteia um acontecimento bom ou ruim para quem caiu na casa.
+const FORTUNES = [
+  { good: true,  t: 'Vejo dinheiro chegando de um cliente misterioso!', v: 600 },
+  { good: true,  t: 'Os astros abençoam os seus negócios!', v: 400 },
+  { good: true,  t: 'Tem um bilhete premiado esquecido no seu bolso!', v: 800 },
+  { good: false, t: 'Vejo uma conta atrasada batendo na sua porta…', v: 300 },
+  { good: false, t: 'Mau-olhado nos negócios!', v: 500 },
+  { good: false, t: 'Cuidado: o seu carro vai quebrar…', v: 400 },
+];
+async function psychicEvent(p) {
+  const f = pickOne(FORTUNES);
+  await evShow('vidente', TRICK.roxo.cor, 'Vidente com a bola de cristal');
+  evSay(`🔮 ${esc(p.name)}, deixa eu ver o seu futuro…`); sfx.magic();
+  evFx.classList.add('shake');
+  await sleep(2400);
+  evFx.classList.remove('shake'); sfx.magic();
+  evSay(`${f.good ? '✨' : '🌩️'} ${f.t}<br><b style="color:${f.good ? '#1b8a3a' : '#c62828'}">${f.good ? '+' : '−'} ${fmt(f.v)}</b>`);
+  log(`🔮 A vidente previu para ${esc(p.name)}: “${f.t}” (${f.good ? '+' : '−'}${fmt(f.v)})`);
+  await sleep(1400);
+  if (f.good) gain(p, f.v, 'previsão da vidente'); else await pay(p, f.v, null, 'previsão da vidente');
+  await sleep(1400);
+  await evHide();
+}
+
+// ================== 🩷 CARNAVAL FORA DE ÉPOCA (casa rosa) ==================
+// Confete, música e gente dançando: o jogador mais rico banca a festa, pagando R$ 150 a cada adversário.
+const CARNIVAL_VAL = 150;
+async function carnivalEvent() {
+  if (alive().length < 2) return;
+  const rich = richest(), others = opponents(rich);
+  await evShow('carnaval', TRICK.rosa.cor, 'Carnaval com confete');
+  confetti(); sfx.samba();
+  evSay(`🎉 Carnaval fora de época! Quem banca a festa é o mais rico: <b>${esc(rich.name)}</b>`);
+  log(`🎉 <b>Carnaval fora de época!</b> ${esc(rich.name)}, o mais rico, banca a festa`);
+  await sleep(2600);
+  evSay(`💃 ${esc(rich.name)} paga ${fmt(CARNIVAL_VAL)} a cada adversário: <b style="color:#c62828">${fmt(CARNIVAL_VAL * others.length)}</b>`);
+  await sleep(1000);
+  for (const q of others) { await pay(rich, CARNIVAL_VAL, q, 'bancou o carnaval'); await sleep(350); }
+  await sleep(1300);
+  await evHide();
+}
+
+// ================== ⚫ ABDUÇÃO EMPRESARIAL (casa preta) ==================
+// Um disco voador para sobre um imóvel sorteado (entre os que têm estrela) e abduz uma estrela com o raio.
+const ufoFx = $('#ufoFx');
+const starredProps = () => Object.keys(props).map(Number).filter(i => props[i].owner != null && props[i].stars > 0);
+async function ufoEvent() {
+  const list = starredProps();
+  if (!list.length) return;
+  const i = pickOne(list), owner = players[props[i].owner];
+  banner('🛸 Abdução empresarial!', '#6a3fd8');
+  log(`🛸 <b>Um disco voador apareceu sobre ${SPACES[i].n}</b> (${esc(owner.name)})`);
+  focusOn(lotPos(i), 7000); sfx.ufo();
+  // o disco acompanha o imóvel na tela enquanto a câmera se move
+  const target = lotPos(i).add(new THREE.Vector3(0, 1.3, 0));
+  let on = true;
+  const place = () => {
+    if (!on) return;
+    const v = target.clone().project(camera), r = stage.getBoundingClientRect();
+    ufoFx.style.setProperty('--x', r.left + (v.x * .5 + .5) * r.width + 'px');
+    ufoFx.style.setProperty('--y', r.top + (-v.y * .5 + .5) * r.height + 'px');
+    requestAnimationFrame(place);
+  };
+  ufoFx.className = 'on'; place();
+  await sleep(900); ufoFx.classList.add('in');
+  await sleep(1500); ufoFx.classList.add('beam'); sfx.ufo();
+  await sleep(800); ufoFx.classList.add('lift');
+  toast(`🛸 ${SPACES[i].n} perdeu uma estrela`, `O disco voador abduziu uma melhoria de ${esc(owner.name)}`, '🛸');
+  await loseStar(owner, i, 'abduzida por um disco voador');
+  await sleep(1300);
+  ufoFx.classList.remove('beam'); ufoFx.classList.add('away');
+  await sleep(1000);
+  on = false; ufoFx.className = '';
+}
+
+// ================== 🟡 HERANÇA INESPERADA (casa amarela) ==================
+// A vovó aparece com o testamento e o baú: o caça-níquel sorteia o herdeiro, que recebe R$ 1.000
+// ou um imóvel livre de até esse valor.
+const INHERIT_VAL = 1000;
+async function inheritEvent() {
+  const list = alive(), heir = pickOne(list);
+  await evShow('heranca', TRICK.amarelo.cor, 'Vovó com o testamento e o baú');
+  sfx.magic(); evSay('📜 Uma velhinha deixou um testamento… quem será o herdeiro?');
+  log('📜 <b>Herança inesperada!</b> A vovó vai sortear o herdeiro');
+  await sleep(1800);
+  await evSpin(list, heir, '📜 Quem é o herdeiro?', `💰 O herdeiro é ${heir.name}!`);
+  const free = freeProps().filter(i => SPACES[i].price <= INHERIT_VAL);
+  evSay(free.length ? `💰 ${esc(heir.name)} herdou ${fmt(INHERIT_VAL)} ou um imóvel livre de até ${fmt(INHERIT_VAL)}!` : `💰 ${esc(heir.name)} herdou ${fmt(INHERIT_VAL)}!`);
+  await sleep(2000);
+  await evHide();
+  let i = -1;
+  if (free.length) {
+    if (heir.cpu) { i = bestStarTarget(free); await sleep(400); }
+    else if ((await ask(`📜 ${esc(heir.name)}, o que você quer da herança?`, ['🏪 Um imóvel livre', `💰 ${fmt(INHERIT_VAL)} em dinheiro`], false, heir)) === 0)
+      i = await chooseProp('📜 Escolha o imóvel da herança:', free, k => `${SPACES[k].n} · vale ${fmt(SPACES[k].price)} · aluguel ${fmt(SPACES[k].rent)}`, 'Ficar com este', null, heir);
   }
+  if (i >= 0) await buyProperty(heir, i, 0);
+  else { gain(heir, INHERIT_VAL, 'herança da vovó'); await sleep(600); }
+}
+
+// ================== PEGADINHAS COMUNS (quando o evento especial da cor não está disponível) ==================
+// cada item recebe o jogador e devolve o texto e o efeito; os valores são calculados na hora
+const otherOf = p => pickOne(opponents(p));
+const COMMON = {
+  verde: [
+    p => ({ t: 'Golpe do Pix', ico: '📲', txt: `Caiu no golpe do Pix: perdeu ${fmt(250)}`, run: () => pay(p, 250, null, 'golpe do Pix') }),
+    p => ({ t: 'Carteira roubada', ico: '👛', txt: `Levaram a sua carteira no ônibus: ${fmt(150)}`, run: () => pay(p, 150, null, 'carteira roubada') }),
+    p => { const v = Math.min(500, Math.max(100, Math.round(p.money * .05 / 10) * 10)); return { t: 'Cofrinho fugitivo', ico: '🐷', txt: `O cofrinho fugiu com 5% do seu dinheiro: ${fmt(v)}`, run: () => pay(p, v, null, 'cofrinho fugitivo') }; },
+  ],
+  laranja: [
+    p => ({ t: 'Divórcio', ico: '💔', txt: `O divórcio saiu caro: pague ${fmt(400)}`, run: () => pay(p, 400, null, 'divórcio') }),
+    p => ({ t: 'Casamento', ico: '💍', txt: `Você casou! A festa custou ${fmt(300)}`, run: () => pay(p, 300, null, 'festa de casamento') }),
+    p => ({ t: 'A sogra chegou', ico: '👵', txt: `A sogra veio passar o mês: ${fmt(200)} de despesas`, run: () => pay(p, 200, null, 'visita da sogra') }),
+    p => { const q = otherOf(p); return { t: 'Ex cobrando dívida', ico: '📞', txt: `Seu ex lembrou da dívida: pague ${fmt(250)} a ${esc(q.name)}`, run: () => pay(p, 250, q, 'dívida com o ex') }; },
+  ],
+  amarelo: [
+    p => ({ t: 'Dinheiro encontrado', ico: '💵', txt: `Achou dinheiro no casaco velho: + ${fmt(200)}`, run: () => gain(p, 200, 'dinheiro encontrado') }),
+    p => ({ t: 'Raspadinha premiada', ico: '🎟️', txt: `A raspadinha deu prêmio: + ${fmt(400)}`, run: () => gain(p, 400, 'raspadinha premiada') }),
+    p => ({ t: 'Bônus de vendas', ico: '📈', txt: `Mês de vendas recorde: + ${fmt(300)}`, run: () => gain(p, 300, 'bônus de vendas') }),
+  ],
+  vermelho: [
+    p => ({ t: 'Impostos atrasados', ico: '🧾', txt: `Pague ${fmt(300)} de impostos ao Fundo Brasil`, run: () => pay(p, 300, 'pot', 'impostos atrasados') }),
+    p => ({ t: 'Multa de trânsito', ico: '🚦', txt: `Passou no sinal vermelho: ${fmt(200)} ao Fundo Brasil`, run: () => pay(p, 200, 'pot', 'multa de trânsito') }),
+    p => { const v = Math.max(150, owned(p).length * 100); return { t: 'Fiscalização', ico: '🔎', txt: `A fiscalização visitou seus imóveis: ${fmt(v)} ao Fundo Brasil (${fmt(100)} por imóvel)`, run: () => pay(p, v, 'pot', 'fiscalização') }; },
+    p => ({ t: 'Acidente de carro', ico: '🚗', txt: `Bateu o carro: o conserto custa ${fmt(350)}`, run: () => pay(p, 350, null, 'acidente de carro') }),
+  ],
+  roxo: [
+    p => { const ok = rng() < .5; return { t: 'Mala misteriosa', ico: '🧳', txt: ok ? `Abriu a mala: tinha ${fmt(500)}!` : `Abriu a mala: era uma conta de ${fmt(300)}…`, run: () => ok ? gain(p, 500, 'mala misteriosa') : pay(p, 300, null, 'mala misteriosa') }; },
+    p => ({ t: 'Gênio da lâmpada', ico: '🧞', txt: `O gênio realizou um desejo: + ${fmt(300)}`, run: () => gain(p, 300, 'gênio da lâmpada') }),
+    p => ({ t: 'Mau-olhado', ico: '🧿', txt: `Alguém pôs mau-olhado: perdeu ${fmt(200)}`, run: () => pay(p, 200, null, 'mau-olhado') }),
+  ],
+  azul: [
+    p => { const q = otherOf(p); return { t: 'Briga de vizinhos', ico: '🏠', txt: `Você perdeu a briga com ${esc(q.name)}: pague ${fmt(200)}`, run: () => pay(p, 200, q, 'briga de vizinhos') }; },
+    p => { const q = otherOf(p); return { t: 'Acordo na justiça', ico: '🤝', txt: `${esc(q.name)} fez um acordo e paga ${fmt(200)} a você`, run: () => pay(q, 200, p, 'acordo na justiça') }; },
+    p => { const q = richest() === p ? otherOf(p) : richest(); return { t: 'Rivalidade', ico: '🥊', txt: `A rivalidade com ${esc(q.name)} custou ${fmt(150)}`, run: () => pay(p, 150, q, 'rivalidade nos negócios') }; },
+  ],
+  preto: [
+    p => ({ t: 'Falha tecnológica', ico: '💻', txt: `O sistema da empresa caiu: ${fmt(300)} de prejuízo`, run: () => pay(p, 300, null, 'falha tecnológica') }),
+    p => ({ t: 'Crise econômica', ico: '📉', txt: `Crise na cidade: todos pagam ${fmt(100)} ao Fundo Brasil`, run: async () => { for (const q of alive()) { await pay(q, 100, 'pot', 'crise econômica'); await sleep(250); } } }),
+    p => ({ t: 'Apagão', ico: '🔌', txt: `Apagão no bairro: ${fmt(200)} de prejuízo`, run: () => pay(p, 200, null, 'apagão') }),
+  ],
+  rosa: [
+    p => ({ t: 'Aniversário', ico: '🎂', txt: `É o seu aniversário: cada adversário dá ${fmt(100)} de presente`, run: async () => { for (const q of opponents(p)) { await pay(q, 100, p, 'presente de aniversário'); await sleep(250); } } }),
+    p => { const q = otherOf(p); return { t: 'Amigo secreto', ico: '🎁', txt: `${esc(q.name)} tirou você no amigo secreto: + ${fmt(150)}`, run: () => pay(q, 150, p, 'amigo secreto') }; },
+    p => ({ t: 'Festa junina', ico: '🌽', txt: `Festa junina da cidade: todos pagam ${fmt(100)} ao Fundo Brasil`, run: async () => { for (const q of alive()) { await pay(q, 100, 'pot', 'festa junina'); await sleep(250); } } }),
+  ],
+};
+async function commonTrick(p, c) {
+  const T = TRICK[c], it = pickOne(COMMON[c])(p), el = $('#trickCard');
+  el.style.setProperty('--c', T.cor);
+  el.querySelector('.tc-cat').textContent = `${T.ico} Pegadinha ${c} · ${T.nome}`;
+  el.querySelector('.tc-ico').textContent = it.ico;
+  el.querySelector('.tc-t').textContent = it.t;
+  el.querySelector('.tc-d').innerHTML = it.txt;
+  el.classList.add('show'); sfx.card();
+  log(`${it.ico} ${esc(p.name)} caiu na pegadinha <b>${it.t}</b>: ${it.txt}`);
+  await sleep(1800);
+  await it.run();
+  await sleep(1300);
+  el.classList.remove('show'); await sleep(350);
+  renderPanel();
+}
+
+// ================== CASA DE PEGADINHA ==================
+// Cada cor tem um evento especial. Ladrão (verde) e pensão (laranja) dependem das voltas; os outros, depois de
+// acontecer, descansam até o jogador mais adiantado completar mais uma volta, para não ficarem repetitivos.
+// Enquanto o especial não está disponível, a casa sorteia uma pegadinha comum da mesma cor.
+let trickCool = {};
+async function trickTile(p, c) {
+  const T = TRICK[c]; if (!T || p.out || over) return;
+  const L = maxLaps(), ready = (trickCool[c] || 0) <= L, two = alive().length >= 2;
+  let special = null;
+  if (c === 'verde') { if (two && L >= thiefAt) special = () => { thiefAt = nextThief(L); return thiefEvent(); }; }
+  else if (c === 'laranja') { if (two && L >= pensionAt) special = () => { pensionAt = nextPension(L); return momEvent(); }; }
+  else if (ready) special = {
+    azul: two && judgeEvent, roxo: () => psychicEvent(p), rosa: two && carnivalEvent,
+    preto: starredProps().length > 0 && ufoEvent, amarelo: inheritEvent,
+  }[c] || null;
+  banner(`${T.ico} Pegadinha ${c}!`, T.cor);
+  controls.enabled = false;   // tabuleiro travado durante a animação
+  try {
+    await sleep(700);
+    if (special) { if (c !== 'verde' && c !== 'laranja') trickCool[c] = L + 1; await special(); }
+    else await commonTrick(p, c);
+  } finally { controls.enabled = true; }
 }
 
 // ================== TURNO ==================
@@ -3179,9 +3542,8 @@ async function takeTurn() {
     await resolve(p, total);
     if (a === b && !p.out && !p.skip && !over) { extra = true; banner('🎲 Dupla! Jogue de novo', '#b08900'); }
   }
-  // o ladrão aparece a cada 3 ou 4 voltas completas do jogador mais adiantado
-  if (!over && maxLaps() >= thiefAt) { thiefAt = nextThief(maxLaps()); await thiefEvent(); }
-  await pensionTurn(p);
+  // estrelas: dá para comprar no fim do turno com 4 imóveis e R$ 10.000 na conta
+  if (!p.out && !over) await offerStarPurchase(p);
   endTurn(extra);
 }
 function endTurn(extra) {
@@ -3396,7 +3758,7 @@ function startGame(cfg) {
   show(null); $('#win').style.display = 'none';
   $('#log').innerHTML = ''; $('#diceTxt').textContent = ''; $('#prompt').innerHTML = '';
   roster = cfg.roster;
-  makeThumbs(); seedRng(cfg.seed); thiefAt = nextThief(0); pensionAt = nextPension(0); pensionLeft = 0; pensionTurns = 0; decSeq = 0; decVals.clear(); decWait.clear(); net.pending = null;
+  makeThumbs(); seedRng(cfg.seed); thiefAt = 3; pensionAt = 2; trickCool = {}; decSeq = 0; decVals.clear(); decWait.clear(); net.pending = null;
   players.forEach(p => scene.remove(p.ch));
   props = {}; SPACES.forEach((s, i) => { if (s.t === 'prop') props[i] = { owner: null, stars: 0 }; });
   players = roster.map((s, i) => {
@@ -3435,7 +3797,9 @@ window.__mb = {
   idx: name => SPACES.findIndex(s => s.n === name), count: () => SPACES.reduce((a, s) => (a[s.t] = (a[s.t] || 0) + 1, a), { total: N }),
   look: (k = turn, d = 7) => { follow = false; focus = null; const v = players[k].ch.position; controls.target.set(v.x, 1.1, v.z); camera.position.set(v.x + d * .5, 1.1 + d * .45, v.z + d); },
   shop: name => { const i = propIndex(name); return askBuy(players[turn], i, SPACES[i].price); },
-  thief: () => thiefEvent(), thiefSoon: () => { thiefAt = 0; }, pension: () => momEvent(players[turn]), pensionSoon: () => { pensionAt = 0; }, pensionState: () => ({ pensionAt, pensionLeft, pensionTurns }), laps: () => ({ thiefAt, laps: players.map(q => q.laps || 0) }),
+  thief: () => thiefEvent(), thiefSoon: () => { thiefAt = 0; }, pension: () => momEvent(), pensionSoon: () => { pensionAt = 0; }, charge: () => { players[turn].pension = (players[turn].pension || 0) + 1; return momCharge(players[turn]); }, laps: () => ({ thiefAt, pensionAt, trickCool, laps: players.map(q => q.laps || 0) }),
+  judge: () => judgeEvent(), psychic: () => psychicEvent(players[turn]), carnival: () => carnivalEvent(), ufo: () => ufoEvent(), inherit: () => inheritEvent(),
+  trick: c => trickTile(players[turn], c), common: c => commonTrick(players[turn], c), tricks: () => SPACES.map((s, i) => s.t === 'trick' ? i + ':' + s.c : null).filter(Boolean),
   play: q => { __mb.nextCard(q); const p = players[turn]; return drawCard(p, 7); },
 };
 </script>

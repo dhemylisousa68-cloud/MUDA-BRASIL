@@ -34,7 +34,7 @@ A conexão é direta entre os aparelhos (WebRTC, pela biblioteca [PeerJS](https:
 | 🟣 Caro | Supermercado 1.600 → 350 · Pizzaria 1.700 → 380 · Restaurante 1.800 → 400 · Loja de eletrônicos 2.000 → 450 · Clínica particular 2.200 → 500 · Laboratório 2.400 → 540 |
 | 🟡 Premium | Concessionária 2.600 → 600 · Hotel de luxo 3.000 → 700 · Resort 3.200 → 750 · Empresa de tecnologia 3.400 → 800 · Empresa de investimentos 3.800 → 900 · Shopping center 4.200 → 1.000 · Construtora 4.400 → 1.050 · Imobiliária 4.600 → 1.100 |
 
-- **⭐ Estrelas:** cada estrela soma 50% do aluguel base, até 3 estrelas. Estrelas só se ganham com cartas Muda Brasil (não dá mais para comprar). Não é preciso completar um grupo, e não existe aluguel dobrado por grupo.
+- **⭐ Estrelas:** cada estrela soma 50% do aluguel base, até 3 estrelas. Estrelas vêm de cartas Muda Brasil ou podem ser compradas no fim do turno, mas só por quem tem 4 imóveis ou mais e pelo menos R$ 10.000 na conta (vale para cada estrela). Não é preciso completar um grupo, e não existe aluguel dobrado por grupo.
 - **12 casas especiais:**
   - 💸 Impostos (R$ 400), 🛡️ Previdência (R$ 200), ⛽ Posto de combustível (R$ 200), 📶 Internet e Telefonia (R$ 150) e 🚌 Transporte (R$ 150) mandam o dinheiro para o 💰 **Fundo Brasil**. Quem cair na 🍀 Lotérica leva o Fundo.
   - 🏦 Banco dá R$ 300 de rendimento.
@@ -42,11 +42,17 @@ A conexão é direta entre os aparelhos (WebRTC, pela biblioteca [PeerJS](https:
   - ✉️ Correios sorteia uma carta Muda Brasil.
   - 🎬 Cinema e 🎡 Parque são descanso: nada acontece.
   - 🎒 Escola particular faz o jogador perder a próxima rodada.
-- **❓ Evento (7 casas)** sorteia uma carta Muda Brasil.
-- **Pegadinhas (30 casas coloridas):** por enquanto não fazem nada; as regras ainda vão ser criadas.
-- Dados iguais dão jogada extra.
-- **🚨 Ladrão:** a cada 3 ou 4 voltas completas (contadas pelo jogador mais adiantado), a sirene pisca em vermelho na tela de todos, o ladrão algemado aparece no canto e um caça-níquel no meio da tela sorteia quem será roubado. Depois rolam 3 dados no tabuleiro: cada ponto vale R$ 50 (por exemplo, 4 + 3 + 4 = 11 pontos = R$ 550), e o sorteado paga esse valor ao banco.
-- **👩‍👧‍👦 Mãe solteira:** a cada 3 a 5 voltas completas ela chega na cidade. Na rodada seguinte aparece 3 vezes, em momentos sorteados, e cobra pensão de quem estiver jogando: 1 dado × R$ 50 (de R$ 50 a R$ 300), pago ao banco.
+- **❓ Evento (13 casas)** sorteia uma carta Muda Brasil.
+- **Pegadinhas (24 casas coloridas, 3 de cada cor, espalhadas ao acaso):** cada cor tem um evento especial animado, que aparece na tela de todos. Quando o especial não está disponível, a casa sorteia uma pegadinha comum da mesma cor (os valores são calculados na hora).
+  - 🟢 **Ladrão:** disponível depois de 3 voltas completas (do jogador mais adiantado); a primeira casa verde chama o ladrão, e ele volta a ficar disponível 3 ou 4 voltas depois. A sirene pisca em vermelho, o ladrão algemado aparece no canto, o caça-níquel sorteia quem será roubado e 3 dados dizem o valor: cada ponto vale R$ 50 (de R$ 150 a R$ 900). Comuns: golpe do Pix, carteira roubada, cofrinho fugitivo.
+  - 🟠 **Pensão surpresa:** a partir da 2ª volta. A mãe chega com os dois filhos e pergunta "Quem é o pai?"; o caça-níquel sorteia um jogador, que paga R$ 300 nas próximas 3 passagens pela Largada. Ela volta 3 a 5 voltas depois. Comuns: divórcio, casamento, sogra, ex cobrando dívida.
+  - 🔵 **Processo judicial:** o juiz sorteia um autor e um réu; no dado, 1 a 3 ganha o autor e 4 a 6 ganha o réu. O perdedor paga R$ 600 ao vencedor. Comuns: briga de vizinhos, acordo na justiça, rivalidade.
+  - 🟣 **Vidente maluca:** a bola de cristal brilha e treme, e sai um acontecimento bom (+R$ 400 a +R$ 800) ou ruim (−R$ 300 a −R$ 500). Comuns: mala misteriosa, gênio da lâmpada, mau-olhado.
+  - 🩷 **Carnaval fora de época:** confete, música e dança; o jogador mais rico paga R$ 150 a cada adversário. Comuns: aniversário, amigo secreto, festa junina.
+  - ⚫ **Abdução empresarial:** um disco voador para sobre um imóvel sorteado (entre os que têm estrela) e abduz uma estrela com o raio. Comuns: falha tecnológica, crise econômica, apagão.
+  - 🟡 **Herança inesperada:** a vovó aparece com o testamento e o baú; o caça-níquel sorteia o herdeiro, que escolhe R$ 1.000 ou um imóvel livre de até esse valor. Comuns: dinheiro encontrado, raspadinha, bônus de vendas.
+  - 🔴 **Despesas obrigatórias** (só comuns): impostos atrasados, multa de trânsito, fiscalização (R$ 100 por imóvel), acidente de carro.
+  - Depois de acontecer, os especiais azul, roxo, rosa, preto e amarelo descansam até o jogador mais adiantado completar mais uma volta, para não ficarem repetitivos. Durante as animações a câmera fica travada.
 - **Baralho de 50 cartas**, embaralhado (quando acaba, as cartas usadas voltam):
   - 12 clássicas: carro por impulso, compras-surpresa, golpe, estrelas ganhas e perdidas, "o mais rico banca a festa"…
   - 10 de caos: casou por interesse, divórcio milionário, a sogra veio morar com você, amigo da onça, rei do camarote, virou meme nacional, fofoqueiro profissional, dança das cadeiras, inimigo do capitalismo e falso milionário.
