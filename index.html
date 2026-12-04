@@ -91,13 +91,13 @@
   .greenp { background: linear-gradient(180deg, #2fa043 0%, #1f7a33 55%, #17652a 100%); border: 3px solid var(--gold); box-shadow: inset 0 0 0 1px #ffe9a0aa, 0 0 0 1.5px #6b4a0699, 0 8px 22px #0b3a1466; }
   /* canto superior esquerdo: logo e jogadores */
   #hudTL { left: 14px; top: 10px; width: 250px; display: flex; flex-direction: column; gap: .55rem; max-height: calc(100vh - 20px); }
-  .logo { position: relative; height: 78px; display: flex; align-items: flex-end; justify-content: center; gap: .3rem; }
-  .logo .flagb { position: relative; width: 168px; height: 74px; }
-  .logo .flagb .fl { position: absolute; left: 22px; right: 22px; top: 0; height: 52px; background: #12923e; border-radius: 6px; border: 2px solid #0b6a2b; overflow: hidden; box-shadow: 0 3px 8px #0005; }
-  .logo .flagb .fl::before { content: ''; position: absolute; left: 50%; top: 50%; width: 92px; height: 92px; background: #f7d21c; transform: translate(-50%, -50%) scaleY(.5) rotate(45deg); }
-  .logo .flagb .fl::after { content: ''; position: absolute; left: 50%; top: 50%; width: 34px; height: 34px; border-radius: 50%; background: radial-gradient(circle at 40% 40%, #2a55c9, #0f2f8f); transform: translate(-50%, -54%); box-shadow: inset 0 0 0 1px #ffffff55; }
-  .logo .flagb b { position: absolute; left: 0; right: 0; bottom: 0; height: 34px; display: grid; place-items: center; background: linear-gradient(#ffffff, #eef3e8); border: 3px solid var(--gold); border-radius: 10px; color: #0f7a35; font-size: 1.32rem; font-weight: 900; letter-spacing: .5px; box-shadow: 0 0 0 1.5px #6b4a06aa, 0 4px 10px #0005; }
-  .logo .lstar { font-size: 1.9rem; line-height: 1; color: #ffd23a; -webkit-text-stroke: 1.5px #a86e00; text-shadow: 0 2px 4px #0006; margin-bottom: 22px; }
+  .logo { position: relative; height: 60px; display: flex; align-items: flex-end; justify-content: center; gap: .3rem; }
+  .logo .flagb { position: relative; width: 136px; height: 58px; }
+  .logo .flagb .fl { position: absolute; left: 20px; right: 20px; top: 0; height: 42px; background: #12923e; border-radius: 6px; border: 2px solid #0b6a2b; overflow: hidden; box-shadow: 0 3px 8px #0005; }
+  .logo .flagb .fl::before { content: ""; position: absolute; left: 50%; top: 50%; width: 74px; height: 74px; background: #f7d21c; transform: translate(-50%, -50%) scaleY(.5) rotate(45deg); }
+  .logo .flagb .fl::after { content: ''; position: absolute; left: 50%; top: 50%; width: 26px; height: 26px; border-radius: 50%; background: radial-gradient(circle at 40% 40%, #2a55c9, #0f2f8f); transform: translate(-50%, -62%); box-shadow: inset 0 0 0 1px #ffffff55; }
+  .logo .flagb b { position: absolute; left: 0; right: 0; bottom: 0; height: 27px; display: grid; place-items: center; background: linear-gradient(#ffffff, #eef3e8); border: 2.5px solid var(--gold); border-radius: 9px; color: #0f7a35; font-size: 1.05rem; font-weight: 900; letter-spacing: .5px; box-shadow: 0 0 0 1.5px #6b4a06aa, 0 4px 10px #0005; }
+  .logo .lstar { font-size: 1.45rem; line-height: 1; color: #ffd23a; -webkit-text-stroke: 1.2px #a86e00; text-shadow: 0 2px 4px #0006; margin-bottom: 16px; }
   #players { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: .55rem; overflow-y: auto; padding: 4px; }
   #players li { display: flex; align-items: center; gap: .6rem; padding: .45rem .7rem .45rem .45rem; border-radius: 16px; }
   #players li.cur { border-color: #4dff6a; box-shadow: inset 0 0 0 1px #c9ffd2, 0 0 0 1.5px #0c6b22, 0 0 14px #3dff5eb0, 0 0 26px #3dff5e66; }
@@ -128,26 +128,31 @@
   #toast span.s { font-size: .95rem; font-style: italic; font-weight: 700; color: #f3fff2; }
   #toast .xb { width: 30px; height: 30px; padding: 0; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(#2a3442, #121820); border: 2px solid var(--gold); color: #fff; font-size: .85rem; font-weight: 900; box-shadow: 0 2px 6px #0006; }
   /* painel de baixo: a vez e as decisões */
-  #hudTurn { left: 50%; bottom: 12px; transform: translateX(-50%); width: min(500px, calc(100vw - 24px)); padding: .4rem .7rem .7rem; border-radius: 20px; }
-  .tt-hd { display: flex; align-items: center; justify-content: center; gap: .45rem; margin-bottom: .35rem; }
-  .tt-hd .laurel { width: 16px; height: 30px; color: #f4c542; }
-  #turnInfo { font-weight: 900; font-size: 1.22rem; text-shadow: 0 2px 0 #0007; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #hudTurn { left: 50%; bottom: 10px; transform: translateX(-50%); width: min(420px, calc(100vw - 24px)); padding: .3rem .55rem .55rem; border-radius: 16px; }
+  .tt-hd { display: flex; align-items: center; justify-content: center; gap: .35rem; margin-bottom: .25rem; }
+  .tt-hd .laurel { width: 12px; height: 22px; color: #f4c542; }
+  #turnInfo { font-weight: 900; font-size: 1.02rem; text-shadow: 0 2px 0 #0007; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   #diceTxt { display: none; }
-  .tt-row { display: flex; gap: .55rem; align-items: stretch; }
-  #prompt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: .45rem; justify-content: center; }
-  #prompt:empty::before { content: 'Aguarde a jogada…'; text-align: center; font-weight: 800; font-style: italic; color: #e9ffe9; padding: .7rem 0; }
-  #prompt .q { animation: rise .25s; text-align: center; font-weight: 800; font-size: .98rem; text-shadow: 0 1px 0 #0006; }
+  .tt-row { display: flex; gap: .45rem; align-items: stretch; }
+  #prompt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: .35rem; justify-content: center; }
+  #prompt:empty::before { content: "Aguarde a jogada…"; text-align: center; font-weight: 800; font-style: italic; color: #e9ffe9; padding: .5rem 0; font-size: .9rem; }
+  #prompt .q { animation: rise .25s; text-align: center; font-weight: 800; font-size: .86rem; line-height: 1.25; text-shadow: 0 1px 0 #0006; }
   #prompt .q.wait { color: #e9ffe9; display: flex; justify-content: center; align-items: center; gap: .4rem; }
   #prompt select { width: 100%; font-family: inherit; font-weight: 700; }
-  #prompt .btns { display: flex; gap: .45rem; }
+  #prompt .btns { display: flex; gap: .4rem; }
+  #prompt .btns button { font-size: .88rem; padding: .38rem .5rem; border-radius: 11px; line-height: 1.15; }
+  .pp { display: flex; align-items: center; gap: .35rem; background: #0b3d1a55; border: 1px solid #f4c54266; border-radius: 10px; padding: .3rem .4rem; }
+  .pp-tx { flex: 1; min-width: 0; text-align: center; font-weight: 800; font-size: .86rem; line-height: 1.25; color: #fff; text-shadow: 0 1px 0 #0007; }
+  .pp-tx small { color: #ffe27a; font-weight: 700; }
+  #prompt .pp .arr { flex: none; width: 26px; height: 26px; padding: 0; border-radius: 50%; font-size: .7rem; color: #fff; background: linear-gradient(#2a3d8c, #15225c); border: 2px solid var(--gold); box-shadow: 0 2px 4px #0005; text-shadow: none; }
   #prompt .btns button { flex: 1; }
   #prompt .btns.col { flex-direction: column; }
   #prompt button, .hud .goldb { font-family: inherit; font-weight: 900; color: #18286a; background: linear-gradient(180deg, #ffe76a 0%, #ffd23a 45%, #f0ad18 100%); border: 3px solid #fff3b0; border-radius: 14px; box-shadow: 0 0 0 2px #b97c06, 0 4px 0 #8a5a00, 0 6px 12px #0005; text-shadow: 0 1px 0 #fff8; }
   #prompt button.no { color: #fff; background: linear-gradient(180deg, #2a3d8c, #15225c); border: 3px solid var(--gold); box-shadow: 0 0 0 1.5px #6b4a06aa, 0 4px 0 #0a1238, 0 6px 12px #0005; text-shadow: 0 1px 0 #0007; }
-  #rollBtn { position: relative; display: flex; align-items: center; justify-content: center; gap: .6rem; font-size: 1.75rem !important; letter-spacing: .5px; padding: .5rem .8rem .5rem 3.6rem; min-height: 62px; }
-  #rollBtn svg { position: absolute; left: .5rem; top: 50%; width: 50px; height: 50px; transform: translateY(-50%) rotate(-10deg); filter: drop-shadow(0 3px 2px #0006); }
-  #myPropsBtn { flex: none; width: 130px; display: flex; align-items: center; justify-content: center; gap: .45rem; padding: .35rem .6rem; border-radius: 14px; font-family: inherit; font-weight: 900; font-size: 1rem; line-height: 1.1; color: #fff; text-align: center; text-shadow: 0 1px 0 #0007; }
-  #myPropsBtn svg { width: 30px; height: 30px; }
+  #rollBtn { position: relative; display: flex; align-items: center; justify-content: center; gap: .5rem; font-size: 1.35rem !important; letter-spacing: .5px; padding: .35rem .7rem .35rem 2.9rem !important; min-height: 50px; }
+  #rollBtn svg { position: absolute; left: .4rem; top: 50%; width: 38px; height: 38px; transform: translateY(-50%) rotate(-10deg); filter: drop-shadow(0 3px 2px #0006); }
+  #myPropsBtn { flex: none; width: 96px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .15rem; padding: .3rem .4rem; border-radius: 12px; font-family: inherit; font-weight: 900; font-size: .8rem; line-height: 1.1; color: #fff; text-align: center; text-shadow: 0 1px 0 #0007; }
+  #myPropsBtn svg { width: 22px; height: 22px; }
   /* canto inferior direito: últimos acontecimentos */
   #hudLog { right: 14px; bottom: 12px; width: 312px; padding: .5rem .7rem .7rem; border-radius: 18px; }
   #hudLog .hd { display: flex; align-items: center; gap: .5rem; font-weight: 900; font-size: 1.22rem; padding: .1rem .2rem .45rem; border-bottom: 2px solid #f4c54299; text-shadow: 0 2px 0 #0007; }
@@ -179,8 +184,8 @@
     #hudLog { display: none; }
     #hudLog.full { display: block; left: 12px; right: 12px; width: auto; top: 104px; bottom: auto; }
     #hudBL { bottom: calc(12px + var(--turnH, 150px)); }
-    #rollBtn { font-size: 1.35rem !important; min-height: 54px; padding-left: 3rem; } #rollBtn svg { width: 40px; height: 40px; }
-    #myPropsBtn { width: 104px; font-size: .88rem; }
+    #rollBtn { font-size: 1.15rem !important; min-height: 44px; padding-left: 2.5rem !important; } #rollBtn svg { width: 32px; height: 32px; }
+    #myPropsBtn { width: 82px; font-size: .74rem; }
   }
   /* ---------- catálogo de imóveis ---------- */
   #mShop .mb-box { width: min(1000px, 96vw); padding: 0; overflow: hidden; display: flex; flex-direction: column; max-height: 94vh; }
@@ -1439,14 +1444,19 @@ function askUI(question, options, col) {
 function ask(question, options, col = options.length > 2, who = players[turn]) {
   return decide(who, () => askUI(question, options, col), () => options.length - 1);
 }
-// escolher um imóvel numa lista (retorna o índice da casa ou -1)
+// escolher um imóvel numa lista (retorna o índice da casa ou -1). Aparece como texto; com mais de uma opção, as setas trocam.
 function chooseProp(question, list, label, okText, skipText, who = players[turn]) {
   return decide(who, () => new Promise(res => {
+    let k = 0;
+    const arrows = list.length > 1;
     $('#prompt').innerHTML = `<div class="q">${question}</div>
-      <select id="propSel">${list.map(i => `<option value="${i}">${esc(label(i))}</option>`).join('')}</select>
+      <div class="pp">${arrows ? '<button class="arr" data-d="-1" title="Anterior">◀</button>' : ''}<span class="pp-tx" id="ppTx"></span>${arrows ? '<button class="arr" data-d="1" title="Próximo">▶</button>' : ''}</div>
       <div class="btns"><button data-k="ok">${okText}</button>${skipText ? `<button class="no" data-k="skip">${skipText}</button>` : ''}</div>`;
-    $('#prompt').querySelectorAll('button').forEach(b => b.onclick = () => {
-      const v = b.dataset.k === 'ok' ? +$('#propSel').value : -1;
+    const draw = () => { $('#ppTx').innerHTML = esc(label(list[k])) + (arrows ? ` <small>(${k + 1}/${list.length})</small>` : ''); };
+    draw();
+    $('#prompt').querySelectorAll('.arr').forEach(b => b.onclick = () => { k = (k + +b.dataset.d + list.length) % list.length; draw(); });
+    $('#prompt').querySelectorAll('[data-k]').forEach(b => b.onclick = () => {
+      const v = b.dataset.k === 'ok' ? list[k] : -1;
       $('#prompt').innerHTML = ''; res(v);
     });
   }), () => skipText ? -1 : list[0]);
@@ -1790,7 +1800,7 @@ async function offerStarPurchase(p) {
     i = best; await sleep(400);
   } else {
     i = await chooseProp('⭐ Quer comprar uma estrela neste turno?', list,
-      k => `${SPACES[k].n} · ${starsTxt(props[k].stars)} → ${fmt(rentOf(SPACES[k], props[k].stars + 1))} · custa ${fmt(starCost(SPACES[k]))}`,
+      k => `${SPACES[k].n}: custa ${fmt(starCost(SPACES[k]))}, aluguel vai para ${fmt(rentOf(SPACES[k], props[k].stars + 1))}`,
       'Comprar estrela', 'Agora não');
     if (i < 0) return;
   }
