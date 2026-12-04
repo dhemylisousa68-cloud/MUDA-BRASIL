@@ -8,7 +8,9 @@ Jogo de tabuleiro de negócios em 3D, feito para o navegador. É para 2 a 4 joga
 - **Carta 3D animada** em 4 etapas: a carta vem até a câmera, gira e revela a frente com um brilho, causa um impacto de raios e faíscas, e o painel com o efeito aparece ao lado.
 - Dados 3D com física simulada. Sons gerados pelo próprio navegador.
 
-O jogo é um único arquivo (`index.html`). O motor 3D, [Three.js](https://threejs.org), é carregado de uma CDN, então não precisa de servidor nem de instalação, e o jogo roda direto no **GitHub Pages**. É preciso ter internet para abrir.
+A capa e o painel "Prepare sua partida" usam a arte de `assets/` (`capa.webp` e `painel.webp`), com os botões e campos por cima. Na sala, cada adversário pode ser outra pessoa no mesmo aparelho ou o computador; são 6 personagens.
+
+O jogo é um único arquivo (`index.html`) mais as imagens de `assets/`. O motor 3D, [Three.js](https://threejs.org), é carregado de uma CDN, então não precisa de servidor nem de instalação, e o jogo roda direto no **GitHub Pages**. É preciso ter internet para abrir.
 
 ## Regras
 

@@ -33,21 +33,43 @@
 
   .dot { width: 30px; height: 30px; border-radius: 50%; display: inline-grid; place-items: center; font-weight: 800; color: #fff; flex: none; border: 2px solid #fff; box-shadow: 0 1px 4px #0003; font-size: .85rem; }
 
-  /* ---------- tela inicial ---------- */
-  #setup {
-    max-width: 640px; margin: 4vh auto; padding: 2rem; border-radius: 22px; background: var(--panel);
-    box-shadow: 0 20px 50px #2a4a6a22; border-top: 8px solid var(--green); animation: rise .5s ease-out;
-  }
-  #setup p, .rules li { color: var(--muted); line-height: 1.5; }
-  .count { display: flex; gap: .5rem; margin: .8rem 0 1rem; }
-  .count button { flex: 1; }
-  .count button.sel { outline: 3px solid var(--green); }
-  .prow { display: flex; gap: .6rem; align-items: center; margin: .5rem 0; }
-  .prow input { font: inherit; padding: .5rem .7rem; border-radius: 10px; border: 1px solid var(--line); background: #f6f9fc; color: var(--text); flex: 1; min-width: 0; }
-  .durow { display: flex; align-items: center; gap: .7rem; margin: 1rem 0 .3rem; flex-wrap: wrap; }
-  .rules { font-size: .9rem; padding-left: 1.2rem; }
-  #startBtn { width: 100%; margin-top: 1rem; font-size: 1.1rem; }
-  #err { display: none; margin-top: 1rem; padding: .8rem; border-radius: 10px; background: #ffe5e5; color: #8a1f1f; }
+  /* ---------- capa e painel: a arte do jogo é o fundo, e os botões ficam por cima ---------- */
+  .screen { position: fixed; inset: 0; display: none; place-items: center; overflow: hidden; background: #0b2a1a; z-index: 30; }
+  .screen.on { display: grid; }
+  .screen .blur { position: absolute; inset: -60px; background-size: cover; background-position: center; filter: blur(26px) brightness(.75); }
+  .art { position: relative; width: min(100vw, calc(100vh * 1672 / 941)); aspect-ratio: 1672 / 941; background-size: 100% 100%; box-shadow: 0 0 60px #0009; container-type: inline-size; }
+  #cover .blur, #cover .art { background-image: url(assets/capa.webp); }
+  #panel .blur, #panel .art { background-image: url(assets/painel.webp); }
+  .hot { position: absolute; border: 0; padding: 0; margin: 0; background: transparent; box-shadow: none; cursor: pointer; border-radius: 99cqw; transition: background .15s, box-shadow .15s; }
+  .hot:hover:not(:disabled), .hot:focus-visible { background: #ffffff2e; box-shadow: 0 0 0 .25cqw #fffa, 0 0 1.6cqw #ffe27a; transform: none; filter: none; outline: none; }
+  .hot:active { background: #00000022; }
+  .pick { border-radius: 1.1cqw; }
+  .pick.sel { box-shadow: 0 0 0 .35cqw #3fd25a, 0 0 1.6cqw #3fd25a; }
+  .pick.sel::after { content: '✓ Selecionado'; position: absolute; left: 50%; bottom: 0; transform: translate(-50%, 35%); white-space: nowrap; background: linear-gradient(#2fbf4b, #158a2e); color: #fff; font-weight: 800; font-size: 1.05cqw; padding: .25cqw .8cqw; border-radius: 99cqw; border: .15cqw solid #fff; }
+  #mask1 { position: absolute; inset: 0; pointer-events: none; display: none; }
+  #mask1 i { position: absolute; }
+  #mask1 .m-frame { left: 17.6%; top: 36%; width: 12%; height: 34.7%; border: .95cqw solid #f6e3c6; border-radius: 1.3cqw; box-shadow: inset 0 0 0 .15cqw #f2cf6a; }
+  #mask1 .m-badge { left: 18.66%; top: 65.04%; width: 10.17%; height: 4.25%; background: #f6dfc0; border-bottom: .12cqw solid #e09a32; }
+  .art input { position: absolute; border: 0; outline: none; background: #fbefe2; color: #1e2f55; font: italic 600 1.75cqw "Segoe UI", system-ui, sans-serif; padding: 0 1cqw; border-radius: .6cqw; }
+  .art input::placeholder { color: #8d8d8d; font-weight: 400; }
+  .art input:focus { box-shadow: 0 0 0 .2cqw #2fbf4b; }
+  .art-msg { position: absolute; left: 50%; bottom: 2%; transform: translateX(-50%); display: none; padding: .8rem 1rem; border-radius: 10px; background: #ffe5e5; color: #8a1f1f; font-weight: 600; width: 60%; text-align: center; }
+  /* janelas no estilo do painel */
+  .mb-modal { position: fixed; inset: 0; z-index: 60; display: none; place-items: center; background: #04140dcc; backdrop-filter: blur(3px); padding: 1rem; }
+  .mb-modal.on { display: grid; }
+  .mb-box { position: relative; width: min(600px, 94vw); max-height: 90vh; overflow: auto; background: linear-gradient(#fbf6ea, #f1e6cc); border: 5px solid #1d7a3a; outline: 3px solid #e2b23c; border-radius: 22px; padding: 1.3rem 1.4rem 1.2rem; color: #17324d; box-shadow: 0 20px 60px #000a; animation: pop .35s ease-out; }
+  .mb-box h2 { margin: 0 auto 1rem; width: fit-content; background: linear-gradient(#1b3a7a, #0f2456); color: #fff; padding: .45rem 1.6rem; border-radius: 999px; border: 3px solid #e2b23c; font-size: 1.3rem; text-align: center; }
+  .mb-box .x { position: absolute; right: .7rem; top: .7rem; padding: .3rem .6rem; background: #fff; box-shadow: none; border: 1px solid #d8c9a3; }
+  .mb-box .big { width: 100%; font-size: 1.15rem; margin-top: 1rem; }
+  .mb-box .rules { font-size: .92rem; padding-left: 1.2rem; }
+  .mb-box .rules li { color: #3d4f66; line-height: 1.5; margin: .3rem 0; }
+  .cfg { display: grid; grid-template-columns: auto 1fr; gap: .8rem 1rem; align-items: center; }
+  .rrow { display: flex; gap: .5rem; align-items: center; margin: .5rem 0; padding: .45rem .55rem; border-radius: 12px; background: #fffdf6; border: 1px solid #e3d3a8; }
+  .rrow input { font: inherit; padding: .4rem .6rem; border-radius: 9px; border: 1px solid #d8c9a3; min-width: 0; flex: 1; }
+  .rrow select { padding: .4rem .5rem; }
+  .rrow .tag { font-size: .75rem; background: #1d7a3a; color: #fff; border-radius: 99px; padding: .1rem .5rem; }
+  .rrow .rm { padding: .3rem .6rem; }
+  .note2 { font-size: .86rem; color: #6a4f0f; background: #fff3c7; border: 1px solid #ecd27c; border-radius: 10px; padding: .55rem .75rem; margin-top: .8rem; }
 
   /* ---------- jogo ---------- */
   #game { display: none; padding: .8rem; max-width: 1400px; margin: 0 auto; }
@@ -124,34 +146,87 @@
 </head>
 <body>
 
-<!-- ======= TELA INICIAL ======= -->
-<section id="setup">
-  <h1>🌎 Muda <span>Brasil</span> 3D</h1>
-  <p>Jogo de tabuleiro em 3D sobre negócios, para 2 a 4 jogadores no mesmo aparelho. Compre estabelecimentos, ganhe estrelas, cobre aluguéis e sobreviva às cartas!</p>
-  <strong>Quantos jogadores?</strong>
-  <div class="count" id="count"></div>
-  <div id="plist"></div>
-  <div class="durow">
-    <strong>Duração:</strong>
+<!-- ======= CAPA ======= -->
+<section id="cover" class="screen on">
+  <div class="blur"></div>
+  <div class="art">
+    <button class="hot" id="btnPlay" style="left:38.3%;top:45.2%;width:23.3%;height:10.9%" aria-label="Jogar"></button>
+    <button class="hot" id="btnHow" style="left:40.7%;top:57.9%;width:18.8%;height:6.4%" aria-label="Como jogar"></button>
+    <button class="hot" id="btnCfg" style="left:40.7%;top:66.1%;width:18.8%;height:6.4%" aria-label="Configurações"></button>
+    <div id="err" class="art-msg">Não foi possível carregar o motor 3D (Three.js). Verifique a conexão com a internet e recarregue a página.</div>
+  </div>
+</section>
+
+<!-- ======= PAINEL: PREPARE SUA PARTIDA ======= -->
+<section id="panel" class="screen">
+  <div class="blur"></div>
+  <div class="art">
+    <button class="hot" id="btnBack" style="left:1.5%;top:2.3%;width:5.4%;height:8.6%;border-radius:1.2cqw" aria-label="Voltar"></button>
+    <input id="nameIn" maxlength="14" placeholder="Digite seu nome" autocomplete="off" style="left:38.6%;top:24%;width:38.9%;height:4.5%">
+    <div id="mask1"><i class="m-frame"></i><i class="m-badge"></i></div>
+    <button class="hot pick" data-i="0" style="left:18.24%;top:37.2%;width:10.94%;height:32.1%" aria-label="Personagem 1"></button>
+    <button class="hot pick" data-i="1" style="left:29.72%;top:37.2%;width:9.87%;height:32.1%" aria-label="Personagem 2"></button>
+    <button class="hot pick" data-i="2" style="left:40.07%;top:37.2%;width:9.99%;height:32.1%" aria-label="Personagem 3"></button>
+    <button class="hot pick" data-i="3" style="left:50.54%;top:37.2%;width:9.87%;height:32.1%" aria-label="Personagem 4"></button>
+    <button class="hot pick" data-i="4" style="left:60.89%;top:37.2%;width:9.87%;height:32.1%" aria-label="Personagem 5"></button>
+    <button class="hot pick" data-i="5" style="left:71.29%;top:37.2%;width:10.05%;height:32.1%" aria-label="Personagem 6"></button>
+    <button class="hot" id="btnCreate" style="left:20.6%;top:84%;width:26.9%;height:9%" aria-label="Criar sala"></button>
+    <input id="codeIn" maxlength="8" placeholder="Digite o código" autocomplete="off" style="left:53.8%;top:81.4%;width:24.2%;height:4.5%">
+    <button class="hot" id="btnJoin" style="left:53.4%;top:87.4%;width:25.1%;height:7%" aria-label="Entrar na sala"></button>
+  </div>
+</section>
+
+<!-- janelas -->
+<div class="mb-modal" id="mHow"><div class="mb-box">
+  <button class="x" data-close>✕</button>
+  <h2>Como jogar</h2>
+  <ul class="rules">
+    <li>De 2 a 4 jogadores. Todos começam com <b>R$ 5.000</b>, e cada volta pela 🏁 Largada rende <b>R$ 800</b>.</li>
+    <li>São 17 imóveis: baratos, intermediários, caros e premium. Caiu num imóvel livre? Pode comprar, e o estabelecimento aparece em 3D no seu terreno. Se ele for de outro jogador, você paga aluguel.</li>
+    <li>⭐ <b>Estrelas:</b> cada uma soma 50% ao aluguel, até o máximo de 3, e custa 40% do preço do imóvel. Dá para comprar 1 estrela por turno, depois de andar.</li>
+    <li>🔄 São 50 cartas 3D: clássicas, de caos, de estabelecimentos, de risco e raras. Nenhuma carta elimina nos primeiros 60 minutos. 💸 Impostos, pedágio e manutenção vão para o 💰 Fundo Brasil, e quem cair lá leva tudo.</li>
+    <li>🚓 A Fiscalização manda você para a 📑 Burocracia, onde perde uma rodada. Dados iguais dão jogada extra.</li>
+    <li>🛟 Nos primeiros 2/3 da partida ninguém é eliminado: quem não consegue pagar entrega o imóvel mais valioso, tem as dívidas quitadas e fica com R$ 800. Depois disso, falir elimina.</li>
+    <li>⏱️ Quando o tempo acaba (90 minutos por padrão), a rodada em andamento termina e vence o maior patrimônio, já descontadas as dívidas.</li>
+    <li>🖱️ Arraste para girar a câmera, use a roda do mouse para zoom e aperte <b>Espaço</b> para rolar os dados.</li>
+  </ul>
+  <button class="big" data-close>Entendi</button>
+</div></div>
+
+<div class="mb-modal" id="mCfg"><div class="mb-box">
+  <button class="x" data-close>✕</button>
+  <h2>Configurações</h2>
+  <div class="cfg">
+    <strong>Duração da partida</strong>
     <select id="duration">
       <option value="90" selected>90 minutos (padrão)</option>
       <option value="60">60 minutos</option>
       <option value="45">45 minutos</option>
       <option value="20">20 minutos (rápida)</option>
     </select>
+    <strong>Som</strong>
+    <select id="cfgSound"><option value="1">Ligado</option><option value="0">Desligado</option></select>
+    <strong>Câmera</strong>
+    <select id="cfgCam"><option value="1">Seguir o jogador da vez</option><option value="0">Livre</option></select>
   </div>
-  <ul class="rules">
-    <li>Todos começam com <b>R$ 5.000</b>. Cada volta pela 🏁 Largada rende <b>R$ 800</b>.</li>
-    <li>São 17 imóveis: baratos, intermediários, caros e premium. Caiu num imóvel livre? Pode comprar, e o estabelecimento aparece em 3D no seu terreno. Se ele for de outro jogador, você paga aluguel.</li>
-    <li>⭐ <b>Estrelas:</b> cada uma soma 50% ao aluguel, até o máximo de 3, e custa 40% do preço do imóvel. Dá para comprar 1 estrela por turno, depois de andar.</li>
-    <li>🔄 São 50 cartas 3D: clássicas, de caos, de estabelecimentos, de risco e raras. Nenhuma carta elimina nos primeiros 60 minutos. 💸 Impostos, pedágio e manutenção vão para o 💰 Fundo Brasil, e quem cair lá leva tudo.</li>
-    <li>🚓 A Fiscalização manda você para a 📑 Burocracia, onde perde uma rodada. Dados iguais dão jogada extra.</li>
-    <li>🛟 Nos primeiros 2/3 da partida ninguém é eliminado: quem não consegue pagar entrega o imóvel mais valioso, tem as dívidas quitadas e fica com R$ 800. Depois disso, falir elimina.</li>
-    <li>⏱️ Quando o tempo acaba, a rodada em andamento termina e vence o maior patrimônio, já descontadas as dívidas.</li>
-  </ul>
-  <button id="startBtn" disabled>Carregando o 3D…</button>
-  <div id="err">Não foi possível carregar o motor 3D (Three.js). Verifique a conexão com a internet e recarregue a página.</div>
-</section>
+  <button class="big" data-close>Salvar</button>
+</div></div>
+
+<div class="mb-modal" id="mRoom"><div class="mb-box">
+  <button class="x" data-close>✕</button>
+  <h2>Sua sala</h2>
+  <div id="roomList"></div>
+  <button class="ghost" id="addP" style="width:100%;margin-top:.3rem">➕ Adicionar jogador</button>
+  <div class="note2">Nesta versão, todos jogam no mesmo aparelho: cada adversário pode ser outra pessoa (Humano) ou o computador.</div>
+  <button class="big" id="roomStart">🎲 Começar partida</button>
+</div></div>
+
+<div class="mb-modal" id="mJoin"><div class="mb-box">
+  <button class="x" data-close>✕</button>
+  <h2>Entrar em uma sala</h2>
+  <p style="line-height:1.5">As salas online, para jogar com amigos em outros aparelhos usando um código, ainda não estão disponíveis. Por enquanto, use <b>Criar sala</b> e jogue com seus amigos no mesmo aparelho.</p>
+  <button class="big" data-close>Ok</button>
+</div></div>
 
 <!-- ======= JOGO ======= -->
 <section id="game">
@@ -249,10 +324,12 @@ const propIndex = name => SPACES.findIndex(s => s.n === name);
 
 // personagens originais (estilo low-poly de blocos)
 const PIECES = [
-  { color: '#009c3b', name: 'Ana',   skin: '#f1c27d', hair: '#4a2c17', style: 'long', shirt: '#009c3b', pants: '#1f3a93' },
-  { color: '#1e40af', name: 'Bruno', skin: '#8d5524', hair: '#151515', style: 'afro', shirt: '#1e40af', pants: '#eeeeee' },
-  { color: '#e0a800', name: 'Carla', skin: '#e0ac69', hair: '#b8321a', style: 'bun',  shirt: '#f5b800', pants: '#2e7d32', glasses: true },
-  { color: '#c62828', name: 'Davi',  skin: '#ffdbac', hair: '#e8c15a', style: 'cap',  shirt: '#c62828', pants: '#37474f', cap: '#ffffff' },
+  { color: '#f2643f', name: 'Ana',    skin: '#9c6239', hair: '#24160f', style: 'afro',   shirt: '#f2643f', pants: '#e8dcc0', earrings: true },
+  { color: '#2c3e66', name: 'Tonho',  skin: '#f1c9a5', hair: '#e9e9e9', style: 'oldman', shirt: '#f2f2f2', pants: '#2b3245', vest: '#34446b' },
+  { color: '#e8a90f', name: 'Beto',   skin: '#e0ac69', hair: '#6b3e1f', style: 'beard',  shirt: '#f2b31c', pants: '#77704f' },
+  { color: '#7b3fa0', name: 'Lúcia',  skin: '#f0c8a0', hair: '#1a1a1a', style: 'bob',    shirt: '#7b3fa0', pants: '#6a3590', glasses: true, earrings: true },
+  { color: '#2e8b3e', name: 'Marcos', skin: '#6b4226', hair: '#1a1a1a', style: 'bald',   shirt: '#2e8b3e', pants: '#c9b48a' },
+  { color: '#14958f', name: 'Júlia',  skin: '#f5d0b5', hair: '#c8501e', style: 'curly',  shirt: '#ffffff', pants: '#14958f', overall: true },
 ];
 
 const $ = s => document.querySelector(s);
@@ -967,6 +1044,8 @@ function makeChar(s) {
   u.legL = leg(-.13); u.legR = leg(.13);
   box(.52, .52, .3, shirt, 0, .76, 0, g);
   box(.53, .06, .31, '#333333', 0, .52, 0, g);
+  if (s.vest) { box(.54, .46, .32, s.vest, 0, .78, 0, g); box(.12, .04, .02, '#d4a72c', .1, .86, .165, g); }
+  if (s.overall) { box(.54, .28, .32, s.pants, 0, .66, 0, g); box(.36, .2, .32, s.pants, 0, .88, 0, g); box(.06, .2, .33, s.pants, -.18, .92, 0, g); box(.06, .2, .33, s.pants, .18, .92, 0, g); }
   const arm = x => { const p = new THREE.Group(); p.position.set(x, .98, 0); box(.14, .44, .17, shirt, 0, -.2, 0, p); box(.13, .1, .15, skin, 0, -.46, 0, p); g.add(p); return p; };
   u.armL = arm(-.34); u.armR = arm(.34);
   const head = new THREE.Group(); head.position.y = 1.02; g.add(head); u.head = head;
@@ -978,6 +1057,12 @@ function makeChar(s) {
   if (s.style === 'afro') { box(.78, .5, .68, hair, 0, .68, -.04, head); }
   if (s.style === 'bun') { box(.62, .17, .55, hair, 0, .6, -.01, head); box(.62, .3, .1, hair, 0, .45, -.26, head); box(.26, .26, .26, hair, 0, .78, -.18, head); }
   if (s.style === 'cap') { box(.6, .16, .55, hair, 0, .58, -.02, head); box(.62, .14, .56, s.cap, 0, .64, 0, head); box(.5, .04, .25, s.cap, 0, .58, .34, head); }
+  if (s.style === 'oldman') { box(.08, .3, .4, hair, -.31, .36, -.04, head); box(.08, .3, .4, hair, .31, .36, -.04, head); box(.6, .32, .1, hair, 0, .4, -.26, head); box(.5, .06, .42, hair, 0, .57, -.05, head); box(.32, .07, .03, hair, 0, .2, .265, head); box(.14, .06, .03, hair, -.13, .43, .26, head); box(.14, .06, .03, hair, .13, .43, .26, head); }
+  if (s.style === 'beard') { box(.62, .16, .55, hair, 0, .6, -.01, head); box(.62, .3, .12, hair, 0, .45, -.25, head); box(.56, .2, .08, hair, 0, .09, .24, head); box(.08, .28, .42, hair, -.3, .18, 0, head); box(.08, .28, .42, hair, .3, .18, 0, head); }
+  if (s.style === 'bob') { box(.64, .18, .56, hair, 0, .6, -.01, head); box(.1, .44, .52, hair, -.32, .35, -.02, head); box(.1, .44, .52, hair, .32, .35, -.02, head); box(.64, .44, .1, hair, 0, .35, -.27, head); box(.5, .08, .04, hair, -.03, .5, .255, head); }
+  if (s.style === 'bald') { box(.5, .16, .08, hair, 0, .09, .24, head); box(.3, .06, .03, hair, 0, .2, .265, head); box(.58, .03, .5, skin, 0, .555, 0, head); }
+  if (s.style === 'curly') { box(.64, .2, .58, hair, 0, .6, -.02, head); box(.66, .5, .14, hair, 0, .33, -.27, head); box(.1, .38, .34, hair, -.32, .4, -.06, head); box(.1, .38, .34, hair, .32, .4, -.06, head); box(.32, .32, .32, hair, .22, .78, -.24, head); box(.2, .2, .2, hair, -.18, .76, -.1, head); }
+  if (s.earrings) { const gm = mat('#e2b23c', { metalness: .6 }); box(.05, .09, .05, gm, -.33, .14, .04, head); box(.05, .09, .05, gm, .33, .14, .04, head); }
   if (s.glasses) { const gm = mat('#222222'); box(.2, .14, .03, gm, -.13, .32, .265, head); box(.2, .14, .03, gm, .13, .32, .265, head); box(.08, .03, .03, gm, 0, .34, .265, head); box(.14, .1, .02, mat('#bfe6ff'), -.13, .32, .28, head); box(.14, .1, .02, mat('#bfe6ff'), .13, .32, .28, head); }
   const ring = new THREE.Mesh(new THREE.RingGeometry(.36, .5, 28), new THREE.MeshBasicMaterial({ color: s.color, transparent: true, opacity: .85 }));
   ring.rotation.x = -Math.PI / 2; ring.position.y = .02; g.add(ring);
@@ -1948,38 +2033,68 @@ function loop() {
 }
 loop();
 
-// ================== TELA INICIAL ==================
-let numPlayers = 2;
-const setup = PIECES.map((p, i) => ({ name: p.name, cpu: i > 0 }));
-function renderSetup() {
-  $('#count').innerHTML = [2, 3, 4].map(n => `<button class="ghost ${n === numPlayers ? 'sel' : ''}" data-n="${n}">${n}</button>`).join('');
-  $('#plist').innerHTML = setup.slice(0, numPlayers).map((s, i) => `
-    <div class="prow">
-      ${dotHTML({ color: PIECES[i].color, name: s.name || PIECES[i].name })}
-      <input data-i="${i}" maxlength="14" value="${esc(s.name)}">
-      <select data-i="${i}">
-        <option value="h" ${!s.cpu ? 'selected' : ''}>Humano</option>
-        <option value="c" ${s.cpu ? 'selected' : ''}>Computador</option>
-      </select>
-    </div>`).join('');
+// ================== CAPA, PAINEL E SALA ==================
+let myPiece = 0, roster = [];
+function show(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id));
+  $('#game').style.display = id ? 'none' : 'block';
 }
-$('#count').addEventListener('click', e => { const n = +e.target.dataset.n; if (n) { numPlayers = n; renderSetup(); } });
-$('#plist').addEventListener('input', e => {
-  const i = +e.target.dataset.i;
-  if (e.target.tagName === 'INPUT') setup[i].name = e.target.value;
-  else setup[i].cpu = e.target.value === 'c';
+const openModal = id => $('#' + id).classList.add('on');
+const closeModals = () => document.querySelectorAll('.mb-modal').forEach(m => m.classList.remove('on'));
+document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', closeModals));
+document.querySelectorAll('.mb-modal').forEach(m => m.addEventListener('click', e => { if (e.target === m) closeModals(); }));
+$('#btnPlay').onclick = () => { sfx.card(); show('panel'); setTimeout(() => $('#nameIn').focus(), 60); };
+$('#btnHow').onclick = () => openModal('mHow');
+$('#btnCfg').onclick = () => openModal('mCfg');
+$('#btnBack').onclick = () => show('cover');
+function renderPicks() {
+  document.querySelectorAll('.pick').forEach(el => el.classList.toggle('sel', +el.dataset.i === myPiece));
+  $('#mask1').style.display = myPiece === 0 ? 'none' : 'block'; // esconde a seleção desenhada na arte
+}
+document.querySelectorAll('.pick').forEach(el => el.onclick = () => { myPiece = +el.dataset.i; renderPicks(); sfx.hop(); });
+renderPicks();
+const nextFree = () => PIECES.findIndex((p, k) => !roster.some(r => r.piece === k));
+function addOpponent() { const k = nextFree(); if (k >= 0 && roster.length < 4) roster.push({ name: PIECES[k].name, piece: k, cpu: true }); }
+function renderRoom() {
+  $('#roomList').innerHTML = roster.map((r, k) => `<div class="rrow">
+    <span class="dot" style="background:${PIECES[r.piece].color}">${esc((r.name || '?')[0]).toUpperCase()}</span>
+    ${k === 0 ? `<b style="flex:1">${esc(r.name)}</b><span class="tag">você · ${esc(PIECES[r.piece].name)}</span>` : `
+    <input data-k="${k}" maxlength="14" value="${esc(r.name)}">
+    <select data-k="${k}" data-f="piece">${PIECES.map((p, i) => i === r.piece || !roster.some(x => x.piece === i) ? `<option value="${i}" ${i === r.piece ? 'selected' : ''}>${esc(p.name)}</option>` : '').join('')}</select>
+    <select data-k="${k}" data-f="cpu"><option value="c" ${r.cpu ? 'selected' : ''}>Computador</option><option value="h" ${r.cpu ? '' : 'selected'}>Humano</option></select>
+    <button class="no rm" data-rm="${k}" title="Remover">✕</button>`}
+  </div>`).join('');
+  $('#addP').disabled = roster.length >= 4;
+  $('#roomStart').disabled = roster.length < 2;
+}
+$('#roomList').addEventListener('input', e => { const k = +e.target.dataset.k; if (e.target.tagName === 'INPUT') roster[k].name = e.target.value; });
+$('#roomList').addEventListener('change', e => {
+  const k = +e.target.dataset.k, f = e.target.dataset.f;
+  if (f === 'piece') { const old = PIECES[roster[k].piece].name; roster[k].piece = +e.target.value; if (!roster[k].name.trim() || roster[k].name === old) roster[k].name = PIECES[roster[k].piece].name; renderRoom(); }
+  if (f === 'cpu') roster[k].cpu = e.target.value === 'c';
 });
-renderSetup();
+$('#roomList').addEventListener('click', e => { const k = e.target.dataset.rm; if (k != null) { roster.splice(+k, 1); renderRoom(); } });
+$('#addP').onclick = () => { addOpponent(); renderRoom(); };
+$('#btnCreate').onclick = () => {
+  const name = $('#nameIn').value.trim() || PIECES[myPiece].name;
+  roster = [{ name, piece: myPiece, cpu: false }];
+  addOpponent();
+  sfx.card(); renderRoom(); openModal('mRoom');
+};
+$('#btnJoin').onclick = () => openModal('mJoin');
+$('#roomStart').onclick = () => { closeModals(); startGame(); };
+$('#cfgSound').onchange = e => { muted = e.target.value === '0'; $('#muteBtn').textContent = muted ? '🔇' : '🔊'; };
+$('#cfgCam').onchange = e => { follow = e.target.value === '1'; $('#camBtn').textContent = '🎥 Seguir: ' + (follow ? 'sim' : 'não'); };
 
 function startGame() {
   gid++;
-  $('#setup').style.display = 'none'; $('#game').style.display = 'block'; $('#win').style.display = 'none';
+  show(null); $('#win').style.display = 'none';
   $('#log').innerHTML = ''; $('#diceTxt').textContent = '';
   players.forEach(p => scene.remove(p.ch));
   props = {}; SPACES.forEach((s, i) => { if (s.t === 'prop') props[i] = { owner: null, stars: 0 }; });
-  players = setup.slice(0, numPlayers).map((s, i) => {
-    const ch = makeChar(PIECES[i]); scene.add(ch);
-    return { ...PIECES[i], idx: i, name: s.name.trim() || PIECES[i].name, cpu: s.cpu, pos: 0, money: START_MONEY, skip: 0, carDebt: 0, dues: 0, onca: null, marriedTo: null, held: [], out: false, moving: false, ch };
+  players = roster.map((s, i) => {
+    const pc = PIECES[s.piece], ch = makeChar(pc); scene.add(ch);
+    return { ...pc, idx: i, name: s.name.trim() || pc.name, cpu: s.cpu, pos: 0, money: START_MONEY, skip: 0, carDebt: 0, dues: 0, onca: null, marriedTo: null, held: [], out: false, moving: false, ch };
   });
   Object.keys(props).forEach(i => updateCell(+i, false));
   players.forEach(p => { p.ch.position.copy(slotFor(p)); p.ch.rotation.y = -Math.PI / 2; });
@@ -1991,10 +2106,8 @@ function startGame() {
   if (players[0].cpu) { const id = gid; setTimeout(() => { if (id === gid) takeTurn(); }, 900); }
 }
 
-$('#startBtn').disabled = false; $('#startBtn').textContent = 'Começar partida';
-$('#startBtn').onclick = startGame;
 $('#againBtn').onclick = startGame;
-$('#newBtn').onclick = () => { gid++; over = true; $('#game').style.display = 'none'; $('#setup').style.display = 'block'; };
+$('#newBtn').onclick = () => { gid++; over = true; show('panel'); };
 $('#muteBtn').onclick = e => { muted = !muted; e.currentTarget.textContent = muted ? '🔇' : '🔊'; };
 $('#camBtn').onclick = e => { follow = !follow; e.currentTarget.textContent = '🎥 Seguir: ' + (follow ? 'sim' : 'não'); };
 document.addEventListener('keydown', e => {
