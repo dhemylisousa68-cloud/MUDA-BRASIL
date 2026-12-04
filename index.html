@@ -253,6 +253,30 @@
   #win ol { text-align: left; color: var(--muted); }
   .confetti { position: fixed; top: -12px; width: 9px; height: 14px; z-index: 60; pointer-events: none; animation: fall linear forwards; }
   @keyframes fall { to { transform: translateY(110vh) rotate(720deg); } }
+  /* ---------- evento do ladrão: sirene, ladrão algemado no canto e caça-níquel no meio ---------- */
+  #thiefFx { position: fixed; inset: 0; z-index: 60; pointer-events: none; display: none; }
+  #thiefFx.on { display: block; }
+  #thiefFx .flash { position: absolute; inset: 0; box-shadow: inset 0 0 160px 50px #ff1a2ccc; background: radial-gradient(ellipse at 50% 0%, #ff1a2c66, transparent 60%); opacity: 0; }
+  #thiefFx.siren .flash { animation: tAlert .7s ease-in-out infinite; }
+  #thiefFx .lamp { position: absolute; top: 10px; left: 50%; width: 74px; height: 46px; margin-left: -37px; border-radius: 34px 34px 6px 6px; background: linear-gradient(90deg, #700, #ff3545, #700); border-bottom: 9px solid #222; opacity: .25; box-shadow: 0 0 40px #ff1a2c; }
+  #thiefFx.siren .lamp { animation: tAlert .7s ease-in-out infinite; }
+  #thiefImg { position: absolute; left: 62px; bottom: 6px; height: min(40vh, 330px); opacity: 0; transform: translateY(80px) scale(.8); transition: opacity .5s, transform .7s cubic-bezier(.3, 1.5, .5, 1); filter: drop-shadow(0 10px 18px #0008); }
+  #thiefFx.thief #thiefImg { opacity: 1; transform: none; animation: tSway 2s 1s ease-in-out infinite; }
+  #slotWrap { position: absolute; left: 50%; top: 50%; width: min(78vw, 66vh, 560px); aspect-ratio: 1; transform: translate(-50%, -50%) scale(.3); opacity: 0; transition: transform .55s cubic-bezier(.3, 1.4, .5, 1), opacity .35s; }
+  #thiefFx.slot #slotWrap { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+  #slotWrap.pull { animation: tPull .5s ease-in-out; }
+  #slotWrap > img { position: absolute; inset: 0; width: 100%; height: 100%; -webkit-mask-image: radial-gradient(circle at 50% 52%, #000 58%, transparent 72%); mask-image: radial-gradient(circle at 50% 52%, #000 58%, transparent 72%); }
+  #slotCv { position: absolute; left: 20.89%; top: 37.32%; width: 52.63%; height: 35.41%; }
+  #slotWrap .lt { position: absolute; width: 7%; aspect-ratio: 1; margin: -3.5% 0 0 -3.5%; border-radius: 50%; background: radial-gradient(circle, #fffbe0 0 22%, #ffd84dcc 40%, #ffb30000 72%); mix-blend-mode: screen; opacity: .25; }
+  #slotWrap.spin .lt { animation: tBlink .5s steps(1) infinite; }
+  #slotWrap.win .lt { animation: tAlert .35s ease-in-out infinite; }
+  #slotMsg { position: absolute; left: 50%; top: calc(50% + min(39vw, 33vh, 280px)); transform: translateX(-50%); white-space: nowrap; font: 900 clamp(18px, 3.2vw, 30px) 'Segoe UI', sans-serif; color: #fff; text-shadow: 0 3px 0 #0b3d1c, 0 0 18px #000; opacity: 0; transition: opacity .3s; }
+  #thiefFx.msg #slotMsg { opacity: 1; }
+  #thiefFx.msg.noslot #slotMsg { top: 22%; }
+  @keyframes tAlert { 0%, 100% { opacity: .15; } 50% { opacity: 1; } }
+  @keyframes tSway { 0%, 100% { transform: rotate(-1.5deg); } 50% { transform: rotate(1.5deg); } }
+  @keyframes tPull { 0%, 100% { transform: translate(-50%, -50%); } 30% { transform: translate(-50%, -49%) rotate(-1deg); } 60% { transform: translate(-50%, -50.5%) rotate(.6deg); } }
+  @keyframes tBlink { 0% { opacity: 1; } 50% { opacity: .2; } }
 </style>
 <script type="importmap">
 { "imports": {
@@ -303,6 +327,7 @@
     <li>⭐ <b>Estrelas:</b> cada uma soma 50% ao aluguel, até o máximo de 3, e custa 40% do preço do imóvel. Dá para comprar 1 estrela por turno, depois de andar.</li>
     <li>🔄 São 50 cartas 3D: clássicas, de caos, de estabelecimentos, de risco e raras. Nenhuma carta elimina nos primeiros 60 minutos. Elas saem nas casas ❓ Evento e ✉️ Correios. 💸 Impostos, Previdência, Posto, Internet e Transporte vão para o Fundo Brasil, e quem cair na 🍀 Lotérica leva tudo.</li>
     <li>🏦 O Banco paga R$ 300, a ✈️ Agência de turismo leva você 3 casas à frente, 🎬 Cinema e 🎡 Parque são descanso e a 🎒 Escola particular faz perder uma rodada. As casas coloridas são pegadinhas (em breve). Dados iguais dão jogada extra.</li>
+    <li>🚨 A cada 3 ou 4 voltas aparece o <b>ladrão</b>: o caça-níquel sorteia quem será roubado, e 3 dados dizem quanto (cada ponto vale R$ 50).</li>
     <li>🛟 Nos primeiros 2/3 da partida ninguém é eliminado: quem não consegue pagar entrega o imóvel mais valioso, tem as dívidas quitadas e fica com R$ 800. Depois disso, falir elimina.</li>
     <li>⏱️ Quando o tempo acaba (90 minutos por padrão), a rodada em andamento termina e vence o maior patrimônio, já descontadas as dívidas.</li>
     <li>🖱️ Arraste para girar a câmera, use a roda do mouse para zoom e aperte <b>Espaço</b> para rolar os dados.</li>
@@ -384,6 +409,17 @@
     <button class="gbtn" id="menuBtn" title="Configurações"><svg><use href="#iGear"/></svg></button>
     <button class="gbtn" id="fsBtn" title="Tela cheia"><svg><use href="#iFull"/></svg></button>
   </div>
+<!-- evento do ladrão (aparece na tela de todos os jogadores) -->
+<div id="thiefFx" aria-live="polite">
+  <div class="flash"></div><div class="lamp"></div>
+  <img id="thiefImg" alt="Ladrão algemado">
+  <div id="slotWrap">
+    <img src="assets/caca-niquel.webp" alt="Caça-níquel Muda Brasil">
+    <canvas id="slotCv" width="660" height="444"></canvas>
+    <i class="lt" style="left:28.07%;top:30.3%"></i><i class="lt" style="left:38.84%;top:30.3%;animation-delay:.1s"></i><i class="lt" style="left:48.88%;top:30.7%;animation-delay:.2s"></i><i class="lt" style="left:59.01%;top:30.3%;animation-delay:.3s"></i><i class="lt" style="left:68.18%;top:30.3%;animation-delay:.4s"></i>
+  </div>
+  <div id="slotMsg"></div>
+</div>
   <div class="hud greenp" id="toast">
     <svg class="laurel"><use href="#iLaurel"/></svg>
     <span class="pic" id="toastPic"></span>
@@ -1437,23 +1473,26 @@ const diceMats = FACE_ORDER.map(v => new THREE.MeshStandardMaterial({ roughness:
   PIPS[v].forEach(([x, y]) => { g.beginPath(); g.arc(x * 128, y * 128, v === 1 ? 17 : 12, 0, 6.28); g.fill(); });
 }) }));
 const FACE_ROT = { 1: [0, 0, Math.PI / 2], 2: [0, 0, 0], 3: [-Math.PI / 2, 0, 0], 4: [Math.PI / 2, 0, 0], 5: [Math.PI, 0, 0], 6: [0, 0, -Math.PI / 2] };
-const dice = [0, 1].map(k => box(1, 1, 1, diceMats, k ? 1.3 : -1.3, .5, k ? -.45 : .45, scene));
+// dados maiores; o terceiro só aparece quando o ladrão rola 3 dados
+const DIE = 2.2, DIE_X = [-2.8, 2.8, 0], DIE_Z = [.9, -.9, 3.2];
+const dice = [0, 1, 2].map(k => { const d = box(DIE, DIE, DIE, diceMats, DIE_X[k], DIE / 2, DIE_Z[k], scene); d.visible = k < 2; return d; });
 let diceRolling = false;
-// n = 1 rola só um dado (cartas de risco)
+// n = 1 rola só um dado (cartas de risco) · n = 3 para o ladrão
 async function rollDice(n = 2) {
-  const vals = [1 + Math.floor(rng() * 6), 1 + Math.floor(rng() * 6)].slice(0, n);
+  const vals = Array.from({ length: Math.max(2, n) }, () => 1 + Math.floor(rng() * 6)).slice(0, n);
   diceRolling = true;
+  dice[2].visible = n === 3;
   const ticker = setInterval(sfx.tick, 90);
   await Promise.all(dice.slice(0, n).map((d, k) => {
     const qEnd = new THREE.Quaternion().setFromEuler(new THREE.Euler(...FACE_ROT[vals[k]]));
     qEnd.premultiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.random() * 6.28));
     const axis = new THREE.Vector3(Math.random() - .5, Math.random() - .5, Math.random() - .5).normalize();
-    const from = new THREE.Vector3((k ? 1 : -1) * 7, 0, 7);
-    const to = new THREE.Vector3((k ? 1.3 : -1.3) + (Math.random() - .5) * .8, 0, (k ? -.5 : .5) + (Math.random() - .5) * .8);
+    const from = new THREE.Vector3(k === 2 ? 0 : (k ? 1 : -1) * 8, 0, k === 2 ? 11 : 8);
+    const to = new THREE.Vector3(DIE_X[k] + (Math.random() - .5) * .8, 0, DIE_Z[k] + (Math.random() - .5) * .8);
     const spins = 6 + Math.random() * 4;
     return tween(1150, (e, t) => {
       d.position.lerpVectors(from, to, easeOut(t));
-      d.position.y = .5 + 6 * (1 - t) ** 2 * Math.abs(Math.cos(t * Math.PI * 2.5));
+      d.position.y = DIE / 2 + 6 * (1 - t) ** 2 * Math.abs(Math.cos(t * Math.PI * 2.5));
       const qs = new THREE.Quaternion().setFromAxisAngle(axis, (1 - easeOut(t)) * spins * Math.PI);
       d.quaternion.copy(qEnd).premultiply(qs);
     });
@@ -2383,6 +2422,7 @@ async function step(p, dir, ms) {
   if (dir > 0 && p.pos === 0) await passStart(p);
 }
 async function passStart(p) {
+  p.laps = (p.laps || 0) + 1;
   gain(p, PASS_BONUS, 'passou pela Largada');
   if (p.carDebt > 0) {
     p.carDebt--;
@@ -2920,6 +2960,112 @@ async function celebrate(p, times = 1) {
   ch.scale.setScalar(s); u.raise = 0;
 }
 
+// ================== EVENTO DO LADRÃO ==================
+// Aparece a cada 3 ou 4 voltas completas (contadas pelo jogador mais adiantado). A sirene pisca,
+// o ladrão algemado entra no canto da tela, o caça-níquel sorteia quem será roubado e 3 dados
+// definem o valor: cada ponto vale R$ 50.
+const THIEF_PIP = 50;
+let thiefAt = 3;
+const nextThief = from => from + 3 + Math.floor(rng() * 2);
+const maxLaps = () => Math.max(0, ...players.filter(q => !q.out).map(q => q.laps || 0));
+const slotCv = $('#slotCv'), slotG = slotCv.getContext('2d');
+const slotAva = {};
+function slotAvatar(q) {
+  const src = avatars[q.piece]; if (!src) return null;
+  if (!slotAva[src]) { const im = new Image(); im.src = src; slotAva[src] = im; }
+  return slotAva[src].complete ? slotAva[src] : null;
+}
+// desenha só o tambor do caça-níquel (a máquina é a própria arte): off = linha no centro, blur = borrão do giro
+function drawSlot(list, off, blur, won) {
+  const g = slotG, W = slotCv.width, H = slotCv.height, CY = 229, RH = 166;
+  g.clearRect(0, 0, W, H);
+  g.save(); rr(g, 0, 0, W, H, 34); g.clip();
+  const bg = g.createLinearGradient(0, 0, 0, H);
+  [[0, '#77736d'], [.16, '#cfc8bb'], [.32, '#f3ede2'], [.5, '#fbf7ee'], [.68, '#f3ede2'], [.84, '#cfc8bb'], [1, '#77736d']].forEach(([s, c]) => bg.addColorStop(s, c));
+  g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  // nomes que passam
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  const n = list.length, base = Math.floor(off);
+  for (let k = base - 2; k <= base + 2; k++) {
+    const q = list[((k % n) + n) % n], y = CY + (k - off) * RH;
+    if (y < -RH || y > H + RH) continue;
+    const center = Math.abs(y - CY) < RH / 2;
+    if (center) continue;
+    g.filter = `blur(${2.5 + blur}px)`; g.fillStyle = '#3b4254'; g.font = '900 78px Segoe UI, sans-serif';
+    g.fillText(q.name.toUpperCase(), W / 2, y);
+  }
+  g.filter = 'none';
+  // faixa dourada do meio
+  g.save();
+  g.shadowColor = '#ffcf33'; g.shadowBlur = won ? 34 : 22;
+  rr(g, 10, 134, W - 20, 190, 34); g.fillStyle = '#fff6df'; g.fill();
+  g.shadowBlur = 0; g.lineWidth = 9; g.strokeStyle = '#f2b81c'; g.stroke();
+  g.lineWidth = 3; g.strokeStyle = '#fff1a6'; rr(g, 18, 142, W - 36, 174, 28); g.stroke();
+  g.restore();
+  g.save(); rr(g, 18, 142, W - 36, 174, 28); g.clip();
+  for (let k = base - 1; k <= base + 1; k++) {
+    const q = list[((k % n) + n) % n], y = CY + (k - off) * RH;
+    if (Math.abs(y - CY) > RH) continue;
+    g.filter = blur > .4 ? `blur(${blur}px)` : 'none';
+    const av = slotAvatar(q);
+    if (av) { g.save(); g.beginPath(); g.arc(118, y, 70, 0, Math.PI * 2); g.clip(); g.drawImage(av, 48, y - 70, 140, 140); g.restore(); }
+    else { g.beginPath(); g.arc(118, y, 62, 0, Math.PI * 2); g.fillStyle = q.color; g.fill(); g.fillStyle = '#fff'; g.font = '900 70px Segoe UI, sans-serif'; g.fillText(q.name[0].toUpperCase(), 118, y + 4); }
+    g.fillStyle = '#10204d'; let fs = 96; do { g.font = `900 ${fs}px Segoe UI, sans-serif`; fs -= 4; } while (g.measureText(q.name.toUpperCase()).width > 400 && fs > 40);
+    g.fillText(q.name.toUpperCase(), 425, y + 4);
+  }
+  g.filter = 'none'; g.restore();
+  // bordas escuras do cilindro
+  const side = g.createLinearGradient(0, 0, W, 0);
+  side.addColorStop(0, '#1d2433'); side.addColorStop(.035, '#1d243300'); side.addColorStop(.965, '#1d243300'); side.addColorStop(1, '#1d2433');
+  g.fillStyle = side; g.fillRect(0, 0, W, H);
+  g.restore();
+}
+const fx = $('#thiefFx'), slotWrap = $('#slotWrap');
+const fxOn = (...c) => c.forEach(k => fx.classList.add(k)), fxOff = (...c) => c.forEach(k => fx.classList.remove(k));
+async function thiefEvent() {
+  const alive = players.filter(q => !q.out);
+  if (alive.length < 2) return;
+  const victim = alive[Math.floor(rng() * alive.length)];
+  log('🚨 <b>Sirene! Um ladrão está à solta no tabuleiro!</b>');
+  // 1) sirene vermelha
+  fx.className = 'on siren'; sfx.siren(); setTimeout(sfx.siren, 800);
+  await sleep(1300);
+  // 2) o ladrão algemado entra no canto da tela
+  $('#thiefImg').src = 'assets/ladrao.gif?' + Date.now(); fxOn('thief');
+  await sleep(900);
+  // 3) caça-níquel sorteia o nome
+  const list = [...alive]; const n = list.length, start = Math.floor(Math.random() * n);
+  drawSlot(list, start, 0); fxOn('slot');
+  $('#slotMsg').textContent = '🎰 Quem será roubado?'; fxOn('msg');
+  await sleep(600);
+  slotWrap.classList.add('pull', 'spin');
+  const end = start + n * (5 + Math.ceil(12 / n)) + ((list.indexOf(victim) - start) % n + n) % n;
+  let last = start, tickRow = start;
+  await tween(3400, e => {
+    const off = start + (end - start) * e, sp = Math.abs(off - last); last = off;
+    drawSlot(list, off, Math.min(7, sp * 9), false);
+    if (Math.floor(off) !== tickRow) { tickRow = Math.floor(off); sfx.tick(); }
+  }, t => 1 - (1 - t) ** 3);
+  drawSlot(list, end, 0, true);
+  slotWrap.classList.remove('pull', 'spin'); slotWrap.classList.add('win');
+  $('#slotMsg').textContent = `🚨 O ladrão escolheu ${victim.name}!`;
+  sfx.coin?.();
+  await sleep(1800);
+  slotWrap.classList.remove('win'); fxOff('slot', 'siren'); fxOn('noslot');
+  // 4) três dados no tabuleiro: cada ponto vale R$ 50
+  $('#slotMsg').textContent = `🎲 3 dados: cada ponto vale ${fmt(THIEF_PIP)}`;
+  const vals = await rollDice(3);
+  const pips = vals.reduce((a, b) => a + b, 0), amt = pips * THIEF_PIP;
+  $('#slotMsg').textContent = `💰 ${vals.join(' + ')} = ${pips} pontos → ${victim.name} perde ${fmt(amt)}`;
+  log(`🎲 Dados do ladrão: ${vals.join(' + ')} = ${pips} pontos × ${fmt(THIEF_PIP)}`);
+  toast(`🚨 O ladrão roubou ${esc(victim.name)}`, `${pips} pontos nos dados × ${fmt(THIEF_PIP)} = ${fmt(amt)}`, '🚨');
+  await sleep(1200);
+  await pay(victim, amt, null, 'roubado pelo ladrão');
+  await sleep(1400);
+  fx.className = 'on'; await sleep(600); fx.className = '';
+  renderPanel();
+}
+
 // ================== TURNO ==================
 async function takeTurn() {
   if (busy || over) return;
@@ -2945,6 +3091,8 @@ async function takeTurn() {
     if (!p.out && !over) await offerStarPurchase(p);
     if (a === b && !p.out && !p.skip && !over) { extra = true; banner('🎲 Dupla! Jogue de novo', '#b08900'); }
   }
+  // o ladrão aparece a cada 3 ou 4 voltas completas do jogador mais adiantado
+  if (!over && maxLaps() >= thiefAt) { thiefAt = nextThief(maxLaps()); await thiefEvent(); }
   endTurn(extra);
 }
 function endTurn(extra) {
@@ -3159,7 +3307,7 @@ function startGame(cfg) {
   show(null); $('#win').style.display = 'none';
   $('#log').innerHTML = ''; $('#diceTxt').textContent = ''; $('#prompt').innerHTML = '';
   roster = cfg.roster;
-  makeThumbs(); seedRng(cfg.seed); decSeq = 0; decVals.clear(); decWait.clear(); net.pending = null;
+  makeThumbs(); seedRng(cfg.seed); thiefAt = nextThief(0); decSeq = 0; decVals.clear(); decWait.clear(); net.pending = null;
   players.forEach(p => scene.remove(p.ch));
   props = {}; SPACES.forEach((s, i) => { if (s.t === 'prop') props[i] = { owner: null, stars: 0 }; });
   players = roster.map((s, i) => {
@@ -3198,6 +3346,7 @@ window.__mb = {
   idx: name => SPACES.findIndex(s => s.n === name), count: () => SPACES.reduce((a, s) => (a[s.t] = (a[s.t] || 0) + 1, a), { total: N }),
   look: (k = turn, d = 7) => { follow = false; focus = null; const v = players[k].ch.position; controls.target.set(v.x, 1.1, v.z); camera.position.set(v.x + d * .5, 1.1 + d * .45, v.z + d); },
   shop: name => { const i = propIndex(name); return askBuy(players[turn], i, SPACES[i].price); },
+  thief: () => thiefEvent(), thiefSoon: () => { thiefAt = 0; }, laps: () => ({ thiefAt, laps: players.map(q => q.laps || 0) }),
   play: q => { __mb.nextCard(q); const p = players[turn]; return drawCard(p, 7); },
 };
 </script>

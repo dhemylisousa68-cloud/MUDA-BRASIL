@@ -6,7 +6,7 @@ Jogo de tabuleiro de negócios em 3D, feito para o navegador. É para 2 a 4 joga
 - **Cada imóvel comprado aparece no tabuleiro:** são 25 estabelecimentos 3D diferentes (floricultura com vasos, pet shop com cachorro, hamburgueria com um hambúrguer gigante, hotel com piscina, shopping com cúpula…), com a bandeira do dono. A câmera vai até o terreno, e o prédio cresce a cada estrela.
 - **Personagens em 3D**: seis personagens modelados em 3D low-poly no estilo do "Personagem 01 · versão 2" (Ana, Tonho, Beto, Lucas, Marcos e Júlio), com quadris, joelhos, ombros e cotovelos articulados. Andam pelo tabuleiro com passos de verdade, olham em volta e respiram quando estão parados, erguem os braços ao comemorar e caem quando vão à falência. Os rostos dos cartões são fotos dos próprios modelos.
 - **Carta 3D animada** em 4 etapas: a carta vem até a câmera, gira e revela a frente com um brilho, causa um impacto de raios e faíscas, e o painel com o efeito aparece ao lado.
-- Dados 3D com física simulada. Sons gerados pelo próprio navegador.
+- Dados 3D grandes com física simulada (o ladrão rola 3). Sons gerados pelo próprio navegador.
 - **Tela inteira:** o tabuleiro ocupa a tela toda, com os jogadores no canto esquerdo, a rodada, o relógio e o Fundo Brasil no topo, a vez e o botão **ROLAR DADOS** embaixo, os últimos acontecimentos à direita e o zoom à esquerda. O botão ⛶ (ou Configurações) liga a **tela cheia** do navegador.
 - **Catálogo de imóveis:** ao cair num imóvel livre (ou quando uma carta oferece uma compra), abre um catálogo com a foto 3D de cada estabelecimento, a categoria, o preço e o aluguel. O imóvel da vez fica destacado em verde com o botão **Comprar**; os outros ficam para consulta. O botão "Meus imóveis" mostra o que você já tem.
 
@@ -45,6 +45,7 @@ A conexão é direta entre os aparelhos (WebRTC, pela biblioteca [PeerJS](https:
 - **❓ Evento (4 casas)** sorteia uma carta Muda Brasil.
 - **Pegadinhas (33 casas coloridas):** por enquanto não fazem nada; as regras ainda vão ser criadas.
 - Dados iguais dão jogada extra.
+- **🚨 Ladrão:** a cada 3 ou 4 voltas completas (contadas pelo jogador mais adiantado), a sirene pisca em vermelho na tela de todos, o ladrão algemado aparece no canto e um caça-níquel no meio da tela sorteia quem será roubado. Depois rolam 3 dados no tabuleiro: cada ponto vale R$ 50 (por exemplo, 4 + 3 + 4 = 11 pontos = R$ 550), e o sorteado paga esse valor ao banco.
 - **Baralho de 50 cartas**, embaralhado (quando acaba, as cartas usadas voltam):
   - 12 clássicas: carro por impulso, compras-surpresa, golpe, estrelas ganhas e perdidas, "o mais rico banca a festa"…
   - 10 de caos: casou por interesse, divórcio milionário, a sogra veio morar com você, amigo da onça, rei do camarote, virou meme nacional, fofoqueiro profissional, dança das cadeiras, inimigo do capitalismo e falso milionário.
