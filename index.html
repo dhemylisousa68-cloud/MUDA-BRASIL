@@ -592,19 +592,32 @@ const sfx = {
 
 // ================== CENA 3D ==================
 const stage = $('#stage');
-const renderer = new THREE.WebGLRenderer({ antialias: true });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));   // menos pesado para a placa de vídeo
-renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-renderer.outputColorSpace = THREE.SRGBColorSpace;
-stage.appendChild(renderer.domElement);
-// se a placa de vídeo reiniciar (muitas abas 3D abertas, por exemplo), o tabuleiro fica em branco:
-// avisa na tela e redesenha assim que o navegador devolver o 3D
-renderer.domElement.addEventListener('webglcontextlost', e => {
-  e.preventDefault(); $('#glLost').style.display = 'block';
-  console.warn('Muda Brasil: o contexto 3D (WebGL) foi perdido');
-});
-renderer.domElement.addEventListener('webglcontextrestored', () => { $('#glLost').style.display = 'none'; resize(); });
+// renderizador principal. Se o 3D for perdido (placa de vídeo reiniciou ou o Chrome fechou o 3D desta aba
+// por haver muitos abertos), aparece um aviso e, se ele não voltar sozinho, um novo renderizador é criado.
+let renderer;
+function makeRenderer() {
+  const r = new THREE.WebGLRenderer({ antialias: true });
+  r.setPixelRatio(Math.min(devicePixelRatio, 1.5));   // menos pesado para a placa de vídeo
+  r.shadowMap.enabled = true;
+  r.shadowMap.type = THREE.PCFSoftShadowMap;
+  r.outputColorSpace = THREE.SRGBColorSpace;
+  stage.appendChild(r.domElement);
+  r.domElement.addEventListener('webglcontextlost', e => {
+    e.preventDefault(); $('#glLost').style.display = 'block';
+    console.warn('Muda Brasil: o 3D (WebGL) foi perdido');
+    setTimeout(() => { if (renderer === r && r.getContext().isContextLost()) rebuildRenderer(); }, 1500);
+  });
+  r.domElement.addEventListener('webglcontextrestored', () => { if (renderer === r) { $('#glLost').style.display = 'none'; resize(); } });
+  return r;
+}
+function rebuildRenderer() {
+  const old = renderer;
+  try { old.dispose(); } catch (e) { }
+  old.domElement.remove();
+  renderer = makeRenderer(); resize();
+  if (!renderer.getContext().isContextLost()) $('#glLost').style.display = 'none';
+}
+renderer = makeRenderer();
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color('#d8e6f0');
@@ -612,7 +625,7 @@ scene.fog = new THREE.Fog('#d8e6f0', 130, 260);
 const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 400);
 const CAM_HOME = new THREE.Vector3(0, 52, 60);
 camera.position.copy(CAM_HOME);
-const controls = new OrbitControls(camera, renderer.domElement);
+const controls = new OrbitControls(camera, stage);   // no contêiner, para continuar valendo se o renderizador for recriado
 Object.assign(controls, { enableDamping: true, maxPolarAngle: 1.25, minDistance: 10, maxDistance: 120, enablePan: false });
 
 scene.add(new THREE.HemisphereLight('#ffffff', '#9fb3c4', 1.6));
@@ -2249,7 +2262,7 @@ function renderWait() {
 }
 
 const ray = new THREE.Raycaster(), mouse = new THREE.Vector2();
-renderer.domElement.addEventListener('pointermove', e => {
+stage.addEventListener('pointermove', e => {
   const r = renderer.domElement.getBoundingClientRect();
   mouse.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
   ray.setFromCamera(mouse, camera);
@@ -2262,7 +2275,7 @@ renderer.domElement.addEventListener('pointermove', e => {
     tip.style.top = Math.min(e.clientY - r.top + 14, r.height - 150) + 'px';
   } else tip.style.display = 'none';
 });
-renderer.domElement.addEventListener('pointerleave', () => { $('#tip').style.display = 'none'; });
+stage.addEventListener('pointerleave', () => { $('#tip').style.display = 'none'; });
 
 // ================== DINHEIRO ==================
 function gain(p, v, why) {
@@ -2776,8 +2789,16 @@ async function drawCard(p, dice) { await playCard(p, drawFromDeck(), dice); }
 sfx.whoosh = () => beep(220, .35, 'sawtooth', .025, 700);
 sfx.impact = () => { beep(110, .4, 'square', .06, -50); setTimeout(() => beep(1319, .25, 'triangle', .05), 60); setTimeout(() => beep(1760, .3, 'triangle', .04), 160); };
 const cardStage = $('#cardStage'), cardPanel = $('#effectPanel');
-const cRen = new THREE.WebGLRenderer({ canvas: $('#cardCanvas'), antialias: true, alpha: true });
-cRen.setPixelRatio(Math.min(devicePixelRatio, 2)); cRen.outputColorSpace = THREE.SRGBColorSpace; cRen.setClearColor(0x000000, 0);
+// o renderizador da carta só existe enquanto a carta está na tela (o Chrome limita quantos 3D podem ficar abertos)
+let cRen = null;
+function openCardRen() {
+  if (cRen) return cRen;
+  const old = $('#cardCanvas'), cv = document.createElement('canvas'); cv.id = 'cardCanvas'; old.replaceWith(cv);
+  cRen = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true });
+  cRen.setPixelRatio(Math.min(devicePixelRatio, 1.5)); cRen.outputColorSpace = THREE.SRGBColorSpace; cRen.setClearColor(0x000000, 0);
+  return cRen;
+}
+function closeCardRen() { if (!cRen) return; cRen.dispose(); cRen.forceContextLoss(); cRen = null; }
 const cScene = new THREE.Scene();
 const cCam = new THREE.PerspectiveCamera(35, 1, .1, 100); cCam.position.set(0, 0, 10);
 cScene.add(new THREE.AmbientLight('#ffffff', 1.3));
@@ -2835,7 +2856,7 @@ function burst() {
   for (let k = 0; k < SPK; k++) { spkPos.set([0, 0, .2], k * 3); const a = Math.random() * 6.28, s = 3 + Math.random() * 5; spkVel[k] = [Math.cos(a) * s, Math.sin(a) * s, (Math.random() - .5) * 4]; }
   spkGeo.attributes.position.needsUpdate = true; spkT = 1;
 }
-function cardResize() { const w = innerWidth, h = innerHeight; cRen.setSize(w, h, false); cCam.aspect = w / h; cCam.updateProjectionMatrix(); }
+function cardResize() { const w = innerWidth, h = innerHeight; openCardRen().setSize(w, h, false); cCam.aspect = w / h; cCam.updateProjectionMatrix(); }
 function cardTick(dt, t) {
   if (spkT > 0) {
     spkT = Math.max(0, spkT - dt * .8);
@@ -2909,7 +2930,7 @@ async function showCard(p, c, note) {
     card3.position.set(p0.x, p0.y + e * 1.5, p0.z - e * 6); card3.scale.setScalar(sc * (1 - e * .7));
     rays.material.opacity = .4 * (1 - e); rings.forEach(r => { r.material.opacity = .8 * (1 - e); }); cGlow.intensity = 3 * (1 - e);
   });
-  cardStage.style.display = 'none'; cardActive = false;
+  cardStage.style.display = 'none'; cardActive = false; closeCardRen();
 }
 
 // ================== RESOLVER A CASA ==================
@@ -3182,7 +3203,7 @@ function loop() {
   }
   controls.update();
   renderer.render(scene, camera);
-  if (cardActive) { cardTick(dt, t); cRen.render(cScene, cCam); }
+  if (cardActive && cRen) { cardTick(dt, t); cRen.render(cScene, cCam); }
 }
 loop();
 
