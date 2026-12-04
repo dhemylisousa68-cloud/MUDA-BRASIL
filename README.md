@@ -4,7 +4,7 @@ Jogo de tabuleiro de negócios em 3D, feito para o navegador. É para 2 a 4 joga
 
 - Tabuleiro 3D grande, com 32 casas e uma faixa de terrenos em volta. A câmera pode girar e dar zoom.
 - **Cada imóvel comprado aparece no tabuleiro:** são 17 estabelecimentos 3D diferentes (floricultura com vasos, pet shop com cachorro, hamburgueria com um hambúrguer gigante, hotel com piscina, shopping com cúpula…), com a bandeira do dono. A câmera vai até o terreno, e o prédio cresce a cada estrela.
-- Personagens low-poly andam casa a casa, comemoram e caem quando vão à falência.
+- **Personagens ilustrados** (`assets/chars/`): seis personagens com a arte original, de frente para a câmera, que andam pelo tabuleiro com passos contínuos (as pernas, recortadas no quadril, balançam e sobem; o corpo sobe, desce e inclina na direção do movimento). Também comemoram com um pulo e caem quando vão à falência.
 - **Carta 3D animada** em 4 etapas: a carta vem até a câmera, gira e revela a frente com um brilho, causa um impacto de raios e faíscas, e o painel com o efeito aparece ao lado.
 - Dados 3D com física simulada. Sons gerados pelo próprio navegador.
 - **Tela inteira:** o tabuleiro ocupa a tela toda, com os jogadores no canto esquerdo, a rodada, o relógio e o Fundo Brasil no topo, a vez e o botão **ROLAR DADOS** embaixo, os últimos acontecimentos à direita e o zoom à esquerda. O botão ⛶ (ou Configurações) liga a **tela cheia** do navegador.
@@ -75,5 +75,5 @@ Tudo fica no começo do `<script type="module">` em `index.html`:
 - `STAR_BONUS`, `STAR_COST`, `MAX_STARS`: regras das estrelas.
 - `SPACES`: as 32 casas (nome, categoria, preço, aluguel).
 - `CARDS`: as 50 cartas (categoria, título, texto e efeito).
-- `PIECES`: as cores e a aparência dos personagens.
+- `PIECES`: nome, cor, imagem (`assets/chars/`), altura do quadril e proporção de cada personagem.
 - `BIZ`: o modelo 3D de cada estabelecimento.

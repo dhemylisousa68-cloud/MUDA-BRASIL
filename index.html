@@ -502,12 +502,12 @@ const propIndex = name => SPACES.findIndex(s => s.n === name);
 
 // personagens originais (estilo low-poly de blocos)
 const PIECES = [
-  { color: '#f2643f', name: 'Ana',    skin: '#9c6239', hair: '#24160f', style: 'afro',   shirt: '#f2643f', pants: '#e8dcc0', earrings: true },
-  { color: '#2c3e66', name: 'Tonho',  skin: '#f1c9a5', hair: '#e9e9e9', style: 'oldman', shirt: '#f2f2f2', pants: '#2b3245', vest: '#34446b' },
-  { color: '#e8a90f', name: 'Beto',   skin: '#e0ac69', hair: '#6b3e1f', style: 'beard',  shirt: '#f2b31c', pants: '#77704f' },
-  { color: '#7b3fa0', name: 'Lúcia',  skin: '#f0c8a0', hair: '#1a1a1a', style: 'bob',    shirt: '#7b3fa0', pants: '#6a3590', glasses: true, earrings: true },
-  { color: '#2e8b3e', name: 'Marcos', skin: '#6b4226', hair: '#1a1a1a', style: 'bald',   shirt: '#2e8b3e', pants: '#c9b48a' },
-  { color: '#14958f', name: 'Júlia',  skin: '#f5d0b5', hair: '#c8501e', style: 'curly',  shirt: '#ffffff', pants: '#14958f', overall: true },
+  { color: '#e0393e', name: 'Ana',    img: 'assets/chars/p3.png', hip: .79, aspect: 356 / 760 },
+  { color: '#2c3e66', name: 'Tonho',  img: 'assets/chars/p0.png', hip: .71, aspect: 332 / 760 },
+  { color: '#e8a90f', name: 'Beto',   img: 'assets/chars/p1.png', hip: .71, aspect: 409 / 760 },
+  { color: '#7b3fa0', name: 'Lucas',  img: 'assets/chars/p4.png', hip: .69, aspect: 335 / 760 },
+  { color: '#2e8b3e', name: 'Marcos', img: 'assets/chars/p2.png', hip: .70, aspect: 365 / 760 },
+  { color: '#14958f', name: 'Júlio',  img: 'assets/chars/p5.png', hip: .70, aspect: 358 / 760 },
 ];
 
 const $ = s => document.querySelector(s);
@@ -1214,45 +1214,88 @@ async function rollDice(n = 2) {
   return vals;
 }
 
-// ---------- personagens low-poly ----------
+// ---------- personagens (arte original, andando em 3D) ----------
+// Cada personagem é a própria ilustração: o tronco fica de frente para a câmera e as pernas,
+// recortadas na altura do quadril, dão passos de verdade (balançam, sobem e encurtam).
+const CHAR_H = 2.2;              // altura no tabuleiro
+const charTex = PIECES.map(pc => { const t = new THREE.TextureLoader().load(pc.img); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; });
+const charImg = PIECES.map((pc, k) => { const im = new Image(); im.onload = () => { avatars[k] = headCrop(im); if (players.length) renderPanel(); }; im.src = pc.img; return im; });
+// rosto para os cartões dos jogadores (recorte da própria ilustração)
+function headCrop(im) {
+  const c = document.createElement('canvas'), S = 160; c.width = c.height = S;
+  const side = im.width * .86, x = (im.width - side) / 2, y = 0;
+  c.getContext('2d').drawImage(im, x, y, side, side, 0, 0, S, S);
+  return c.toDataURL('image/png');
+}
+// retângulo da imagem (0..1, de cima para baixo) num plano
+function partMesh(k, x0, x1, y0, y1, w, h) {
+  const geo = new THREE.PlaneGeometry(w, h), uv = geo.attributes.uv;
+  for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) ? x1 : x0, uv.getY(i) ? 1 - y0 : 1 - y1);
+  const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: charTex[k], transparent: true, alphaTest: .08, side: THREE.DoubleSide }));
+  return m;
+}
+const blobMat = new THREE.MeshBasicMaterial({ color: '#000000', transparent: true, opacity: .28, depthWrite: false, map: canvasTex(64, 64, (g, w) => { const r = g.createRadialGradient(32, 32, 2, 32, 32, 31); r.addColorStop(0, '#fff'); r.addColorStop(1, '#0000'); g.fillStyle = r; g.fillRect(0, 0, w, w); }) });
 function makeChar(s) {
-  const g = new THREE.Group(), u = {};
-  const skin = mat(s.skin), shirt = mat(s.shirt), pants = mat(s.pants), hair = mat(s.hair), dark = mat('#1b1b1b');
-  const leg = x => { const p = new THREE.Group(); p.position.set(x, .5, 0); box(.2, .5, .22, pants, 0, -.25, 0, p); box(.22, .1, .3, dark, 0, -.47, .03, p); g.add(p); return p; };
-  u.legL = leg(-.13); u.legR = leg(.13);
-  box(.52, .52, .3, shirt, 0, .76, 0, g);
-  box(.53, .06, .31, '#333333', 0, .52, 0, g);
-  if (s.vest) { box(.54, .46, .32, s.vest, 0, .78, 0, g); box(.12, .04, .02, '#d4a72c', .1, .86, .165, g); }
-  if (s.overall) { box(.54, .28, .32, s.pants, 0, .66, 0, g); box(.36, .2, .32, s.pants, 0, .88, 0, g); box(.06, .2, .33, s.pants, -.18, .92, 0, g); box(.06, .2, .33, s.pants, .18, .92, 0, g); }
-  const arm = x => { const p = new THREE.Group(); p.position.set(x, .98, 0); box(.14, .44, .17, shirt, 0, -.2, 0, p); box(.13, .1, .15, skin, 0, -.46, 0, p); g.add(p); return p; };
-  u.armL = arm(-.34); u.armR = arm(.34);
-  const head = new THREE.Group(); head.position.y = 1.02; g.add(head); u.head = head;
-  box(.56, .52, .5, skin, 0, .28, 0, head);
-  box(.08, .1, .02, dark, -.13, .32, .255, head); box(.08, .1, .02, dark, .13, .32, .255, head);
-  box(.2, .05, .02, '#8b3a3a', 0, .15, .255, head);
-  box(.07, .12, .1, skin, -.31, .27, 0, head); box(.07, .12, .1, skin, .31, .27, 0, head);
-  if (s.style === 'long') { box(.62, .16, .55, hair, 0, .6, -.01, head); box(.62, .75, .12, hair, 0, .23, -.27, head); box(.08, .5, .45, hair, -.31, .35, -.03, head); box(.08, .5, .45, hair, .31, .35, -.03, head); }
-  if (s.style === 'afro') { box(.78, .5, .68, hair, 0, .68, -.04, head); }
-  if (s.style === 'bun') { box(.62, .17, .55, hair, 0, .6, -.01, head); box(.62, .3, .1, hair, 0, .45, -.26, head); box(.26, .26, .26, hair, 0, .78, -.18, head); }
-  if (s.style === 'cap') { box(.6, .16, .55, hair, 0, .58, -.02, head); box(.62, .14, .56, s.cap, 0, .64, 0, head); box(.5, .04, .25, s.cap, 0, .58, .34, head); }
-  if (s.style === 'oldman') { box(.08, .3, .4, hair, -.31, .36, -.04, head); box(.08, .3, .4, hair, .31, .36, -.04, head); box(.6, .32, .1, hair, 0, .4, -.26, head); box(.5, .06, .42, hair, 0, .57, -.05, head); box(.32, .07, .03, hair, 0, .2, .265, head); box(.14, .06, .03, hair, -.13, .43, .26, head); box(.14, .06, .03, hair, .13, .43, .26, head); }
-  if (s.style === 'beard') { box(.62, .16, .55, hair, 0, .6, -.01, head); box(.62, .3, .12, hair, 0, .45, -.25, head); box(.56, .2, .08, hair, 0, .09, .24, head); box(.08, .28, .42, hair, -.3, .18, 0, head); box(.08, .28, .42, hair, .3, .18, 0, head); }
-  if (s.style === 'bob') { box(.64, .18, .56, hair, 0, .6, -.01, head); box(.1, .44, .52, hair, -.32, .35, -.02, head); box(.1, .44, .52, hair, .32, .35, -.02, head); box(.64, .44, .1, hair, 0, .35, -.27, head); box(.5, .08, .04, hair, -.03, .5, .255, head); }
-  if (s.style === 'bald') { box(.5, .16, .08, hair, 0, .09, .24, head); box(.3, .06, .03, hair, 0, .2, .265, head); box(.58, .03, .5, skin, 0, .555, 0, head); }
-  if (s.style === 'curly') { box(.64, .2, .58, hair, 0, .6, -.02, head); box(.66, .5, .14, hair, 0, .33, -.27, head); box(.1, .38, .34, hair, -.32, .4, -.06, head); box(.1, .38, .34, hair, .32, .4, -.06, head); box(.32, .32, .32, hair, .22, .78, -.24, head); box(.2, .2, .2, hair, -.18, .76, -.1, head); }
-  if (s.earrings) { const gm = mat('#e2b23c', { metalness: .6 }); box(.05, .09, .05, gm, -.33, .14, .04, head); box(.05, .09, .05, gm, .33, .14, .04, head); }
-  if (s.glasses) { const gm = mat('#222222'); box(.2, .14, .03, gm, -.13, .32, .265, head); box(.2, .14, .03, gm, .13, .32, .265, head); box(.08, .03, .03, gm, 0, .34, .265, head); box(.14, .1, .02, mat('#bfe6ff'), -.13, .32, .28, head); box(.14, .1, .02, mat('#bfe6ff'), .13, .32, .28, head); }
-  const ring = new THREE.Mesh(new THREE.RingGeometry(.36, .5, 28), new THREE.MeshBasicMaterial({ color: s.color, transparent: true, opacity: .85 }));
-  ring.rotation.x = -Math.PI / 2; ring.position.y = .02; g.add(ring);
+  const k = PIECES.indexOf(s), g = new THREE.Group(), u = { phase: Math.random() * 6, amp: 0, rate: 1, lean: 0, hop: 0, move: new THREE.Vector3() };
+  const H = CHAR_H, W = H * s.aspect, hip = s.hip, low = H * (1 - hip);
+  // sombra e anel na cor do jogador
+  const blob = new THREE.Mesh(new THREE.CircleGeometry(.55, 24), blobMat); blob.rotation.x = -Math.PI / 2; blob.position.y = .03; g.add(blob); u.blob = blob;
+  const ring = new THREE.Mesh(new THREE.RingGeometry(.42, .56, 28), new THREE.MeshBasicMaterial({ color: s.color, transparent: true, opacity: .9 }));
+  ring.rotation.x = -Math.PI / 2; ring.position.y = .035; g.add(ring);
+  // billboard: gira só no eixo vertical para olhar a câmera
+  const bb = new THREE.Group(); g.add(bb); u.bb = bb;
+  const body = new THREE.Group(); bb.add(body); u.body = body;     // sobe e desce, inclina
+  // pernas atrás do tronco, presas no quadril
+  u.legs = [-1, 1].map(side => {
+    const piv = new THREE.Group(); piv.position.set(side * W * .13, low + .01, -.012); body.add(piv);
+    const sc = new THREE.Group(); piv.add(sc);
+    const m = partMesh(k, side < 0 ? 0 : .5, side < 0 ? .5 : 1, hip - .006, 1, W / 2, low + H * .006);
+    m.position.set((side < 0 ? -W / 4 : W / 4) - side * W * .13, -(low + H * .006) / 2, 0); sc.add(m);
+    return { piv, sc, side };
+  });
+  // tronco e cabeça (gira de leve no quadril)
+  const up = new THREE.Group(); up.position.y = low; body.add(up); u.up = up;
+  const top = partMesh(k, 0, 1, 0, hip + .004, W, H * (hip + .004)); top.position.y = H * (hip + .004) / 2 - H * .004; up.add(top);
   g.scale.setScalar(CHAR_S);
   g.userData = u;
   return g;
 }
+// pose de caminhada: fase (radianos) e intensidade (0 parado, 1 andando)
 function setPose(ch, phase, amp) {
-  const u = ch.userData;
-  u.legL.rotation.x = Math.sin(phase) * amp; u.legR.rotation.x = -Math.sin(phase) * amp;
-  u.armL.rotation.x = -Math.sin(phase) * amp; u.armR.rotation.x = Math.sin(phase) * amp;
-  u.armL.rotation.z = 0; u.armR.rotation.z = 0;
+  const u = ch.userData, sw = Math.sin(phase);
+  u.legs.forEach(l => {
+    const fwd = l.side * sw;                          // >0: esta perna está indo à frente (levantada)
+    l.piv.rotation.z = -fwd * .3 * amp;
+    l.sc.scale.y = 1 - Math.max(0, fwd) * .13 * amp;  // o pé sobe
+    l.sc.position.y = Math.max(0, fwd) * .02 * amp;
+  });
+  u.up.rotation.z = sw * .035 * amp;                 // o tronco acompanha o passo
+  u.body.position.y = CHAR_H * .028 * amp * (1 - Math.abs(sw)) + u.hop;   // sobe quando as pernas se cruzam
+  u.body.rotation.z = u.lean + Math.cos(phase) * .02 * amp;
+  u.body.scale.set(1 - .012 * amp * Math.cos(phase * 2), 1 + .018 * amp * Math.cos(phase * 2), 1);
+  u.blob.scale.setScalar(1 - .12 * (u.body.position.y / .2));
+}
+// a cada quadro: virar para a câmera, andar com fluidez e respirar parado
+const _cr = new THREE.Vector3();
+function tickChars(dt, t) {
+  _cr.setFromMatrixColumn(camera.matrixWorld, 0); _cr.y = 0; _cr.normalize();   // "direita" da tela
+  players.forEach((p, k) => {
+    const ch = p.ch, u = ch.userData; if (!u.bb) return;
+    const yaw = Math.atan2(camera.position.x - ch.position.x, camera.position.z - ch.position.z);
+    u.bb.rotation.y = yaw - ch.rotation.y;
+    if (p.out) return;
+    const target = p.moving && !p.flying ? 1 : 0;
+    u.amp += (target - u.amp) * Math.min(1, dt * (target ? 10 : 7));
+    if (u.amp > .01) u.phase += dt * Math.PI * 2 * u.rate;
+    const side = p.moving ? u.move.dot(_cr) : 0;
+    u.lean += (-side * .09 - u.lean) * Math.min(1, dt * 8);
+    if (u.amp > .01 || p.moving) setPose(ch, u.phase, u.amp);
+    else if (!p.out) {                               // parado: respira e balança de leve
+      setPose(ch, 0, 0);
+      u.body.scale.y = 1 + Math.sin(t * 2.2 + k * 1.7) * .012;
+      u.up.rotation.z = Math.sin(t * 1.1 + k) * .015;
+    }
+  });
 }
 const marker = new THREE.Mesh(new THREE.ConeGeometry(.22, .45, 4), new THREE.MeshStandardMaterial({ color: '#ffdf00', emissive: '#ffb300', emissiveIntensity: .6 }));
 marker.rotation.x = Math.PI; marker.scale.setScalar(1.4); scene.add(marker);
@@ -1275,19 +1318,21 @@ function slotFor(p) {
   v.add(tg.multiplyScalar(OFF[0])).add((o.lengthSq() ? o : new THREE.Vector3(0, 0, 1)).multiplyScalar(-OFF[1]));
   v.y = TOP; return v;
 }
-async function walkTo(p, to, ms = 260, arc = .35, spin = 0) {
-  const ch = p.ch, from = ch.position.clone(), dir = to.clone().sub(from);
+// anda até "to": as pernas dão passos contínuos (a animação roda em tickChars), sem pulinho a cada casa
+async function walkTo(p, to, ms = 260, arc = 0, spin = 0) {
+  const ch = p.ch, u = ch.userData, from = ch.position.clone(), dir = to.clone().sub(from);
   const ry0 = ch.rotation.y;
   let dr = 0;
   if (dir.x * dir.x + dir.z * dir.z > 1e-4) { dr = Math.atan2(dir.x, dir.z) - ry0; dr = ((dr + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI; }
-  p.moving = true;
+  dir.y = 0; if (dir.lengthSq() > 1e-6) u.move.copy(dir).normalize();
+  u.rate = THREE.MathUtils.clamp(1250 / ms, 1, 3.6);      // ~1,25 passada por casa
+  p.moving = true; p.flying = arc > 1;
   await tween(ms, (e, t) => {
     ch.position.lerpVectors(from, to, e);
     ch.position.y = TOP + Math.sin(Math.PI * t) * arc;
     ch.rotation.y = ry0 + dr * Math.min(1, t * 3) + spin * Math.PI * 2 * t;
-    setPose(ch, t * Math.PI * 2, .75);
   });
-  setPose(ch, 0, 0); p.moving = false;
+  p.moving = false; p.flying = false;
 }
 function settleOthers(except) {
   players.forEach(q => {
@@ -1485,13 +1530,6 @@ function makeThumbs() {
     const g = new THREE.Group(); BIZ[sp.n](g, []);
     const sph = new THREE.Box3().setFromObject(g).getBoundingSphere(new THREE.Sphere());
     thumbs[i] = shot(g, new THREE.Vector3(.55, .5, 1), sph.center, sph.radius / Math.sin(THREE.MathUtils.degToRad(15)) * .92);
-  });
-  // rostos dos personagens
-  r.setSize(128, 128); cam.aspect = 1; cam.updateProjectionMatrix();
-  PIECES.forEach((pc, k) => {
-    const g = makeChar(pc); g.rotation.y = 0;
-    const b = new THREE.Box3().setFromObject(g), top = b.max.y, kk = top / 1.75;
-    avatars[k] = shot(g, new THREE.Vector3(.25, .12, 1), new THREE.Vector3(0, top - .42 * kk, 0), 1.55 * kk);
   });
   r.dispose(); r.forceContextLoss();
 }
@@ -1777,7 +1815,7 @@ async function bankrupt(p) {
   log(`💥 <b>${esc(p.name)} foi à falência e saiu do jogo!</b>`);
   owned(p).forEach(i => { props[i].owner = null; props[i].stars = 0; updateCell(i); });
   const ch = p.ch;
-  await tween(600, e => { ch.rotation.x = -e * Math.PI / 2; });
+  await tween(600, e => { ch.userData.body.rotation.z = e * e * Math.PI / 2; });
   await tween(500, e => ch.scale.setScalar(CHAR_S * (1 - e) + .001));
   scene.remove(ch); renderPanel();
   const alive = players.filter(q => !q.out);
@@ -1852,7 +1890,7 @@ async function passStart(p) {
     await pay(p, v, null, 'a sogra ainda mora com você', { card: true });
   }
 }
-async function moveSteps(p, n, dir = 1) { for (let k = 0; k < n; k++) await step(p, dir, 240); }
+async function moveSteps(p, n, dir = 1) { for (let k = 0; k < n; k++) await step(p, dir, 360); }
 async function goJam(p) {
   banner('🚓 Fiscalização! Direto para a Burocracia!', '#1e40af'); sfx.siren();
   p.pos = JAM; p.skip = 1;
@@ -2357,14 +2395,17 @@ async function resolve(p, dice) {
   }
 }
 async function celebrate(p, times = 1) {
-  const ch = p.ch, u = ch.userData;
+  const ch = p.ch, s = CHAR_S;
   for (let k = 0; k < times; k++) {
-    await tween(450, (e, t) => {
-      ch.position.y = TOP + Math.sin(Math.PI * t) * .8;
-      u.armL.rotation.z = -2.6 * Math.sin(Math.PI * t); u.armR.rotation.z = 2.6 * Math.sin(Math.PI * t);
+    await tween(170, e => ch.scale.set(s * (1 + .12 * e), s * (1 - .16 * e), s));          // agacha
+    await tween(420, (e, t) => {                                                              // pula esticado
+      ch.position.y = TOP + Math.sin(Math.PI * t) * .9;
+      const st = Math.sin(Math.PI * Math.min(1, t * 1.6)) * .14;
+      ch.scale.set(s * (1.12 - .12 * Math.min(1, t * 4) - st * .6), s * (.84 + .16 * Math.min(1, t * 4) + st), s);
     });
+    await tween(160, e => ch.scale.set(s * (1 + .1 * Math.sin(Math.PI * e)), s * (1 - .12 * Math.sin(Math.PI * e)), s));   // aterrissa
   }
-  u.armL.rotation.z = 0; u.armR.rotation.z = 0;
+  ch.scale.setScalar(s);
 }
 
 // ================== TURNO ==================
@@ -2455,15 +2496,11 @@ function loop() {
     (b.userData.tick || []).forEach(f => f(t));
     (b.userData.stars || []).forEach((m, k) => { m.rotation.y = t * 2 + k; m.position.y = m.userData.y + Math.sin(t * 3 + k) * .08; });
   });
-  players.forEach((p, k) => {
-    if (p.out || p.moving) return;
-    p.ch.userData.head.rotation.y = Math.sin(t * 1.3 + k * 2) * .25;
-    p.ch.userData.head.position.y = 1.02 + Math.sin(t * 3 + k) * .015;
-  });
+  tickChars(dt, t);
   const cur = players[turn];
   if (cur && !cur.out && !over) {
     marker.visible = true;
-    marker.position.set(cur.ch.position.x, cur.ch.position.y + 2.5 + Math.sin(t * 4) * .15, cur.ch.position.z);
+    marker.position.set(cur.ch.position.x, cur.ch.position.y + 3.0 + Math.sin(t * 4) * .15, cur.ch.position.z);
     marker.rotation.y = t * 2;
   } else marker.visible = false;
   if (focus && now < focus.until) controls.target.lerp(focus.v, .06);
@@ -2645,6 +2682,7 @@ window.__mb = {
   cards: () => CARDS.map((c, k) => `${k}: [${c.cat}] ${c.t}`),
   state: () => ({ players: players.map(p => ({ name: p.name, money: p.money, pos: p.pos, out: p.out, held: p.held.map(id => CARDS[id].t), dues: p.dues, onca: p.onca, marriedTo: p.marriedTo, props: owned(p).map(i => SPACES[i].n + ' ' + props[i].stars + '⭐') })), deck: deck.length, discard: discard.length, pot, round }),
   give: (pi, name, stars = 0) => { const i = propIndex(name); props[i].owner = pi; props[i].stars = stars; updateCell(i); renderPanel(); },
+  look: (k = turn, d = 7) => { follow = false; focus = null; const v = players[k].ch.position; controls.target.set(v.x, 1.1, v.z); camera.position.set(v.x + d * .5, 1.1 + d * .45, v.z + d); },
   shop: name => { const i = propIndex(name); return askBuy(players[turn], i, SPACES[i].price); },
   play: q => { __mb.nextCard(q); const p = players[turn]; return drawCard(p, 7); },
 };
