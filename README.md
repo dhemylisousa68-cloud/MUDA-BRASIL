@@ -2,8 +2,8 @@
 
 Jogo de tabuleiro de negócios em 3D, feito para o navegador. É para 2 a 4 jogadores: no mesmo aparelho, contra o computador ou **online, cada um no seu aparelho**.
 
-- Tabuleiro 3D grande, com 32 casas e uma faixa de terrenos em volta. A câmera pode girar e dar zoom.
-- **Cada imóvel comprado aparece no tabuleiro:** são 17 estabelecimentos 3D diferentes (floricultura com vasos, pet shop com cachorro, hamburgueria com um hambúrguer gigante, hotel com piscina, shopping com cúpula…), com a bandeira do dono. A câmera vai até o terreno, e o prédio cresce a cada estrela.
+- Tabuleiro 3D em forma de cidade: 75 casas num retângulo de cantos arredondados, com uma praça no meio (bandeira, chafarizes, bancos e árvores) e uma faixa de terrenos em volta. A câmera pode girar e dar zoom.
+- **Cada imóvel comprado aparece no tabuleiro:** são 25 estabelecimentos 3D diferentes (floricultura com vasos, pet shop com cachorro, hamburgueria com um hambúrguer gigante, hotel com piscina, shopping com cúpula…), com a bandeira do dono. A câmera vai até o terreno, e o prédio cresce a cada estrela.
 - **Personagens em 3D**: seis personagens modelados em 3D low-poly no estilo do "Personagem 01 · versão 2" (Ana, Tonho, Beto, Lucas, Marcos e Júlio), com quadris, joelhos, ombros e cotovelos articulados. Andam pelo tabuleiro com passos de verdade, olham em volta e respiram quando estão parados, erguem os braços ao comemorar e caem quando vão à falência. Os rostos dos cartões são fotos dos próprios modelos.
 - **Carta 3D animada** em 4 etapas: a carta vem até a câmera, gira e revela a frente com um brilho, causa um impacto de raios e faíscas, e o painel com o efeito aparece ao lado.
 - Dados 3D com física simulada. Sons gerados pelo próprio navegador.
@@ -25,22 +25,26 @@ A conexão é direta entre os aparelhos (WebRTC, pela biblioteca [PeerJS](https:
 ## Regras
 
 - **Início:** cada jogador começa com R$ 5.000. Cada volta pela 🏁 Largada rende R$ 800.
-- **17 imóveis** em quatro categorias:
+- **25 imóveis** em quatro categorias:
 
 | Categoria | Imóveis (compra → aluguel base) |
 |---|---|
-| 🟢 Barato | Floricultura 500 → 100 · Loja de sapatos 600 → 120 · Salão de beleza 700 → 140 · Pet shop 800 → 160 |
-| 🔵 Intermediário | Padaria 1.000 → 220 · Academia 1.100 → 240 · Hamburgueria 1.200 → 260 · Oficina mecânica 1.300 → 280 |
-| 🟣 Caro | Supermercado 1.600 → 350 · Restaurante 1.800 → 400 · Loja de eletrônicos 2.000 → 450 · Clínica particular 2.200 → 500 |
-| 🟡 Premium | Concessionária 2.600 → 600 · Hotel de luxo 3.000 → 700 · Empresa de tecnologia 3.400 → 800 · Empresa de investimentos 3.800 → 900 · Shopping center 4.200 → 1.000 |
+| 🟢 Barato | Floricultura 500 → 100 · Loja de sapatos 600 → 120 · Livraria 650 → 130 · Salão de beleza 700 → 140 · Pet shop 800 → 160 |
+| 🔵 Intermediário | Autoescola 900 → 200 · Padaria 1.000 → 220 · Academia 1.100 → 240 · Hamburgueria 1.200 → 260 · Oficina mecânica 1.300 → 280 · Universidade 1.500 → 330 |
+| 🟣 Caro | Supermercado 1.600 → 350 · Pizzaria 1.700 → 380 · Restaurante 1.800 → 400 · Loja de eletrônicos 2.000 → 450 · Clínica particular 2.200 → 500 · Laboratório 2.400 → 540 |
+| 🟡 Premium | Concessionária 2.600 → 600 · Hotel de luxo 3.000 → 700 · Resort 3.200 → 750 · Empresa de tecnologia 3.400 → 800 · Empresa de investimentos 3.800 → 900 · Shopping center 4.200 → 1.000 · Construtora 4.400 → 1.050 · Imobiliária 4.600 → 1.100 |
 
 - **⭐ Estrelas:** cada estrela soma 50% do aluguel base, até 3 estrelas, e custa 40% do preço do imóvel. O jogador pode comprar 1 estrela por turno, depois de andar. Não é preciso completar um grupo, e não existe aluguel dobrado por grupo.
-- **Casas especiais:**
-  - 🔄 Muda Brasil (6 casas) sorteia uma carta.
-  - 💸 Imposto de Renda (R$ 400), 🏛️ Taxa municipal (R$ 200), 🚧 Pedágio (R$ 150) e 🛠️ Manutenção (R$ 100 por estrela) mandam o dinheiro para o 💰 **Fundo Brasil**. Quem cair no Fundo leva tudo.
-  - 🎪 Feira de Negócios dá R$ 300.
-  - 🚓 Fiscalização manda o jogador para a 📑 Burocracia, onde ele perde uma rodada.
-  - Dados iguais dão jogada extra.
+- **12 casas especiais:**
+  - 💸 Impostos (R$ 400), 🛡️ Previdência (R$ 200), ⛽ Posto de combustível (R$ 200), 📶 Internet e Telefonia (R$ 150) e 🚌 Transporte (R$ 150) mandam o dinheiro para o 💰 **Fundo Brasil**. Quem cair na 🍀 Lotérica leva o Fundo.
+  - 🏦 Banco dá R$ 300 de rendimento.
+  - ✈️ Agência de turismo leva o jogador 3 casas à frente.
+  - ✉️ Correios sorteia uma carta Muda Brasil.
+  - 🎬 Cinema e 🎡 Parque são descanso: nada acontece.
+  - 🎒 Escola particular faz o jogador perder a próxima rodada.
+- **❓ Evento (4 casas)** sorteia uma carta Muda Brasil.
+- **Pegadinhas (33 casas coloridas):** por enquanto não fazem nada; as regras ainda vão ser criadas.
+- Dados iguais dão jogada extra.
 - **Baralho de 50 cartas**, embaralhado (quando acaba, as cartas usadas voltam):
   - 12 clássicas: carro por impulso, compras-surpresa, golpe, estrelas ganhas e perdidas, "o mais rico banca a festa"…
   - 10 de caos: casou por interesse, divórcio milionário, a sogra veio morar com você, amigo da onça, rei do camarote, virou meme nacional, fofoqueiro profissional, dança das cadeiras, inimigo do capitalismo e falso milionário.
@@ -73,7 +77,7 @@ Tudo fica no começo do `<script type="module">` em `index.html`:
 
 - `START_MONEY`, `PASS_BONUS`, `RECOVERY_MONEY`: valores de dinheiro.
 - `STAR_BONUS`, `STAR_COST`, `MAX_STARS`: regras das estrelas.
-- `SPACES`: as 32 casas (nome, categoria, preço, aluguel).
+- `SPACES`: as 75 casas (nome, tipo, categoria, preço, aluguel). O formato do caminho fica em `PATH`/`pathAt()`, e os objetos das casas especiais em `PROPS`.
 - `CARDS`: as 50 cartas (categoria, título, texto e efeito).
 - `PIECES`: nome, cor e modelo (`build`) de cada personagem; os modelos ficam em `buildPerson()`, com a pose de caminhada em `setPose()`.
 - `BIZ`: o modelo 3D de cada estabelecimento.
