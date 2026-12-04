@@ -2298,7 +2298,88 @@ function netLeave() {
   Object.assign(net, { on: false, host: false, id: null, peer: null, conns: [], hostConn: null, code: '', gone: new Set(), pending: null, playing: false });
 }
 const genCode = () => Array.from({ length: 5 }, () => 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[Math.floor(Math.random() * 31)]).join('');
+// ---------- Supabase Realtime: as mensagens passam por um servidor na internet, então funciona em qualquer rede ----------
+// (o WebRTC do PeerJS tenta ligar os aparelhos direto e costuma falhar quando estão em Wi-Fi/redes diferentes)
+// Preencha com os dados do projeto Supabase (Project Settings → API): a URL e a chave pública "anon"/"publishable".
+const SUPA_URL = 'https://jmfzruxvfjjfeqwsdosa.supabase.co', SUPA_KEY = 'sb_publishable_lYV9CMwZ_js8KfH_eoa4KQ_5qsLkZk5';
+const useSupa = () => !!(SUPA_URL && SUPA_KEY);
+let supa = null;
+function loadSupa() {
+  return window.supabase ? Promise.resolve() : new Promise((res, rej) => {
+    const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js';
+    s.onload = res; s.onerror = () => rej(new Error('Não foi possível carregar a conexão online.')); document.head.appendChild(s);
+  });
+}
+// imita a parte do PeerJS que o jogo usa: conexão com peer, open, send, close e on('data' | 'close')
+function relayConn(room, peerId) {
+  const h = { data: [], close: [] };
+  const c = {
+    peer: peerId, open: true,
+    send: m => { if (c.open) room.ch.send({ type: 'broadcast', event: 'm', payload: { to: peerId, from: room.id, hello: !room.host, m } }); },
+    close: () => { if (!c.open) return; room.ch.send({ type: 'broadcast', event: 'm', payload: { to: peerId, from: room.id, bye: true } }); c._drop(); },
+    on: (ev, f) => { (h[ev] = h[ev] || []).push(f); },
+    _data: m => h.data.forEach(f => f(m)),
+    _drop: () => { if (!c.open) return; c.open = false; room.conns.delete(peerId); h.close.forEach(f => f()); },
+  };
+  room.conns.set(peerId, c); return c;
+}
+async function openRoom(code, host) {
+  await loadSupa();
+  supa = supa || window.supabase.createClient(SUPA_URL, SUPA_KEY, { realtime: { params: { eventsPerSecond: 40 } } });
+  const id = (host ? 'h-' : 'g-') + Math.random().toString(36).slice(2, 10);
+  const ch = supa.channel(PEER_PREFIX + code, { config: { broadcast: { self: false }, presence: { key: id } } });
+  const room = {
+    id, ch, host, conns: new Map(), onConn: null,
+    destroy: () => { room.conns.forEach(c => { c.open = false; }); room.conns.clear(); try { supa.removeChannel(ch); } catch (e) { } },
+    others: () => Object.values(ch.presenceState()).flat().filter(x => x.id !== id),
+  };
+  ch.on('broadcast', { event: 'm' }, ({ payload: p }) => {
+    if (!p || p.to !== id) return;
+    let c = room.conns.get(p.from);
+    if (p.bye) { if (c) c._drop(); return; }
+    if (!c) { if (!host || !p.hello) return; c = relayConn(room, p.from); if (room.onConn) room.onConn(c); }
+    if (p.m !== undefined) c._data(p.m);
+  });
+  // quem fecha a página ou perde a internet sai da "presença" da sala
+  ch.on('presence', { event: 'leave' }, ({ leftPresences }) => leftPresences.forEach(x => { const c = room.conns.get(x.id); if (c) c._drop(); }));
+  await new Promise((res, rej) => {
+    const t = setTimeout(() => rej(new Error('O servidor de salas não respondeu.')), 12000);
+    ch.subscribe(st => {
+      if (st === 'SUBSCRIBED') { clearTimeout(t); res(); }
+      else if (st === 'CHANNEL_ERROR' || st === 'TIMED_OUT') { clearTimeout(t); rej(new Error('Não foi possível abrir a sala online.')); }
+    });
+  });
+  await ch.track({ id, host });
+  return room;
+}
+async function hostRoomSupa() {
+  for (let k = 0; k < 3 && !net.peer; k++) {
+    const code = genCode(), room = await openRoom(code, true);
+    await sleep(900);   // espera a lista de presença: se já existe anfitrião com esse código, sorteia outro
+    if (room.others().some(x => x.host)) { room.destroy(); continue; }
+    net.peer = room; net.code = code;
+  }
+  if (!net.peer) throw new Error('Não foi possível criar a sala. Tente de novo.');
+  net.id = net.peer.id; net.host = true;
+  net.peer.onConn = c => {
+    c.on('data', m => hostOnData(c, m));
+    c.on('close', () => hostDrop(c));
+    net.conns.push(c);
+  };
+}
+async function joinRoomSupa(code, name, piece) {
+  const room = await openRoom(code, false);
+  net.peer = room; net.id = room.id; net.host = false; net.code = code;
+  let hostP = null;
+  for (let k = 0; k < 25 && !hostP; k++) { hostP = room.others().find(x => x.host); if (!hostP) await sleep(250); }
+  if (!hostP) { netLeave(); throw new Error('Sala não encontrada. Confira o código.'); }
+  const c = relayConn(room, hostP.id); net.hostConn = c;
+  c.on('data', clientOnData);
+  c.on('close', () => { if (net.peer) { banner('🔌 O anfitrião saiu da sala', 'var(--bad)'); log('🔌 <b>A conexão com o anfitrião caiu.</b> A partida não pode continuar.'); $('#waitMsg').textContent = 'A conexão com o anfitrião caiu.'; } });
+  c.send({ t: 'join', name, piece });
+}
 async function hostRoom() {
+  if (useSupa()) return hostRoomSupa();
   await loadPeer();
   for (let k = 0; k < 3 && !net.peer; k++) {
     const code = genCode();
@@ -2341,6 +2422,7 @@ function netApply(seq, v) {   // só no anfitrião: o primeiro valor de cada dec
 }
 function netSubmit(seq, v) { if (net.host) netApply(seq, v); else if (net.hostConn && net.hostConn.open) net.hostConn.send({ t: 'in', seq, v }); }
 async function joinRoom(code, name, piece) {
+  if (useSupa()) return joinRoomSupa(code, name, piece);
   await loadPeer();
   net.peer = await openPeer(); net.id = net.peer.id; net.host = false; net.code = code;
   const c = net.peer.connect(PEER_PREFIX + code, { reliable: true }); net.hostConn = c;

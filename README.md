@@ -2,6 +2,8 @@
 
 Jogo de tabuleiro de negócios em 3D, feito para o navegador. É para 2 a 6 jogadores: no mesmo aparelho, contra o computador ou **online, cada um no seu aparelho**.
 
+> **Online:** as salas usam o Supabase Realtime (as mensagens passam pelo servidor do Supabase), então funcionam com cada jogador numa rede diferente. A URL e a chave pública do projeto ficam em `SUPA_URL` / `SUPA_KEY` no `index.html`; se ficarem vazias, o jogo volta a usar o PeerJS (WebRTC direto).
+
 - Tabuleiro 3D em forma de cidade: 75 casas num retângulo de cantos arredondados, com uma praça no meio (bandeira, chafarizes, bancos e árvores) e uma faixa de terrenos em volta. A câmera pode girar e dar zoom.
 - **Cada imóvel comprado aparece no tabuleiro:** são 25 estabelecimentos 3D diferentes (floricultura com vasos, pet shop com cachorro, hamburgueria com um hambúrguer gigante, hotel com piscina, shopping com cúpula…), com a bandeira do dono. A câmera vai até o terreno, e o prédio cresce a cada estrela.
 - **Personagens em 3D**: seis personagens modelados em 3D low-poly no estilo do "Personagem 01 · versão 2" (Ana, Tonho, Beto, Lucas, Marcos e Júlio), com quadris, joelhos, ombros e cotovelos articulados. Andam pelo tabuleiro com passos de verdade, olham em volta e respiram quando estão parados, erguem os braços ao comemorar e caem quando vão à falência. Os rostos dos cartões são fotos dos próprios modelos.
