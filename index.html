@@ -607,6 +607,9 @@
 <script type="module">
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 window.__mbOK = true;
 
 // ================== REGRAS ==================
@@ -691,7 +694,7 @@ const PIECES = [
   { color: '#2e8b3e', name: 'Marcos', build: 'marcos' },
   { color: '#14958f', name: 'Júlio',  build: 'julio' },
   // Jack, o gato pirata de massinha: usa as imagens originais (frente, costas e os dois lados), sem retoque
-  { color: '#8b5a2b', name: 'Jack', build: 'jack', sprite: { views: { frente: 'assets/jack-frente.webp', costas: 'assets/jack-costas.webp', 'lado-esq': 'assets/jack-lado-esq.webp', 'lado-dir': 'assets/jack-lado-dir.webp' }, face: [.52, .33, .58] } },
+  { color: '#8b5a2b', name: 'Jack', build: 'jack', glb: 'assets/jack.glb', sprite: { views: { frente: 'assets/jack-frente.webp', costas: 'assets/jack-costas.webp', 'lado-esq': 'assets/jack-lado-esq.webp', 'lado-dir': 'assets/jack-lado-dir.webp' }, face: [.52, .33, .58] } },
   // Noel, o urso Papai Noel de massinha: também usa as imagens originais, sem retoque
   { color: '#d62828', name: 'Noel', build: 'noel', sprite: { views: { frente: 'assets/noel-frente.webp', costas: 'assets/noel-costas.webp', 'lado-esq': 'assets/noel-lado-esq.webp', 'lado-dir': 'assets/noel-lado-dir.webp' }, face: [.5, .24, .44] } },
 ];
@@ -2299,6 +2302,7 @@ function personGeo(kind) {
   return (personCache[kind] = { geos, rig });
 }
 function makeChar(s) {
+  if (s.glb) return makeGlbChar(s);         // modelo 3D com esqueleto e animação (.glb)
   if (s.sprite) return makeSpriteChar(s);   // personagem de massinha: imagens originais
   const { geos, rig } = personGeo(s.build);
   const g = new THREE.Group(), u = { phase: Math.random() * 6, amp: 0, rate: 1, raise: 0, move: new THREE.Vector3() };
@@ -2315,6 +2319,95 @@ function makeChar(s) {
   g.userData = u; setPose(g, 0, 0);
   return g;
 }
+// ---------- personagens 3D de verdade (.glb com esqueleto e animação, como o Jack feito no Meshy) ----------
+// O modelo é carregado uma vez; cada jogador recebe uma cópia com o próprio esqueleto e animações.
+// Andando, toca a animação "Walking" do arquivo, no ritmo dos passos; parado, fica num quadro da caminhada
+// com os pés juntos e respira de leve. As partes douradas refletem um ambiente suave (só neste modelo).
+const GLB_H = 2.2;   // altura no tabuleiro (antes do CHAR_S), igual à dos outros personagens
+const glbCache = {};
+function loadGlb(src) {
+  if (!glbCache[src]) {
+    glbCache[src] = { ready: false, waiting: [] };
+    new GLTFLoader().load(src, gltf => {
+      const c = glbCache[src];
+      // medida com o esqueleto aplicado (o Box3 comum ignora a escala dos ossos)
+      gltf.scene.updateMatrixWorld(true); const box = new THREE.Box3();
+      gltf.scene.traverse(o => { if (!o.isMesh) return; if (o.isSkinnedMesh) o.computeBoundingBox(); else if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); box.union((o.isSkinnedMesh ? o.boundingBox : o.geometry.boundingBox).clone().applyMatrix4(o.matrixWorld)); });
+      c.scene = gltf.scene; c.clips = gltf.animations; c.height = box.max.y - box.min.y || 1; c.minY = box.min.y;
+      // quadro da caminhada com os pés mais juntos: vira a pose de "parado"
+      const walk = c.clips.find(a => /walk/i.test(a.name)) || c.clips[0];
+      c.idleT = 0;
+      if (walk) {
+        const tmp = SkeletonUtils.clone(gltf.scene), mx = new THREE.AnimationMixer(tmp), act = mx.clipAction(walk); act.play();
+        const lf = tmp.getObjectByName('mixamorigLeftFoot'), rf = tmp.getObjectByName('mixamorigRightFoot');
+        if (lf && rf) {
+          let best = 1e9; const a = new THREE.Vector3(), b = new THREE.Vector3();
+          for (let k = 0; k < 40; k++) {
+            const t = walk.duration * k / 40; act.time = t; mx.update(0); tmp.updateMatrixWorld(true);
+            lf.getWorldPosition(a); rf.getWorldPosition(b); const d = Math.hypot(a.x - b.x, a.z - b.z) + Math.abs(a.y - b.y) * 2;
+            if (d < best) { best = d; c.idleT = t; }
+          }
+        }
+      }
+      c.ready = true; c.waiting.forEach(f => f()); c.waiting = [];
+    }, undefined, e => console.warn('Não foi possível carregar o modelo 3D', src, e));
+  }
+  return glbCache[src];
+}
+let glbEnv = null;
+function glbEnvMap() {
+  if (!glbEnv || glbEnv.r !== renderer) {
+    const pm = new THREE.PMREMGenerator(renderer);
+    glbEnv = { r: renderer, tex: pm.fromScene(new RoomEnvironment(), .04).texture }; pm.dispose();
+  }
+  return glbEnv.tex;
+}
+function makeGlbChar(s) {
+  const g = new THREE.Group(), u = { phase: Math.random() * 6, amp: 0, rate: 1, raise: 0, move: new THREE.Vector3(), glb: true, mats: [] };
+  const ring = new THREE.Mesh(new THREE.RingGeometry(.42, .56, 28), new THREE.MeshBasicMaterial({ color: s.color, transparent: true, opacity: .9 }));
+  ring.rotation.x = -Math.PI / 2; ring.position.y = .035; g.add(ring);
+  const model = new THREE.Group(); g.add(model); u.model = model;
+  const body = new THREE.Group(); model.add(body); u.body = body; u.head = body;
+  const c = loadGlb(s.glb);
+  const attach = () => {
+    const m = SkeletonUtils.clone(c.scene), k = GLB_H / c.height;
+    m.scale.setScalar(k); m.position.y = -c.minY * k; m.rotation.y = s.glbYaw || 0;   // glbYaw: vira o modelo para olhar para onde anda
+    m.traverse(o => {
+      if (!o.isMesh) return;
+      o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false;
+      o.material = o.material.clone(); o.material.envMapIntensity = .9; u.mats.push(o.material);
+    });
+    body.add(m);
+    u.mixer = new THREE.AnimationMixer(m);
+    const walk = c.clips.find(a => /walk/i.test(a.name)) || c.clips[0];
+    if (walk) {
+      u.walk = u.mixer.clipAction(walk); u.walk.play(); u.walk.setEffectiveWeight(0);
+      const still = walk.clone(); still.name = 'parado';
+      u.idle = u.mixer.clipAction(still); u.idle.play(); u.idle.time = c.idleT; u.idle.timeScale = 0; u.idle.setEffectiveWeight(1);
+      u.walkDur = walk.duration;
+    }
+    u.mixer.update(0);
+  };
+  if (c.ready) attach(); else c.waiting.push(attach);
+  g.scale.setScalar(CHAR_S);
+  g.userData = u;
+  return g;
+}
+function tickGlb(ch, dt, t, k, moving) {
+  const u = ch.userData;
+  if (!u.mixer) return;
+  if (u.mats.length && u.mats[0].envMap !== glbEnvMap()) u.mats.forEach(m => { m.envMap = glbEnvMap(); m.needsUpdate = true; });
+  const target = moving ? 1 : 0;
+  u.amp += (target - u.amp) * Math.min(1, dt * (target ? 10 : 6));
+  if (u.walk) {
+    u.walk.setEffectiveWeight(u.amp); u.idle.setEffectiveWeight(1 - u.amp);
+    u.walk.timeScale = u.rate * u.walkDur;   // um ciclo de passos por casa, no ritmo do movimento
+  }
+  u.mixer.update(dt);
+  const idle = Math.max(0, 1 - u.amp);
+  u.body.scale.set(1, 1 + Math.sin(t * 2.2 + k * 1.7) * .012 * idle, 1);
+}
+PIECES.forEach(p => { if (p.glb) loadGlb(p.glb); });   // já começa a baixar o modelo 3D
 // ---------- personagens feitos de imagens (massinha): as imagens originais, sem retoque ----------
 // No tabuleiro, a figura fica sempre de frente para a câmera e mostra a vista certa conforme o ângulo:
 // frente, costas, lado esquerdo do personagem (rosto virado para a esquerda da tela) ou lado direito.
@@ -2429,6 +2522,7 @@ function setPose(ch, phase, amp) {
 function tickChars(dt, t) {
   players.forEach((p, k) => {
     const ch = p.ch, u = ch.userData; if (p.out) return;
+    if (u.glb) { tickGlb(ch, dt, t, k, p.moving && !p.flying); return; }
     if (u.sprite) { tickSprite(ch, dt, t, k, p.moving && !p.flying); return; }
     if (!u.legs) return;
     const target = p.moving && !p.flying ? 1.25 : 0;
