@@ -41,24 +41,36 @@
   .screen .blur { position: absolute; inset: -60px; background-size: cover; background-position: center; filter: blur(26px) brightness(.75); }
   .art { position: relative; width: min(100vw, calc(100vh * 1672 / 941)); aspect-ratio: 1672 / 941; background-size: 100% 100%; box-shadow: 0 0 60px #0009; container-type: inline-size; }
   #cover .blur, #cover .art { background-image: url(assets/capa.webp); }
-  #panel .blur, #panel .art { background-image: url(assets/painel.webp); }
   .hot { position: absolute; border: 0; padding: 0; margin: 0; background: transparent; box-shadow: none; cursor: pointer; border-radius: 99cqw; transition: background .15s, box-shadow .15s; }
   .hot:hover:not(:disabled), .hot:focus-visible { background: #ffffff2e; box-shadow: 0 0 0 .25cqw #fffa, 0 0 1.6cqw #ffe27a; transform: none; filter: none; outline: none; }
   .hot:active { background: #00000022; }
-  #pickArea { position: absolute; left: 17.94%; top: 36.66%; width: 63.76%; height: 33.69%; background: #f6ead6; border-radius: 1.2cqw; display: grid; grid-template-columns: repeat(8, 1fr); gap: .5cqw; padding: .3cqw .25cqw; box-sizing: border-box; }
-  .pick { position: relative; border: .2cqw solid #e2b84a; border-radius: 1.1cqw; background: radial-gradient(ellipse at 50% 35%, #fffaf0, #f1e3c8 75%); padding: 0; margin: 0; cursor: pointer; box-shadow: 0 .2cqw .5cqw #b8860b33; transition: transform .2s, box-shadow .2s; }
-  .pick img { position: absolute; inset: 2% 0 0; width: 100%; height: 98%; object-fit: contain; object-position: 50% 100%; pointer-events: none; transition: transform .25s; }
-  .pick:hover { transform: translateY(-.3cqw); box-shadow: 0 .6cqw 1.2cqw #b8860b55; }
-  .pick:hover img, .pick.sel img { transform: scale(1.04); transform-origin: 50% 100%; }
-  .pick.sel { box-shadow: 0 0 0 .35cqw #3fd25a, 0 0 1.6cqw #3fd25a; }
-  .pick.sel::after { content: '✓ Selecionado'; position: absolute; left: 50%; bottom: 0; transform: translate(-50%, 35%); white-space: nowrap; background: linear-gradient(#2fbf4b, #158a2e); color: #fff; font-weight: 800; font-size: 1.05cqw; padding: .25cqw .8cqw; border-radius: 99cqw; border: .15cqw solid #fff; }
-  #mask1 { position: absolute; inset: 0; pointer-events: none; display: none; }
-  #mask1 i { position: absolute; }
-  #mask1 .m-frame { left: 17.6%; top: 36%; width: 12%; height: 34.7%; border: .95cqw solid #f6e3c6; border-radius: 1.3cqw; box-shadow: inset 0 0 0 .15cqw #f2cf6a; }
-  #mask1 .m-badge { left: 18.66%; top: 65.04%; width: 10.17%; height: 4.25%; background: #f6dfc0; border-bottom: .12cqw solid #e09a32; }
-  .art input { position: absolute; border: 0; outline: none; background: #fbefe2; color: #1e2f55; font: italic 600 1.75cqw "Segoe UI", system-ui, sans-serif; padding: 0 1cqw; border-radius: .6cqw; }
-  .art input::placeholder { color: #8d8d8d; font-weight: 400; }
-  .art input:focus { box-shadow: 0 0 0 .2cqw #2fbf4b; }
+  /* ---------- Prepare sua partida: nome e sala (o personagem é escolhido depois, no menu de personagens) ---------- */
+  #panel, #chars { background: radial-gradient(ellipse at 50% 38%, #1f7a3e 0%, #0e4a26 55%, #072a16 100%); font-family: Nunito, "Segoe UI", system-ui, sans-serif; color: #fff; }
+  #panel .blur { background-image: url(assets/capa.webp); opacity: .5; }
+  .pp-faces { position: absolute; left: 50%; top: 19.5%; transform: translateX(-50%); display: flex; }
+  .pp-faces img { width: 4.6cqw; height: 4.6cqw; margin: 0 .45cqw; border-radius: 50%; background: radial-gradient(circle at 50% 35%, #fffaf0, #f1e3c8 80%); box-shadow: 0 0 0 .22cqw #e2b84a, 0 .3cqw .7cqw #0006; animation: ppBob 2.4s ease-in-out infinite; }
+  @keyframes ppBob { 50% { transform: translateY(-.5cqw) } }
+  #panel .ppn { position: relative; width: min(100vw, calc(100vh * 16 / 9)); aspect-ratio: 16 / 9; container-type: inline-size; }
+  #panel .pp-top { position: absolute; left: 0; right: 0; top: 5%; text-align: center; }
+  #panel .pp-top img { height: 7cqw; filter: drop-shadow(0 .4cqw .8cqw #0007); }
+  #panel h2 { margin: .4cqw 0 0; font-size: 3.4cqw; font-weight: 900; color: #ffdf00; text-shadow: 0 .3cqw 0 #0b3d1c, 0 .5cqw 1.4cqw #0008; }
+  #panel .pp-top p { margin: .2cqw 0 0; font-size: 1.3cqw; font-weight: 700; opacity: .85; }
+  #btnBack { position: absolute; left: 1.6%; top: 3%; width: 4.4cqw; height: 4.4cqw; padding: 0; border-radius: 1.2cqw; font-size: 2cqw; background: #ffffff22; color: #fff; box-shadow: 0 0 0 .15cqw #fff6; }
+  .pp-name { position: absolute; left: 50%; top: 33%; transform: translateX(-50%); width: 44%; display: flex; align-items: center; gap: 1.2cqw; padding: .9cqw 1.2cqw; border-radius: 99cqw; background: #fff8ec; box-shadow: 0 0 0 .3cqw #e2b84a, 0 .8cqw 2cqw #0006; }
+  .pp-name label { flex: none; padding: .55cqw 1.3cqw; border-radius: 99cqw; background: linear-gradient(#1b3a7a, #0f2456); color: #fff; font-weight: 900; font-size: 1.4cqw; }
+  #panel .ppn input { flex: 1; min-width: 0; border: 0; outline: none; background: transparent; color: #17324d; font: 800 1.8cqw Nunito, "Segoe UI", system-ui, sans-serif; padding: .3cqw .6cqw; }
+  #panel .ppn input::placeholder { color: #9aa6b2; font-weight: 700; }
+  .pp-cards { position: absolute; left: 50%; top: 54%; transform: translateX(-50%); width: 64%; display: grid; grid-template-columns: 1fr 1fr; gap: 3cqw; }
+  .pp-card { position: relative; padding: 2.2cqw 2cqw 2cqw; border-radius: 2cqw; background: linear-gradient(#fffaf0, #f3e6c9); color: #17324d; text-align: center; box-shadow: 0 0 0 .3cqw #e2b84a, 0 1cqw 2.4cqw #0007; display: flex; flex-direction: column; align-items: center; gap: 1cqw; }
+  .pp-card .ico { width: 6cqw; height: 6cqw; margin-top: -4.6cqw; border-radius: 50%; display: grid; place-items: center; font-size: 3.2cqw; background: radial-gradient(circle at 40% 35%, #fff, #ffe27a); box-shadow: 0 0 0 .3cqw #e2b84a, 0 .5cqw 1cqw #0005; }
+  .pp-card h3 { margin: 0; font-size: 2cqw; font-weight: 900; color: #0f2456; }
+  .pp-card p { margin: 0; font-size: 1.2cqw; font-weight: 700; color: #5d7590; min-height: 3.4cqw; }
+  .pp-code { width: 100%; display: flex; padding: .6cqw 1cqw; border-radius: 99cqw; background: #fff; box-shadow: inset 0 0 0 .15cqw #d8c9a3; }
+  #panel .pp-code input { text-align: center; letter-spacing: .3cqw; text-transform: uppercase; font-size: 1.6cqw; }
+  .pp-card button { width: 100%; padding: 1cqw 0; border-radius: 99cqw; font-size: 1.8cqw; font-weight: 900; font-family: inherit; }
+  #btnCreate { background: linear-gradient(#ffe95c, #f5c400); color: #0b3d1c; box-shadow: 0 .35cqw 0 #b88f00, 0 .6cqw 1.2cqw #0004; }
+  #btnJoin { background: linear-gradient(#3fd25a, #158a2e); color: #fff; box-shadow: 0 .35cqw 0 #0b5a1c, 0 .6cqw 1.2cqw #0004; text-shadow: 0 .15cqw 0 #0005; }
+  .pp-foot { position: absolute; left: 0; right: 0; bottom: 4%; text-align: center; font-size: 1.15cqw; font-weight: 700; opacity: .75; }
   .art-msg { position: absolute; left: 50%; bottom: 2%; transform: translateX(-50%); display: none; padding: .8rem 1rem; border-radius: 10px; background: #ffe5e5; color: #8a1f1f; font-weight: 600; width: 60%; text-align: center; }
   /* janelas no estilo do painel */
   .mb-modal { position: fixed; inset: 0; z-index: 60; display: none; place-items: center; background: #04140dcc; backdrop-filter: blur(3px); padding: 1rem; }
@@ -79,6 +91,28 @@
   .codebox b { font-size: 1.7rem; letter-spacing: 4px; color: #ffe27a; margin: 0 .4rem; vertical-align: middle; }
   .codebox button { padding: .3rem .7rem; font-size: .85rem; vertical-align: middle; }
   .note2 { font-size: .86rem; color: #6a4f0f; background: #fff3c7; border: 1px solid #ecd27c; border-radius: 10px; padding: .55rem .75rem; margin-top: .8rem; }
+  /* ---------- sala: cada jogador é um cartão com o personagem ---------- */
+  .mb-box.room { width: min(900px, 96vw); font-family: Nunito, "Segoe UI", system-ui, sans-serif; }
+  .players { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: .8rem; margin: .9rem 0 .2rem; }
+  .pcard { position: relative; display: flex; flex-direction: column; align-items: center; gap: .35rem; padding: .5rem .5rem .6rem; border-radius: 18px; background: radial-gradient(ellipse at 50% 30%, #fffdf6, #f1e3c8 85%); border: 3px solid #e2b84a; box-shadow: 0 4px 10px #6b4a0a22; animation: pcIn .35s ease-out both; }
+  @keyframes pcIn { from { opacity: 0; transform: translateY(10px) scale(.96) } }
+  .pcard.me { border-color: #2fbf4b; box-shadow: 0 0 0 3px #3fd25a55, 0 4px 12px #0b5a1c33; }
+  .pcard .fig { width: 100%; height: 150px; object-fit: contain; object-position: 50% 100%; }
+  .pcard .fig.empty { visibility: hidden; }
+  .pcard .badge { position: absolute; left: .45rem; top: .45rem; z-index: 1; font-size: .72rem; font-weight: 900; padding: .12rem .55rem; border-radius: 99px; color: #fff; background: #1d7a3a; box-shadow: 0 2px 4px #0003; }
+  .pcard .badge.cpu { background: #5d7590; } .pcard .badge.net { background: #1565c0; } .pcard .badge.hum { background: #8e44ad; }
+  .pcard .rm { position: absolute; right: .35rem; top: .35rem; z-index: 1; width: 26px; height: 26px; padding: 0; border-radius: 50%; font-size: .8rem; line-height: 1; background: #fff; color: #8a1f1f; border: 1px solid #e3c6c6; box-shadow: 0 2px 4px #0002; }
+  .pcard .nm { display: flex; align-items: center; gap: .35rem; width: 100%; justify-content: center; font-weight: 900; font-size: 1.05rem; color: #17324d; min-height: 1.9rem; }
+  .pcard .nm i { flex: none; width: 12px; height: 12px; border-radius: 50%; box-shadow: 0 0 0 2px #fff, 0 1px 3px #0004; }
+  .pcard .ch { font-size: .82rem; font-weight: 800; color: #5d7590; margin-top: -.3rem; }
+  .pcard input, .pcard select { width: 100%; font: 700 .9rem Nunito, "Segoe UI", system-ui, sans-serif; padding: .32rem .5rem; border-radius: 10px; border: 1px solid #d8c9a3; background: #fff; color: #17324d; text-align: center; }
+  .pcard .two { display: grid; gap: .3rem; width: 100%; }
+  .pcard .two select { padding: .28rem .3rem; font-size: .85rem; }
+  .pcard .swap { width: 100%; padding: .35rem 0; border-radius: 99px; font-size: .85rem; font-weight: 900; background: linear-gradient(#ffe95c, #f5c400); color: #0b3d1c; box-shadow: 0 2px 0 #b88f00; }
+  .pcard.add { justify-content: center; min-height: 250px; cursor: pointer; border-style: dashed; background: #fffdf6aa; color: #1d7a3a; font-weight: 900; text-align: center; transition: transform .15s, background .15s; }
+  .pcard.add:hover { transform: translateY(-3px); background: #fff; }
+  .pcard.add b { display: grid; place-items: center; width: 54px; height: 54px; border-radius: 50%; font-size: 2rem; color: #fff; background: linear-gradient(#3fd25a, #158a2e); box-shadow: 0 3px 0 #0b5a1c; }
+  .pcard.wait { justify-content: center; min-height: 250px; border-style: dashed; color: #8d7a4f; font-weight: 800; font-size: .9rem; text-align: center; background: #fffdf6aa; }
 
   /* ---------- jogo em tela cheia: o tabuleiro ocupa tudo e o painel fica por cima ---------- */
   #game { display: none; position: fixed; inset: 0; overflow: hidden; background: #d8e6f0; --gold: #f4c542; --gold2: #b8860b; --navy: #18286a; --navy2: #0d1846; }
@@ -415,14 +449,26 @@
 <!-- ======= PAINEL: PREPARE SUA PARTIDA ======= -->
 <section id="panel" class="screen">
   <div class="blur"></div>
-  <div class="art">
-    <button class="hot" id="btnBack" style="left:1.5%;top:2.3%;width:5.4%;height:8.6%;border-radius:1.2cqw" aria-label="Voltar"></button>
-    <input id="nameIn" maxlength="14" placeholder="Digite seu nome" autocomplete="off" style="left:38.6%;top:24%;width:38.9%;height:4.5%">
-    <div id="mask1"><i class="m-frame"></i><i class="m-badge"></i></div>
-    <div id="pickArea"><button class="pick" data-i="0"><img alt=""></button><button class="pick" data-i="1"><img alt=""></button><button class="pick" data-i="2"><img alt=""></button><button class="pick" data-i="3"><img alt=""></button><button class="pick" data-i="4"><img alt=""></button><button class="pick" data-i="5"><img alt=""></button><button class="pick" data-i="6"><img alt=""></button><button class="pick" data-i="7"><img alt=""></button></div>
-    <button class="hot" id="btnCreate" style="left:20.6%;top:84%;width:26.9%;height:9%" aria-label="Criar sala"></button>
-    <input id="codeIn" maxlength="8" placeholder="Digite o código" autocomplete="off" style="left:53.8%;top:81.4%;width:24.2%;height:4.5%">
-    <button class="hot" id="btnJoin" style="left:53.4%;top:87.4%;width:25.1%;height:7%" aria-label="Entrar na sala"></button>
+  <div class="ppn">
+    <button id="btnBack" aria-label="Voltar">←</button>
+    <div class="pp-top"><h2>Prepare sua partida</h2><p>Digite seu nome e escolha: criar uma sala ou entrar na de alguém</p></div>
+    <div class="pp-faces" id="ppFaces"></div>
+    <div class="pp-name"><label for="nameIn">Seu nome</label><input id="nameIn" maxlength="14" placeholder="Digite seu nome" autocomplete="off"></div>
+    <div class="pp-cards">
+      <div class="pp-card">
+        <div class="ico">🎲</div>
+        <h3>Criar jogo</h3>
+        <p>Abra uma sala, convide seus amigos ou jogue contra o computador.</p>
+        <button id="btnCreate">Criar sala</button>
+      </div>
+      <div class="pp-card">
+        <div class="ico">🔑</div>
+        <h3>Entrar em uma sala</h3>
+        <div class="pp-code"><input id="codeIn" maxlength="8" placeholder="Código da sala" autocomplete="off"></div>
+        <button id="btnJoin">Entrar na sala</button>
+      </div>
+    </div>
+    <div class="pp-foot">Depois você escolhe o seu personagem</div>
   </div>
 </section>
 
@@ -488,17 +534,16 @@
   <button class="big" data-close>Salvar</button>
 </div></div>
 
-<div class="mb-modal" id="mRoom"><div class="mb-box">
+<div class="mb-modal" id="mRoom"><div class="mb-box room">
   <button class="x" data-close>✕</button>
   <h2>Sua sala</h2>
   <div class="codebox" id="roomCodeBox">⏳ Abrindo a sala online…</div>
-  <div id="roomList"></div>
-  <button class="ghost" id="addP" style="width:100%;margin-top:.3rem">➕ Adicionar jogador neste aparelho</button>
+  <div id="roomList" class="players"></div>
   <div class="note2">Passe o <b>código da sala</b> para seus amigos: eles abrem o jogo, tocam em Jogar, digitam o código e entram na sala. Você também pode adicionar o computador ou pessoas que vão jogar neste aparelho. Máximo de 6 jogadores.</div>
   <button class="big" id="roomStart">🎲 Começar partida</button>
 </div></div>
 
-<div class="mb-modal" id="mWait"><div class="mb-box">
+<div class="mb-modal" id="mWait"><div class="mb-box room">
   <button class="x" id="waitLeave">✕</button>
   <h2>Sala <span id="waitCode"></span></h2>
   <div id="waitList"></div>
@@ -2797,7 +2842,7 @@ function chooseProp(question, list, label, okText, skipText, who = players[turn]
 // ================== CATÁLOGO DE IMÓVEIS ==================
 // fotos 3D de cada estabelecimento e do rosto de cada personagem, geradas uma vez num renderizador separado
 const thumbs = {}, avatars = [], fulls = [];
-function fillPicks() { document.querySelectorAll(".pick").forEach(el => { const k = +el.dataset.i, im = el.querySelector("img"); if (fulls[k] && im.src !== fulls[k]) im.src = fulls[k]; el.title = PIECES[k].name; el.setAttribute("aria-label", PIECES[k].name); }); renderCharRow(); }
+function fillPicks() { renderCharRow(); }
 function makeThumbs() {
   if (avatars.length) return;
   const r = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
@@ -3090,7 +3135,7 @@ function clientOnData(m) {
 }
 function renderWait() {
   $('#waitCode').textContent = net.code;
-  $('#waitList').innerHTML = roster.map(r => `<div class="rrow"><span class="dot" style="background:${PIECES[r.piece].color}">${esc((r.name || '?')[0]).toUpperCase()}</span><b style="flex:1">${esc(r.name)}</b><span class="tag">${r.cpu ? '🤖 computador' : r.owner === net.id ? 'você · ' + esc(PIECES[r.piece].name) : '🌐 ' + esc(PIECES[r.piece].name)}</span></div>`).join('');
+  $('#waitList').innerHTML = '<div class="players">' + roster.map(r => `<div class="pcard${r.owner === net.id && !r.cpu ? ' me' : ''}"><span class="badge${r.cpu ? ' cpu' : r.owner === net.id ? '' : ' net'}">${r.cpu ? '🤖 Computador' : r.owner === net.id ? '⭐ Você' : '🌐 Online'}</span>${pcFig(r.piece)}${pcName(r)}</div>`).join('') + '</div>';
   $('#waitMsg').textContent = 'Conectado! Aguardando o anfitrião começar a partida…';
 }
 
@@ -4550,16 +4595,10 @@ const openModal = id => $('#' + id).classList.add('on');
 const closeModals = () => document.querySelectorAll('.mb-modal').forEach(m => m.classList.remove('on'));
 document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', closeModals));
 document.querySelectorAll('.mb-modal').forEach(m => m.addEventListener('click', e => { if (e.target === m && m.id !== 'mWait' && m.id !== 'mRoom' && m.id !== 'mShop') closeModals(); }));
-$('#btnPlay').onclick = () => { sfx.card(); openChars(); };
+$('#btnPlay').onclick = () => { sfx.card(); show('panel'); setTimeout(() => $('#nameIn').focus(), 60); };
 $('#btnHow').onclick = () => openModal('mHow');
 $('#btnCfg').onclick = () => openModal('mCfg');
-$('#btnBack').onclick = () => openChars();
-function renderPicks() {
-  document.querySelectorAll('.pick').forEach(el => el.classList.toggle('sel', +el.dataset.i === myPiece));
-  $('#mask1').style.display = myPiece === 0 ? 'none' : 'block'; // esconde a seleção desenhada na arte
-}
-document.querySelectorAll('.pick').forEach(el => el.onclick = () => { myPiece = +el.dataset.i; renderPicks(); sfx.hop(); });
-renderPicks();
+$('#btnBack').onclick = () => show('cover');
 // ---------- menu de escolha de personagens: o escolhido gira em 3D no pedestal ----------
 // O 3D do menu só existe enquanto a tela está aberta (o Chrome limita quantos 3D podem ficar abertos).
 const CHAR_INFO = [
@@ -4618,7 +4657,7 @@ function cmChar(k) {
 }
 function cmSelect(k, dir = 0) {
   k = (k + PIECES.length) % PIECES.length;
-  myPiece = k; renderPicks();
+  myPiece = k;
   if (cm.k !== k && cm.sc) {
     if (cm.ch) cm.sc.remove(cm.ch);
     cm.ch = cmChar(k); cm.sc.add(cm.ch); cm.k = k;
@@ -4638,9 +4677,14 @@ function renderCharRow() {
     row.innerHTML = PIECES.map((p, k) => '<button class="cm-t" data-i="' + k + '" aria-label="' + p.name + '"><img alt=""><span>' + p.name + '</span></button>').join('');
     row.querySelectorAll('.cm-t').forEach(el => el.onclick = () => { const k = +el.dataset.i; if (k !== myPiece) { sfx.hop(); cmSelect(k, k > myPiece ? 1 : -1); } });
   }
+  const faces = $('#ppFaces');   // rostos dos 8 na tela "Prepare sua partida"
+  if (!faces.children.length) faces.innerHTML = PIECES.map((p, k) => '<img alt="" title="' + p.name + '" style="animation-delay:' + (k * -.3) + 's">').join('');
+  faces.querySelectorAll('img').forEach((im, k) => { if (avatars[k] && im.src !== avatars[k]) im.src = avatars[k]; });
   row.querySelectorAll('.cm-t').forEach(el => { const k = +el.dataset.i, im = el.querySelector('img'); if (avatars[k] && im.src !== avatars[k]) im.src = avatars[k]; el.classList.toggle('sel', k === myPiece); });
 }
-function openChars() {
+// abre depois de "Criar sala" ou "Entrar na sala": next é o que acontece ao confirmar o personagem
+function openChars(next = null, label = 'Confirmar ✓', back = null) {
+  cm.next = next; cm.back = back; $('#cmOk').textContent = label;
   show('chars'); cm.on = true; cmOpenRen(); renderCharRow();
   cm.k = -1; cmSelect(myPiece);
 }
@@ -4678,8 +4722,8 @@ function charMenuTick(dt, t) {
   st.addEventListener('pointerup', up); st.addEventListener('pointercancel', up);
   $('#cmPrev').onclick = () => { sfx.hop(); cmSelect(myPiece - 1, -1); };
   $('#cmNext').onclick = () => { sfx.hop(); cmSelect(myPiece + 1, 1); };
-  $('#cmBack').onclick = () => closeChars('cover');
-  $('#cmOk').onclick = () => { sfx.card(); closeChars('panel'); setTimeout(() => $('#nameIn').focus(), 60); };
+  $('#cmBack').onclick = () => { const b = cm.back; cm.next = cm.back = null; closeChars('panel'); if (b) b(); };
+  $('#cmOk').onclick = () => { sfx.card(); const go = cm.next; cm.next = cm.back = null; closeChars('panel'); if (go) go(); };
   addEventListener('resize', cmResize);
   addEventListener('keydown', e => {
     if (!cm.on) return;
@@ -4691,22 +4735,37 @@ cmReady = true; renderCharRow();
 const nextFree = () => PIECES.findIndex((p, k) => !roster.some(r => r.piece === k));
 function addOpponent() { const k = nextFree(); if (k >= 0 && roster.length < MAX_PLAYERS) roster.push({ name: PIECES[k].name, piece: k, cpu: true, owner: net.id }); }
 const isRemote = r => !r.cpu && r.owner && r.owner !== net.id;
+// cartão de um jogador na sala: o personagem no pedestal, o nome e o tipo de jogador
+const pcFig = k => `<img class="fig${fulls[k] ? '' : ' empty'}" src="${fulls[k] || ''}" alt="">`;
+const pcName = r => `<div class="nm"><i style="background:${PIECES[r.piece].color}"></i>${esc(r.name || PIECES[r.piece].name)}</div><div class="ch">${esc(PIECES[r.piece].name)}</div>`;
 function renderRoom() {
   $('#roomCodeBox').innerHTML = net.host && net.code
     ? `Código da sala: <b id="roomCode">${net.code}</b> <button class="ghost" id="copyCode">Copiar</button>`
     : net.host ? '⏳ Abrindo a sala online…' : '⚠️ Sala online indisponível agora: dá para jogar neste aparelho.';
   const cc = $('#copyCode'); if (cc) cc.onclick = () => { navigator.clipboard?.writeText(net.code); cc.textContent = 'Copiado!'; };
-  $('#roomList').innerHTML = roster.map((r, k) => `<div class="rrow">
-    <span class="dot" style="background:${PIECES[r.piece].color}">${esc((r.name || '?')[0]).toUpperCase()}</span>
-    ${k === 0 ? `<b style="flex:1">${esc(r.name)}</b><span class="tag">você · ${esc(PIECES[r.piece].name)}</span>`
-    : isRemote(r) ? `<b style="flex:1">${esc(r.name)}</b><span class="tag">🌐 online · ${esc(PIECES[r.piece].name)}</span><button class="no rm" data-rm="${k}" title="Remover">✕</button>` : `
-    <input data-k="${k}" maxlength="14" value="${esc(r.name)}">
-    <select data-k="${k}" data-f="piece">${PIECES.map((p, i) => i === r.piece || !roster.some(x => x.piece === i) ? `<option value="${i}" ${i === r.piece ? 'selected' : ''}>${esc(p.name)}</option>` : '').join('')}</select>
-    <select data-k="${k}" data-f="cpu"><option value="c" ${r.cpu ? 'selected' : ''}>Computador</option><option value="h" ${r.cpu ? '' : 'selected'}>Humano</option></select>
-    <button class="no rm" data-rm="${k}" title="Remover">✕</button>`}
-  </div>`).join('');
-  $('#addP').disabled = roster.length >= MAX_PLAYERS;
+  const cards = roster.map((r, k) => {
+    if (k === 0) return `<div class="pcard me"><span class="badge">⭐ Você</span>${pcFig(r.piece)}${pcName(r)}<button class="swap" data-swap>Trocar personagem</button></div>`;
+    const rm = `<button class="rm" data-rm="${k}" title="Remover">✕</button>`;
+    if (isRemote(r)) return `<div class="pcard"><span class="badge net">🌐 Online</span>${rm}${pcFig(r.piece)}${pcName(r)}</div>`;
+    return `<div class="pcard"><span class="badge ${r.cpu ? 'cpu' : 'hum'}">${r.cpu ? '🤖 Computador' : '🎮 Neste aparelho'}</span>${rm}${pcFig(r.piece)}
+      <input data-k="${k}" maxlength="14" value="${esc(r.name)}" aria-label="Nome">
+      <div class="two"><select data-k="${k}" data-f="piece" aria-label="Personagem">${PIECES.map((p, i) => i === r.piece || !roster.some(x => x.piece === i) ? `<option value="${i}" ${i === r.piece ? 'selected' : ''}>${esc(p.name)}</option>` : '').join('')}</select>
+      <select data-k="${k}" data-f="cpu" aria-label="Quem joga"><option value="c" ${r.cpu ? 'selected' : ''}>Computador</option><option value="h" ${r.cpu ? '' : 'selected'}>Humano</option></select></div></div>`;
+  });
+  if (roster.length < MAX_PLAYERS) cards.push(`<div class="pcard add" data-add role="button" tabindex="0"><b>+</b>Adicionar jogador<small style="font-weight:700;color:#5d7590">computador ou alguém neste aparelho</small></div>`);
+  $('#roomList').innerHTML = cards.join('');
   $('#roomStart').disabled = roster.length < 2;
+}
+// trocar o seu personagem sem sair da sala: abre o menu de personagens e volta para a sala
+function swapMine() {
+  closeModals();
+  openChars(() => {
+    const old = roster[0].piece, k = myPiece, o = roster.findIndex((x, i) => i > 0 && x.piece === k);
+    if (o > 0 && isRemote(roster[o])) { myPiece = old; openModal('mRoom'); renderRoom(); return; }   // já é de alguém online
+    if (o > 0) { const q = roster[o], was = PIECES[q.piece].name; q.piece = old; if (q.name === was) q.name = PIECES[old].name; }
+    if (roster[0].name === PIECES[old].name) roster[0].name = PIECES[k].name;
+    roster[0].piece = k; openModal('mRoom'); roomChanged();
+  }, 'Voltar para a sala ✓', () => { myPiece = roster[0].piece; openModal('mRoom'); });
 }
 const roomChanged = () => { renderRoom(); if (net.host) broadcast(lobbyMsg()); };
 $('#roomList').addEventListener('input', e => { const k = +e.target.dataset.k; if (e.target.tagName === 'INPUT') roster[k].name = e.target.value; });
@@ -4718,18 +4777,21 @@ $('#roomList').addEventListener('change', e => {
   roomChanged();
 });
 $('#roomList').addEventListener('click', e => {
+  if (e.target.closest('[data-add]')) { addOpponent(); roomChanged(); return; }
+  if (e.target.closest('[data-swap]')) { swapMine(); return; }
   const k = e.target.dataset.rm; if (k == null) return;
   const r = roster[+k];
   if (isRemote(r)) { const c = net.conns.find(x => x.peer === r.owner); if (c) { c.send({ t: 'full', why: 'O anfitrião removeu você da sala.' }); setTimeout(() => c.close(), 300); } }
   roster.splice(+k, 1); roomChanged();
 });
-$('#addP').onclick = () => { addOpponent(); roomChanged(); };
 const myName = () => $('#nameIn').value.trim() || PIECES[myPiece].name;
-$('#btnCreate').onclick = async () => {
+// Criar sala e Entrar na sala abrem o menu de personagens; a sala abre depois do Confirmar
+$('#btnCreate').onclick = () => { sfx.card(); openChars(createRoom, 'Criar sala ✓'); };
+async function createRoom() {
   netLeave();
   roster = [{ name: myName(), piece: myPiece, cpu: false, owner: null }];
   addOpponent();
-  sfx.card(); renderRoom(); openModal('mRoom');
+  renderRoom(); openModal('mRoom');
   net.host = true; renderRoom();
   try {
     await hostRoom();
@@ -4739,9 +4801,12 @@ $('#btnCreate').onclick = async () => {
 };
 // fechar a sala
 $('#mRoom .x').addEventListener('click', () => netLeave());
-$('#btnJoin').onclick = async () => {
+$('#btnJoin').onclick = () => {
   const code = $('#codeIn').value.trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
   if (code.length < 4) { $('#codeIn').focus(); $('#codeIn').placeholder = 'Digite o código da sala'; return; }
+  sfx.card(); openChars(() => joinCode(code), 'Entrar na sala ✓');
+};
+async function joinCode(code) {
   netLeave(); roster = [];
   $('#waitCode').textContent = code; $('#waitList').innerHTML = ''; $('#waitMsg').textContent = 'Conectando à sala…';
   openModal('mWait');
