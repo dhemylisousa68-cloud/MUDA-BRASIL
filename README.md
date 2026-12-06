@@ -4,7 +4,7 @@ Jogo de tabuleiro de negócios em 3D, feito para o navegador. É para 2 a 6 joga
 
 > **Online:** as salas usam o Supabase Realtime (as mensagens passam pelo servidor do Supabase), então funcionam com cada jogador numa rede diferente. A URL e a chave pública do projeto ficam em `SUPA_URL` / `SUPA_KEY` no `index.html`; se ficarem vazias, o jogo volta a usar o PeerJS (WebRTC direto).
 
-- Tabuleiro 3D em forma de cidade: 75 casas num retângulo de cantos arredondados, com uma praça no meio (bandeira, chafarizes, bancos e árvores) e uma faixa de terrenos em volta. A câmera pode girar e dar zoom.
+- Tabuleiro 3D em forma de cidade: 77 casas num retângulo de cantos arredondados, com uma praça no meio (bandeira, chafarizes, bancos e árvores) e uma faixa de terrenos em volta. A câmera automática acompanha o jogador da vez, vai para os dados quando eles rolam e segue quem está andando (a roda do mouse dá zoom); em Configurações dá para usar a câmera livre.
 - **Cada imóvel comprado aparece no tabuleiro:** são 25 estabelecimentos 3D diferentes (floricultura com vasos, pet shop com cachorro, hamburgueria com um hambúrguer gigante, hotel com piscina, shopping com cúpula…), com a bandeira do dono. A câmera vai até o terreno, e o prédio cresce a cada estrela.
 - **Personagens em 3D**: seis personagens modelados em 3D low-poly no estilo do "Personagem 01 · versão 2" (Ana, Tonho, Beto, Lucas, Marcos e Júlio), com quadris, joelhos, ombros e cotovelos articulados. Andam pelo tabuleiro com passos de verdade, olham em volta e respiram quando estão parados, erguem os braços ao comemorar e caem quando vão à falência. Os rostos dos cartões são fotos dos próprios modelos.
 - **Carta 3D animada** em 4 etapas: a carta vem até a câmera, gira e revela a frente com um brilho, causa um impacto de raios e faíscas, e o painel com o efeito aparece ao lado.
@@ -36,8 +36,9 @@ A conexão é direta entre os aparelhos (WebRTC, pela biblioteca [PeerJS](https:
 | 🟣 Caro | Supermercado 1.600 → 350 · Pizzaria 1.700 → 380 · Restaurante 1.800 → 400 · Loja de eletrônicos 2.000 → 450 · Clínica particular 2.200 → 500 · Laboratório 2.400 → 540 |
 | 🟡 Premium | Concessionária 2.600 → 600 · Hotel de luxo 3.000 → 700 · Resort 3.200 → 750 · Empresa de tecnologia 3.400 → 800 · Empresa de investimentos 3.800 → 900 · Shopping center 4.200 → 1.000 · Construtora 4.400 → 1.050 · Imobiliária 4.600 → 1.100 |
 
-- **⭐ Estrelas:** cada estrela soma 50% do aluguel base, até 3 estrelas. Estrelas vêm de cartas Muda Brasil ou podem ser compradas no fim do turno, mas só por quem tem 4 imóveis ou mais e pelo menos R$ 10.000 na conta (vale para cada estrela). Não é preciso completar um grupo, e não existe aluguel dobrado por grupo.
-- **12 casas especiais:**
+- **⭐ Estrelas:** cada estrela soma 50% do aluguel base, até 3 estrelas. Estrelas vêm de cartas Muda Brasil ou podem ser compradas quando o jogador para no próprio imóvel, mas só por quem tem 4 imóveis ou mais e pelo menos R$ 10.000 na conta (vale para cada estrela). Não é preciso completar um grupo, e não existe aluguel dobrado por grupo.
+- **14 casas especiais:**
+  - 🚔 Cadeia e 🚓 Vá para a cadeia: quem cai em "Vá para a cadeia" vai preso e fica 2 rodadas sem jogar, ou paga R$ 300 de fiança (ao Fundo Brasil) no começo da vez para jogar. Quem só para na Cadeia está visitando.
   - 💸 Impostos (R$ 400), 🛡️ Previdência (R$ 200), ⛽ Posto de combustível (R$ 200), 📶 Internet e Telefonia (R$ 150) e 🚌 Transporte (R$ 150) mandam o dinheiro para o 💰 **Fundo Brasil**. Quem cair na 🍀 Lotérica leva o Fundo.
   - 🏦 Banco dá R$ 300 de rendimento.
   - ✈️ Agência de turismo leva o jogador 3 casas à frente.
@@ -62,7 +63,7 @@ A conexão é direta entre os aparelhos (WebRTC, pela biblioteca [PeerJS](https:
   - 8 de risco: vendedor de ovo, vidente, mala misteriosa, dinheiro ou patrimônio, investimento duvidoso, botão vermelho, proposta indecente e informação privilegiada.
   - 8 raras (uma de cada): o mundo girou, crise mundial, golpe de mestre, Operação Federal, herdeiro secreto, vingança, imperador e carta reversa.
   - Golpe de mestre, Vingança e Carta reversa ficam guardadas com o jogador e valem uma única vez.
-  - Nas despesas com estabelecimentos, o dinheiro vai ao dono. Se não houver dono, vai ao banco. Se o estabelecimento for seu, você paga metade ao banco.
+  - Nas despesas com estabelecimentos, o dinheiro vai ao dono. Se não houver dono, não paga nada. Se o estabelecimento for seu, você paga metade ao banco.
   - Nenhuma carta elimina um jogador nos primeiros 60 minutos.
 - **Duração:** 90 minutos por padrão (dá para escolher 60, 45 ou 20). Quando o tempo acaba, a rodada em andamento termina.
 - **🏦 Hipoteca e proteção:** sem dinheiro para pagar, o jogador escolhe quais imóveis hipotecar (o computador hipoteca do mais barato ao mais caro). O banco paga metade do valor do imóvel (com estrelas); o imóvel continua do jogador, com uma placa vermelha "HIPOTECADO", mas não cobra aluguel. No fim de cada turno dá para recuperar pagando o valor recebido + 10%. O patrimônio desconta o que se deve ao banco. Se mesmo com tudo hipotecado faltar dinheiro: nos primeiros 2/3 da partida (60 dos 90 minutos), o jogador escolhe um imóvel para entregar, tem as dívidas quitadas e fica com R$ 800; depois disso, a falência elimina. A partida termina antes do tempo se sobrar só um jogador.
@@ -87,7 +88,7 @@ Tudo fica no começo do `<script type="module">` em `index.html`:
 
 - `START_MONEY`, `PASS_BONUS`, `RECOVERY_MONEY`: valores de dinheiro.
 - `STAR_BONUS`, `STAR_COST`, `MAX_STARS`: regras das estrelas.
-- `SPACES`: as 75 casas (nome, tipo, categoria, preço, aluguel). O formato do caminho fica em `PATH`/`pathAt()`, e os objetos das casas especiais em `PROPS`.
+- `SPACES`: as 77 casas (nome, tipo, categoria, preço, aluguel). O formato do caminho fica em `PATH`/`pathAt()`, e os objetos das casas especiais em `PROPS`.
 - `CARDS`: as 50 cartas (categoria, título, texto e efeito).
 - `PIECES`: nome, cor e modelo (`build`) de cada personagem; os modelos ficam em `buildPerson()`, com a pose de caminhada em `setPose()`.
 - `BIZ`: o modelo 3D de cada estabelecimento.

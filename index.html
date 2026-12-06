@@ -382,10 +382,10 @@
   <h2>Como jogar</h2>
   <ul class="rules">
     <li>De 2 a 6 jogadores. Todos começam com <b>R$ 5.000</b>, e cada volta pela 🏁 Largada rende <b>R$ 800</b>.</li>
-    <li>O tabuleiro tem 75 casas. São 25 imóveis: baratos, intermediários, caros e premium. Caiu num imóvel livre? Pode comprar, e o estabelecimento aparece em 3D no seu terreno. Se ele for de outro jogador, você paga aluguel.</li>
-    <li>⭐ <b>Estrelas:</b> cada uma soma 50% ao aluguel, até o máximo de 3. Ganhe estrelas com cartas Muda Brasil ou compre no fim do seu turno, mas só depois de ter <b>4 imóveis</b> e com pelo menos <b>R$ 10.000</b> na conta para cada estrela.</li>
+    <li>O tabuleiro tem 77 casas. São 25 imóveis: baratos, intermediários, caros e premium. Caiu num imóvel livre? Pode comprar, e o estabelecimento aparece em 3D no seu terreno. Se ele for de outro jogador, você paga aluguel.</li>
+    <li>⭐ <b>Estrelas:</b> cada uma soma 50% ao aluguel, até o máximo de 3. Ganhe estrelas com cartas Muda Brasil ou compre quando <b>parar no seu próprio imóvel</b>, mas só depois de ter <b>4 imóveis</b> e com pelo menos <b>R$ 10.000</b> na conta para cada estrela.</li>
     <li>🔄 São 50 cartas 3D: clássicas, de caos, de estabelecimentos, de risco e raras. Nenhuma carta elimina nos primeiros 60 minutos. Elas saem nas casas ❓ Evento e ✉️ Correios. 💸 Impostos, Previdência, Posto, Internet e Transporte vão para o Fundo Brasil, e quem cair na 🍀 Lotérica leva tudo.</li>
-    <li>🏦 O Banco paga R$ 300, a ✈️ Agência de turismo leva você 3 casas à frente, 🎬 Cinema e 🎡 Parque são descanso e a 🎒 Escola particular faz perder uma rodada. Dados iguais dão jogada extra.</li>
+    <li>🏦 O Banco paga R$ 300, a ✈️ Agência de turismo leva você 3 casas à frente, 🎬 Cinema e 🎡 Parque são descanso e a 🎒 Escola particular faz perder uma rodada. Quem cai em 🚓 <b>Vá para a cadeia</b> vai preso para a 🚔 <b>Cadeia</b>: fica 2 rodadas sem jogar ou paga R$ 300 de fiança (quem só para na Cadeia está visitando). Dados iguais dão jogada extra.</li>
     <li>🎨 <b>Pegadinhas:</b> são 24 casas coloridas, 3 de cada cor. Cada cor tem um evento especial; quando ele não está disponível, a casa sorteia uma pegadinha comum da mesma cor:
       🟢 <b>Ladrão</b> (depois de 3 voltas): o caça-níquel sorteia quem será roubado e 3 dados dizem quanto, R$ 50 por ponto ·
       🟠 <b>Pensão surpresa</b> (a partir da 2ª volta): “Quem é o pai?”, e o sorteado paga R$ 300 nas próximas 3 passagens pela Largada ·
@@ -397,7 +397,7 @@
       🔴 <b>Despesas</b>: impostos, multas, fiscalização e acidentes.</li>
     <li>🛟 Nos primeiros 2/3 da partida ninguém é eliminado: 🏦 Sem dinheiro para pagar? Você escolhe quais imóveis <b>hipotecar</b>: o banco paga metade do valor, o imóvel continua seu, mas não cobra aluguel até você recuperar no fim de um turno (pagando o valor recebido + 10%). Se mesmo com tudo hipotecado faltar dinheiro: nos primeiros 2/3 da partida você entrega um imóvel, tem as dívidas quitadas e fica com R$ 800; depois disso, vai à falência e sai do jogo.</li>
     <li>⏱️ Quando o tempo acaba (90 minutos por padrão), a rodada em andamento termina e vence o maior patrimônio, já descontadas as dívidas. O botão 🏁 encerra a partida quando vocês quiserem (online, só o anfitrião) e mostra o ranking.</li>
-    <li>🖱️ Arraste para girar a câmera, use a roda do mouse para zoom e aperte <b>Espaço</b> para rolar os dados.</li>
+    <li>🎥 A câmera acompanha sozinha o jogador da vez, os dados e quem está andando (use a roda do mouse para zoom; em Configurações dá para deixar a câmera livre) e aperte <b>Espaço</b> para rolar os dados.</li>
   </ul>
   <button class="big" data-close>Entendi</button>
 </div></div>
@@ -416,7 +416,7 @@
     <strong>Som</strong>
     <select id="cfgSound"><option value="1">Ligado</option><option value="0">Desligado</option></select>
     <strong>Câmera</strong>
-    <select id="cfgCam"><option value="1">Seguir o jogador da vez</option><option value="0">Livre</option></select>
+    <select id="cfgCam"><option value="1">Automática (segue o jogador e os dados)</option><option value="0">Livre (arrastar para girar)</option></select>
     <strong>Tela</strong>
     <button class="ghost" id="cfgFs">⛶ Tela cheia</button>
   </div>
@@ -529,11 +529,11 @@
     <label for="gSound">Som</label>
     <select id="gSound"><option value="1">Ligado</option><option value="0">Desligado</option></select>
     <label for="gCam">Câmera</label>
-    <select id="gCam"><option value="1">Seguir o jogador da vez</option><option value="0">Livre</option></select>
+    <select id="gCam"><option value="1">Automática (segue o jogador e os dados)</option><option value="0">Livre (arrastar para girar)</option></select>
     <label>Tela</label>
     <button class="ghost" id="gFs">⛶ Tela cheia</button>
   </div>
-  <div class="note2">🖱️ Arraste para girar o tabuleiro, use a roda do mouse (ou os botões ＋ e －) para o zoom e passe o mouse nas casas para ver os detalhes.</div>
+  <div class="note2">🎥 Com a câmera automática, ela acompanha o jogador da vez, os dados e quem está andando; use a roda do mouse (ou os botões ＋ e －) para o zoom. Na câmera livre, arraste para girar. Passe o mouse nas casas para ver os detalhes.</div>
   <button class="big" id="newBtn">🏁 Sair e começar nova partida</button>
 </div></div>
 
@@ -597,13 +597,14 @@ const CATS = [
 const P = (n, g, price, rent) => ({ t: 'prop', n, g, price, rent });
 const EV = () => ({ t: 'card', n: 'Evento', ico: '❓' });
 const TR = () => ({ t: 'trick', n: 'Pegadinha', ico: '🃏' });   // casas de pegadinha: a cor (sp.c) é sorteada logo abaixo
-// 75 casas: Largada, 25 imóveis, 12 casas especiais, 7 eventos e 30 pegadinhas (a ordem segue a arte do tabuleiro)
+// 77 casas: Largada, 25 imóveis, 14 casas especiais (com a Cadeia e o Vá para a cadeia), Eventos e pegadinhas (a ordem segue a arte do tabuleiro)
 const SPACES = [
   { t: 'start', n: 'Largada', ico: '🏁' },
   { t: 'fair', n: 'Banco', ico: '🏦', amt: 300 }, TR(),
   { t: 'tax', n: 'Posto de combustível', ico: '⛽', amt: 200 },
   { t: 'rest', n: 'Parque', ico: '🎡' }, TR(),
   { t: 'rest', n: 'Cinema', ico: '🎬' },
+  { t: 'jail', n: 'Cadeia', ico: '🚔' },
   { t: 'tax', n: 'Internet e Telefonia', ico: '📶', amt: 150 }, TR(),
   EV(), P('Universidade', 1, 1500, 330), TR(), EV(),
   { t: 'tax', n: 'Previdência', ico: '🛡️', amt: 200 },
@@ -613,7 +614,7 @@ const SPACES = [
   P('Salão de beleza', 0, 700, 140), TR(), P('Pet shop', 0, 800, 160), TR(), P('Autoescola', 1, 900, 200), EV(),
   P('Oficina mecânica', 1, 1300, 280), TR(), P('Academia', 1, 1100, 240), TR(), P('Hamburgueria', 1, 1200, 260), TR(),
   P('Padaria', 1, 1000, 220), TR(), P('Restaurante', 2, 1800, 400), TR(), P('Pizzaria', 2, 1700, 380), TR(),
-  P('Supermercado', 2, 1600, 350), EV(), P('Loja de eletrônicos', 2, 2000, 450), TR(), P('Clínica particular', 2, 2200, 500), TR(),
+  P('Supermercado', 2, 1600, 350), { t: 'gojail', n: 'Vá para a cadeia', ico: '🚓' }, EV(), P('Loja de eletrônicos', 2, 2000, 450), TR(), P('Clínica particular', 2, 2200, 500), TR(),
   P('Laboratório', 2, 2400, 540), TR(), P('Concessionária', 3, 2600, 600), TR(), P('Hotel de luxo', 3, 3000, 700), TR(),
   P('Resort', 3, 3200, 750), EV(), P('Empresa de tecnologia', 3, 3400, 800), TR(), P('Empresa de investimentos', 3, 3800, 900), TR(),
   P('Shopping center', 3, 4200, 1000), TR(), P('Construtora', 3, 4400, 1050), TR(), P('Imobiliária', 3, 4600, 1100), TR(),
@@ -643,8 +644,9 @@ const TRICK = {
   for (let k = cores.length - 1; k > 0; k--) { const j = Math.floor(r() * (k + 1)); [cores[k], cores[j]] = [cores[j], cores[k]]; }
   let k = 0; SPACES.forEach(s => { if (s.t === 'trick') s.c = cores[k++]; });
 }
-const N = SPACES.length; // 75
+const N = SPACES.length; // 77
 const JAM = SPACES.findIndex(s => s.t === 'jam');
+const JAIL = SPACES.findIndex(s => s.t === 'jail'), JAIL_BAIL = 300, JAIL_TURNS = 2;   // cadeia: 2 rodadas presas ou fiança de R$ 300
 const starCost = sp => Math.round(sp.price * STAR_COST);
 const rentOf = (sp, stars) => Math.round(sp.rent * (1 + STAR_BONUS * stars));
 const propIndex = name => SPACES.findIndex(s => s.n === name);
@@ -781,7 +783,7 @@ function tween(ms, fn, ease = t => t) {
 const easeOut = t => 1 - (1 - t) ** 3;
 const easeOutBack = t => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * (t - 1) ** 3 + c1 * (t - 1) ** 2; };
 
-// ================== TABULEIRO 3D (75 casas num retângulo de cantos arredondados) ==================
+// ================== TABULEIRO 3D (77 casas num retângulo de cantos arredondados) ==================
 // T: comprimento da casa ao longo do caminho · D: profundidade · LOT: distância do terreno até a casa
 const T = 2.6, D = 3, TOP = 0.17, LOT = 3.3, CHAR_S = 1.05;
 const PATH_L = N * T, BR = 6, BB = 19;                          // raio dos cantos e meia altura
@@ -881,7 +883,7 @@ SPACES.forEach((sp, i) => {
       g.font = 'bold 27px Segoe UI, sans-serif';
       const lines = wrap(g, sp.n.toUpperCase(), 236); lines.forEach((l, k) => g.fillText(l, w / 2, 210 + (k - (lines.length - 1) / 2) * 30));
       g.font = '700 25px Segoe UI, sans-serif'; g.fillStyle = '#4b6680';
-      const sub = { tax: fmt(sp.amt || 0), toll: fmt(sp.amt || 0), fair: '+' + fmt(sp.amt || 0), start: 'Receba ' + fmt(PASS_BONUS), trip: `Avance ${sp.amt} casas`, rest: 'Descanso', jam: 'Perde a vez', pot: 'Leve o Fundo', card: 'Tire uma carta' }[sp.t];
+      const sub = { tax: fmt(sp.amt || 0), toll: fmt(sp.amt || 0), fair: '+' + fmt(sp.amt || 0), start: 'Receba ' + fmt(PASS_BONUS), trip: `Avance ${sp.amt} casas`, rest: 'Descanso', jam: 'Perde a vez', pot: 'Leve o Fundo', card: 'Tire uma carta', jail: 'Só visitando', gojail: 'Vá preso!' }[sp.t];
       if (sub) g.fillText(sub, w / 2, 36);
     }
   });
@@ -1180,6 +1182,33 @@ const PROPS = {
     box(1.2, .5, .5, '#f9c400', 0, .38, 0, g); box(1.1, .2, .52, '#cfe8ff', 0, .5, 0, g); box(1.22, .05, .52, '#e65100', 0, .22, 0, g);
     [-.38, .38].forEach(x => [-.24, .24].forEach(z => { const w = cyl(.12, .12, .07, '#222222', 10, x, .12, z, g); w.rotation.x = Math.PI / 2; }));
     box(.05, .9, .05, '#90a4ae', -.75, .45, .25, g); box(.3, .3, .03, '#1e63c8', -.75, .95, .25, g);
+    placeProp(i, g);
+  },
+  // 🚔 cadeia: prédio cinza com grades e luz azul piscando
+  'Cadeia'(i) {
+    const g = new THREE.Group();
+    box(1.5, .95, .8, '#9aa3ad', 0, .475, 0, g); box(1.6, .12, .9, '#5f6b77', 0, 1.01, 0, g);
+    // grades e placa nos dois lados (frente para a praça e fundo para a câmera)
+    const signMat = new THREE.MeshStandardMaterial({ map: canvasTex(256, 64, (c, w) => { c.fillStyle = '#1e3a8a'; c.fillRect(0, 0, w, 64); c.fillStyle = '#fff'; c.font = '900 40px Segoe UI, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('CADEIA', w / 2, 34); }) });
+    [1, -1].forEach(s => {
+      box(1.0, .5, .04, '#2b2f36', 0, .5, .42 * s, g);
+      for (let k = 0; k < 6; k++) box(.04, .52, .05, '#cfd6dd', -.42 + k * .168, .5, .45 * s, g);
+      box(1.0, .04, .05, '#cfd6dd', 0, .76, .45 * s, g); box(1.0, .04, .05, '#cfd6dd', 0, .25, .45 * s, g);
+      const sign = new THREE.Mesh(new THREE.PlaneGeometry(.9, .22), signMat);
+      sign.position.set(0, .88, .41 * s); if (s < 0) sign.rotation.y = Math.PI; g.add(sign);
+    });
+    const lamp = cyl(.09, .09, .14, emis('#3b82f6', 1.2), 10, 0, 1.15, 0, g);
+    anims.push(t => { lamp.material.emissiveIntensity = Math.sin(t * 8) > 0 ? 1.6 : .1; });
+    placeProp(i, g);
+  },
+  // 🚓 vá para a cadeia: viatura com sirene
+  'Vá para a cadeia'(i) {
+    const g = new THREE.Group();
+    box(1.25, .34, .6, '#f5f7fa', 0, .3, 0, g); box(.7, .26, .56, '#1e3a8a', -.05, .58, 0, g);
+    box(1.27, .1, .62, '#1e3a8a', 0, .3, 0, g);
+    [-.4, .4].forEach(x => [-.28, .28].forEach(z => { const w = cyl(.13, .13, .08, '#222222', 10, x, .13, z, g); w.rotation.x = Math.PI / 2; }));
+    const r = box(.14, .08, .14, emis('#ef4444', 1.4), -.2, .76, 0, g), b = box(.14, .08, .14, emis('#3b82f6', 1.4), .1, .76, 0, g);
+    anims.push(t => { const on = Math.sin(t * 9) > 0; r.material.emissiveIntensity = on ? 1.8 : .1; b.material.emissiveIntensity = on ? .1 : 1.8; });
     placeProp(i, g);
   },
   'Lotérica'(i) {
@@ -2055,7 +2084,7 @@ function tileInfo(i) {
   } else s += {
     start: `\nGanhe ${fmt(PASS_BONUS)} a cada volta`, card: sp.n === 'Correios' ? '\nChegou correspondência: tire uma carta Muda Brasil' : '\nTire uma carta Muda Brasil', tax: `\nPague ${fmt(sp.amt || 0)} ao Fundo Brasil`,
     toll: `\nPague ${fmt(sp.amt || 0)} ao Fundo Brasil`, fair: `\nReceba ${fmt(sp.amt || 0)}`,
-    jam: '\nPerde a próxima rodada', pot: `\nLeve o Fundo Brasil: ${fmt(pot)}`, rest: '\nDescanso: nada acontece', trip: `\nAvance ${sp.amt} casas`, trick: sp.c ? `\n${TRICK[sp.c].ico} Casa ${sp.c}: ${TRICK[sp.c].nome}` : '',
+    jam: '\nPerde a próxima rodada', pot: `\nLeve o Fundo Brasil: ${fmt(pot)}`, rest: '\nDescanso: nada acontece', jail: `\nSó visitando. Quem é preso fica ${JAIL_TURNS} rodadas ou paga ${fmt(JAIL_BAIL)} de fiança`, gojail: '\nVai direto para a Cadeia', trip: `\nAvance ${sp.amt} casas`, trick: sp.c ? `\n${TRICK[sp.c].ico} Casa ${sp.c}: ${TRICK[sp.c].nome}` : '',
   }[sp.t];
   return s;
 }
@@ -2672,22 +2701,19 @@ const starable = p => owned(p).filter(i => props[i].stars < MAX_STARS);
 const propLabel = i => `${SPACES[i].n} · ${starsTxt(props[i].stars)} · aluguel ${fmt(rentOf(SPACES[i], props[i].stars))}`;
 // escolha automática do computador: o imóvel de maior aluguel
 const bestStarTarget = list => [...list].sort((a, b) => SPACES[b].rent - SPACES[a].rent)[0];
-// comprar estrela no fim do turno: só quem tem 4 imóveis ou mais e pelo menos R$ 10.000 na conta (vale para cada estrela)
+// ⭐ comprar estrela: quando para no próprio imóvel, só quem tem 4 imóveis ou mais e pelo menos R$ 10.000 na conta
 const canBuyStar = p => owned(p).length >= STAR_MIN_PROPS && p.money >= STAR_MIN_CASH;
-async function offerStarPurchase(p) {
-  if (!canBuyStar(p)) return;
-  const list = starable(p).filter(i => !props[i].mort && starCost(SPACES[i]) <= p.money);
-  if (!list.length) return;
-  let i;
-  if (p.cpu) {
-    i = bestStarTarget(list); await sleep(400);
-  } else {
-    i = await chooseProp(`⭐ Você tem ${owned(p).length} imóveis e ${fmt(p.money)} na conta: quer comprar uma estrela?`, list,
-      k => `${SPACES[k].n}: custa ${fmt(starCost(SPACES[k]))}, aluguel vai para ${fmt(rentOf(SPACES[k], props[k].stars + 1))}`,
-      'Comprar estrela', 'Agora não');
-    if (i < 0) return;
+async function offerStarPurchase(p, i) {
+  const st = props[i], sp = SPACES[i], cost = starCost(sp);
+  if (st.owner !== p.idx || st.mort || st.stars >= MAX_STARS) return;
+  if (!canBuyStar(p) || p.money < cost) {
+    log(`⭐ ${esc(p.name)} parou em ${sp.n}, mas para comprar estrela precisa de ${STAR_MIN_PROPS} imóveis e ${fmt(STAR_MIN_CASH)} na conta`);
+    return;
   }
-  const cost = starCost(SPACES[i]);
+  const buy = p.cpu ? (await sleep(400), true)
+    : (await ask(`⭐ ${esc(p.name)}, você parou em <b>${sp.n}</b>. Comprar uma estrela por ${fmt(cost)}? O aluguel vai de ${fmt(rentOf(sp, st.stars))} para ${fmt(rentOf(sp, st.stars + 1))}.`,
+      ['⭐ Comprar estrela', 'Agora não'], false, p)) === 0;
+  if (!buy) return log(`⭐ ${esc(p.name)} preferiu não comprar estrela em ${sp.n}`);
   p.money -= cost; floatText(p, '-' + fmt(cost), 'var(--bad)');
   await addStar(p, i, `comprou por ${fmt(cost)}`);
 }
@@ -2733,11 +2759,11 @@ async function passStart(p) {
 }
 async function moveSteps(p, n, dir = 1) { for (let k = 0; k < n; k++) await step(p, dir, 360); }
 async function goJam(p) {
-  banner('🚓 Fiscalização! Direto para a Burocracia!', '#1e40af'); sfx.siren();
-  p.pos = JAM; p.skip = 1;
+  banner(`🚓 ${p.name} vai direto para a Cadeia!`, "#1e40af"); sfx.siren();
+  p.pos = JAIL; p.jail = JAIL_TURNS;
   await walkTo(p, slotFor(p), 1400, 7, 2);
   settleOthers(p);
-  log(`📑 ${esc(p.name)} ficou preso na Burocracia (perde a próxima rodada)`);
+  log(`🚔 ${esc(p.name)} foi para a Cadeia: fica ${JAIL_TURNS} rodadas sem jogar ou paga ${fmt(JAIL_BAIL)} de fiança`);
 }
 
 // ================== CARTAS MUDA BRASIL: baralho de 50 cartas ==================
@@ -2752,10 +2778,10 @@ const ownerIs = (name, p) => props[propIndex(name)].owner === p.idx;
 const starredOf = p => owned(p).filter(i => props[i].stars > 0);
 const ownerLabel = k => `${players[props[k].owner].name}: ${propLabel(k)}`;
 
-// despesas em estabelecimentos: paga ao dono; sem dono, ao banco; se for seu, metade ao banco
+// despesas em estabelecimentos: paga ao dono; sem dono, não paga nada; se for seu, metade ao banco
 async function payEstablishment(p, name, amount, why) {
   const i = propIndex(name), st = props[i];
-  if (st.owner == null) await pay(p, amount, null, `${why}, ${name} sem dono`, CARD_PAY);
+  if (st.owner == null) { log(`🏪 ${esc(p.name)} não pagou nada: ${name} ainda não tem dono (${why})`); floatText(p, "sem dono: grátis", "var(--money)"); await sleep(500); }
   else if (st.owner === p.idx) await pay(p, Math.round(amount / 2), null, `${why}, metade, pois o estabelecimento é seu`, CARD_PAY);
   else await pay(p, amount, players[st.owner], `${why}, em ${name}`, CARD_PAY);
 }
@@ -3227,7 +3253,7 @@ async function resolve(p, dice) {
       flashCell(i);
       toast(`${esc(p.name)} caiu em ${sp.n}`, `Aluguel de ${fmt(rentOf(sp, st.stars))} para ${esc(players[st.owner].name)}`, thumbs[i] || '💸');
       await pay(p, rentOf(sp, st.stars), players[st.owner], `aluguel em ${sp.n}${st.stars ? ' ' + '⭐'.repeat(st.stars) : ''}`, { rent: true });
-    }
+    } else await offerStarPurchase(p, i);   // ⭐ parou no próprio imóvel: pode comprar estrela para ele
   } else if (sp.t === 'tax' || sp.t === 'toll') {
     await pay(p, sp.amt, 'pot', sp.n.toLowerCase());
   } else if (sp.t === 'maint') {
@@ -3250,8 +3276,10 @@ async function resolve(p, dice) {
     await sleep(600); await moveSteps(p, sp.amt); await resolve(p, dice);
   } else if (sp.t === 'trick') {
     await trickTile(p, sp.c);
-  } else if (sp.t === 'blitz') {
+  } else if (sp.t === 'blitz' || sp.t === 'gojail') {
     await goJam(p);
+  } else if (sp.t === 'jail') {
+    log(`🚔 ${esc(p.name)} está só visitando a Cadeia`);
   }
 }
 async function celebrate(p, times = 1) {
@@ -3687,7 +3715,7 @@ async function trickTile(p, c) {
     await sleep(700);
     if (special) { if (c !== 'verde' && c !== 'laranja') trickCool[c] = L + 1; await special(); }
     else await commonTrick(p, c);
-  } finally { controls.enabled = true; }
+  } finally { controls.enabled = !follow; }
 }
 
 // ================== TURNO ==================
@@ -3697,9 +3725,22 @@ async function takeTurn() {
   const p = players[turn];
   // online: o anfitrião informa o minuto da partida, e a pessoa da vez rola os dados no próprio aparelho
   logicMin = net.on ? await decide('host', async () => elapsedMin(), () => elapsedMin()) : elapsedMin();
-  if (net.on && !p.cpu && !(p.skip > 0)) await decide(p, rollUI, () => 1);
+  // 🚔 preso na Cadeia: paga a fiança e joga, ou fica preso (perde a rodada)
+  let jailed = false;
+  if (p.jail > 0) {
+    const free = p.money >= JAIL_BAIL && (p.cpu ? p.money >= 1500
+      : (await ask(`🚔 ${esc(p.name)}, você está na Cadeia. Pagar ${fmt(JAIL_BAIL)} de fiança e jogar agora, ou ficar preso (falta${p.jail > 1 ? 'm' : ''} ${p.jail} rodada${p.jail > 1 ? 's' : ''})?`,
+        [`💸 Pagar fiança de ${fmt(JAIL_BAIL)}`, '🚔 Ficar preso'], false, p)) === 0);
+    if (free) { await pay(p, JAIL_BAIL, 'pot', 'fiança da Cadeia'); p.jail = 0; banner(`🔓 ${p.name} pagou a fiança e saiu da Cadeia`, '#1b8a3a'); await sleep(900); }
+    else { jailed = true; p.jail--; }
+  }
+  if (net.on && !p.cpu && !(p.skip > 0) && !jailed) await decide(p, rollUI, () => 1);
   let extra = false;
-  if (p.skip > 0) {
+  if (jailed) {
+    banner(`🚔 ${p.name} está na Cadeia`, "#1e40af");
+    log(`🚔 ${esc(p.name)} continua na Cadeia${p.jail ? ` (falta ${p.jail} rodada)` : ' (sai na próxima rodada)'}`);
+    await sleep(1200);
+  } else if (p.skip > 0) {
     p.skip--; banner(`🎒 ${p.name} está na Escola particular`, '#1e40af');
     log(`🎒 ${esc(p.name)} perdeu a vez na Escola particular`);
     await sleep(1200);
@@ -3712,11 +3753,9 @@ async function takeTurn() {
     await sleep(250);
     await moveSteps(p, total);
     await resolve(p, total);
-    if (a === b && !p.out && !p.skip && !over) { extra = true; banner('🎲 Dupla! Jogue de novo', '#b08900'); }
+    if (a === b && !p.out && !p.skip && !p.jail && !over) { extra = true; banner('🎲 Dupla! Jogue de novo', '#b08900'); }
   }
-  // estrelas: dá para comprar no fim do turno com 4 imóveis e R$ 10.000 na conta
   if (!p.out && !over) await offerRedeem(p);   // 🏦 recuperar imóveis hipotecados
-  if (!p.out && !over) await offerStarPurchase(p);
   endTurn(extra);
 }
 function endTurn(extra) {
@@ -3786,7 +3825,9 @@ function confetti() {
 
 // ================== LAÇO DE RENDERIZAÇÃO ==================
 const clock = new THREE.Clock();
-const camTarget = new THREE.Vector3();
+const camTarget = new THREE.Vector3(), camDir = new THREE.Vector3(), camWant = new THREE.Vector3(), DICE_C = new THREE.Vector3(0, 0, 1.2);
+let camZoom = 1;   // zoom da câmera automática (roda do mouse e botões + / −)
+stage.addEventListener("wheel", e => { if (!follow) return; e.preventDefault(); camZoom = THREE.MathUtils.clamp(camZoom * (e.deltaY > 0 ? 1.1 : .9), .45, 2.6); }, { passive: false });
 let lastT = 0;
 function loop() {
   requestAnimationFrame(loop);
@@ -3810,14 +3851,25 @@ function loop() {
     marker.position.set(cur.ch.position.x, cur.ch.position.y + 3.0 + Math.sin(t * 4) * .15, cur.ch.position.z);
     marker.rotation.y = t * 2;
   } else marker.visible = false;
-  if (focus && now < focus.until) controls.target.lerp(focus.v, .06);
-  else {
-    focus = null;
-    if (follow && cur && !cur.out && !over) {
-      camTarget.copy(diceRolling ? new THREE.Vector3() : cur.ch.position).multiplyScalar(.45); camTarget.y = 0;
-      controls.target.lerp(camTarget, .03);
+  if (follow && players.length && !over) {
+    // 🎥 câmera automática (travada): segue o jogador da vez; vai para os dados quando rolam e acompanha
+    // quem está andando. Eventos que mostram um imóvel (focusOn) levam a câmera até ele por alguns segundos.
+    controls.enabled = false;
+    let tgt = null, dice = false;
+    if (focus && now < focus.until) tgt = focus.v;
+    else { focus = null; if (diceRolling) { tgt = DICE_C; dice = true; } else if (cur && !cur.out) tgt = cur.ch.position; }
+    if (tgt) {
+      camTarget.set(tgt.x, dice ? 0 : .9, tgt.z);
+      // a câmera fica do lado de fora do tabuleiro, por cima dos prédios, olhando para dentro (as casas ficam de frente)
+      if (dice) camDir.set(0, 0, 1);
+      else if (cur && tgt === cur.ch.position) { const o = outward(cur.pos); camDir.set(o.x, 0, o.z); if (camDir.lengthSq() < .01) camDir.set(0, 0, 1); camDir.normalize(); }
+      else { camDir.set(tgt.x, 0, tgt.z); if (camDir.lengthSq() < 1) camDir.set(0, 0, 1); camDir.normalize(); }
+      camWant.copy(camTarget).addScaledVector(camDir, (dice ? 21 : 10) * camZoom); camWant.y += (dice ? 23 : 10) * camZoom;
+      controls.target.lerp(camTarget, .08);
+      camera.position.lerp(camWant, .06);
     }
-  }
+  } else if (focus && now < focus.until) controls.target.lerp(focus.v, .06);
+  else focus = null;
   controls.update();
   renderer.render(scene, camera);
   if (cardActive && cRen) { cardTick(dt, t); cRen.render(cScene, cCam); }
@@ -3909,7 +3961,7 @@ $('#roomStart').onclick = () => { closeModals(); launch(); };
 $('#cfgCam').onchange = e => setFollow(e.target.value === '1');
 // botões do jogo: som, configurações, tela cheia, zoom e centralizar
 function setMuted(v) { muted = v; $('#muteBtn').innerHTML = `<svg><use href="#${muted ? 'iMute' : 'iSound'}"/></svg>`; $('#cfgSound').value = $('#gSound').value = muted ? '0' : '1'; }
-function setFollow(v) { follow = v; $('#cfgCam').value = $('#gCam').value = follow ? '1' : '0'; }
+function setFollow(v) { follow = v; if (!v) controls.enabled = true; $("#cfgCam").value = $("#gCam").value = follow ? "1" : "0"; }
 $('#cfgSound').onchange = $('#gSound').onchange = e => setMuted(e.target.value === '0');
 $('#gCam').onchange = e => setFollow(e.target.value === '1');
 $('#muteBtn').onclick = () => setMuted(!muted);
@@ -3925,6 +3977,7 @@ document.addEventListener('fullscreenchange', fsSync); document.addEventListener
 $('#fsBtn').onclick = $('#gFs').onclick = toggleFs;
 if ($('#cfgFs')) $('#cfgFs').onclick = toggleFs;
 function zoomBy(k) {
+  if (follow) { camZoom = THREE.MathUtils.clamp(camZoom * k, .45, 2.6); return; }
   focus = null;
   const off = camera.position.clone().sub(controls.target);
   const len = THREE.MathUtils.clamp(off.length() * k, controls.minDistance, controls.maxDistance);
@@ -3997,6 +4050,7 @@ window.__mb = {
   judge: () => judgeEvent(), psychic: () => psychicEvent(players[turn]), carnival: () => carnivalEvent(), ufo: () => ufoEvent(players[turn]), inherit: () => inheritEvent(),
   trick: c => trickTile(players[turn], c), common: c => commonTrick(players[turn], c), tricks: () => SPACES.map((s, i) => s.t === 'trick' ? i + ':' + s.c : null).filter(Boolean),
   mort: name => { const i = propIndex(name); return mortgage(players[props[i].owner], i); }, redeem: (k = turn) => offerRedeem(players[k]),
+  jail: (k = turn) => goJam(players[k]), star: name => offerStarPurchase(players[turn], propIndex(name)), shopCost: (name, v = 300) => payEstablishment(players[turn], name, v, 'teste'),
   debt: (v, k = turn) => pay(players[k], v, null, 'teste de dívida'), cash: (v, k = turn) => { players[k].money = v; renderPanel(); }, logicMin: m => { logicMin = m; },
   play: q => { __mb.nextCard(q); const p = players[turn]; return drawCard(p, 7); },
 };
