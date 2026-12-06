@@ -45,7 +45,7 @@
   .hot { position: absolute; border: 0; padding: 0; margin: 0; background: transparent; box-shadow: none; cursor: pointer; border-radius: 99cqw; transition: background .15s, box-shadow .15s; }
   .hot:hover:not(:disabled), .hot:focus-visible { background: #ffffff2e; box-shadow: 0 0 0 .25cqw #fffa, 0 0 1.6cqw #ffe27a; transform: none; filter: none; outline: none; }
   .hot:active { background: #00000022; }
-  #pickArea { position: absolute; left: 17.94%; top: 36.66%; width: 63.76%; height: 33.69%; background: #f6ead6; border-radius: 1.2cqw; display: grid; grid-template-columns: repeat(6, 1fr); gap: .75cqw; padding: .3cqw .25cqw; box-sizing: border-box; }
+  #pickArea { position: absolute; left: 17.94%; top: 36.66%; width: 63.76%; height: 33.69%; background: #f6ead6; border-radius: 1.2cqw; display: grid; grid-template-columns: repeat(7, 1fr); gap: .6cqw; padding: .3cqw .25cqw; box-sizing: border-box; }
   .pick { position: relative; border: .2cqw solid #e2b84a; border-radius: 1.1cqw; background: radial-gradient(ellipse at 50% 35%, #fffaf0, #f1e3c8 75%); padding: 0; margin: 0; cursor: pointer; box-shadow: 0 .2cqw .5cqw #b8860b33; transition: transform .2s, box-shadow .2s; }
   .pick img { position: absolute; inset: 2% 0 0; width: 100%; height: 98%; object-fit: contain; object-position: 50% 100%; pointer-events: none; transition: transform .25s; }
   .pick:hover { transform: translateY(-.3cqw); box-shadow: 0 .6cqw 1.2cqw #b8860b55; }
@@ -393,7 +393,7 @@
     <button class="hot" id="btnBack" style="left:1.5%;top:2.3%;width:5.4%;height:8.6%;border-radius:1.2cqw" aria-label="Voltar"></button>
     <input id="nameIn" maxlength="14" placeholder="Digite seu nome" autocomplete="off" style="left:38.6%;top:24%;width:38.9%;height:4.5%">
     <div id="mask1"><i class="m-frame"></i><i class="m-badge"></i></div>
-    <div id="pickArea"><button class="pick" data-i="0"><img alt=""></button><button class="pick" data-i="1"><img alt=""></button><button class="pick" data-i="2"><img alt=""></button><button class="pick" data-i="3"><img alt=""></button><button class="pick" data-i="4"><img alt=""></button><button class="pick" data-i="5"><img alt=""></button></div>
+    <div id="pickArea"><button class="pick" data-i="0"><img alt=""></button><button class="pick" data-i="1"><img alt=""></button><button class="pick" data-i="2"><img alt=""></button><button class="pick" data-i="3"><img alt=""></button><button class="pick" data-i="4"><img alt=""></button><button class="pick" data-i="5"><img alt=""></button><button class="pick" data-i="6"><img alt=""></button></div>
     <button class="hot" id="btnCreate" style="left:20.6%;top:84%;width:26.9%;height:9%" aria-label="Criar sala"></button>
     <input id="codeIn" maxlength="8" placeholder="Digite o código" autocomplete="off" style="left:53.8%;top:81.4%;width:24.2%;height:4.5%">
     <button class="hot" id="btnJoin" style="left:53.4%;top:87.4%;width:25.1%;height:7%" aria-label="Entrar na sala"></button>
@@ -610,7 +610,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 window.__mbOK = true;
 
 // ================== REGRAS ==================
-const MAX_PLAYERS = 6;   // um por personagem
+const MAX_PLAYERS = 6;   // até 6 por partida (são 7 personagens para escolher)
 const START_MONEY = 5000, PASS_BONUS = 800, RECOVERY_MONEY = 800;
 const STAR_BONUS = .5, STAR_COST = .4, MAX_STARS = 3;
 const STAR_MIN_PROPS = 4, STAR_MIN_CASH = 10000;   // comprar estrela: só com 4 imóveis e pelo menos R$ 10.000 na conta (por estrela)
@@ -690,6 +690,8 @@ const PIECES = [
   { color: '#7b3fa0', name: 'Lucas',  build: 'lucas' },
   { color: '#2e8b3e', name: 'Marcos', build: 'marcos' },
   { color: '#14958f', name: 'Júlio',  build: 'julio' },
+  // Jack, o gato pirata de massinha: usa as imagens originais (frente, costas e os dois lados), sem retoque
+  { color: '#8b5a2b', name: 'Jack', build: 'jack', sprite: { views: { frente: 'assets/jack-frente.webp', costas: 'assets/jack-costas.webp', 'lado-esq': 'assets/jack-lado-esq.webp', 'lado-dir': 'assets/jack-lado-dir.webp' }, face: [.52, .33, .58] } },
 ];
 
 const $ = s => document.querySelector(s);
@@ -2295,6 +2297,7 @@ function personGeo(kind) {
   return (personCache[kind] = { geos, rig });
 }
 function makeChar(s) {
+  if (s.sprite) return makeSpriteChar(s);   // personagem de massinha: imagens originais
   const { geos, rig } = personGeo(s.build);
   const g = new THREE.Group(), u = { phase: Math.random() * 6, amp: 0, rate: 1, raise: 0, move: new THREE.Vector3() };
   const ring = new THREE.Mesh(new THREE.RingGeometry(.42, .56, 28), new THREE.MeshBasicMaterial({ color: s.color, transparent: true, opacity: .9 }));
@@ -2310,6 +2313,108 @@ function makeChar(s) {
   g.userData = u; setPose(g, 0, 0);
   return g;
 }
+// ---------- personagens feitos de imagens (massinha): as imagens originais, sem retoque ----------
+// No tabuleiro, a figura fica sempre de frente para a câmera e mostra a vista certa conforme o ângulo:
+// frente, costas, lado esquerdo do personagem (rosto virado para a esquerda da tela) ou lado direito.
+// Ao carregar, cada imagem é medida (onde começa e termina o personagem e onde estão os pés) para que as
+// quatro vistas fiquem com a mesma altura e os pés no mesmo ponto. As cores não recebem luz nem filtro.
+const SPRITE_H = 2.2;   // altura da figura (antes do CHAR_S): igual à dos outros personagens
+const spriteCache = {};
+function measureSprite(img) {
+  const s = Math.min(1, 400 / Math.max(img.width, img.height)), w = Math.round(img.width * s), h = Math.round(img.height * s);
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const g = c.getContext('2d'); g.drawImage(img, 0, 0, w, h);
+  const d = g.getImageData(0, 0, w, h).data;
+  let x0 = w, y0 = h, x1 = 0, y1 = 0;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3] > 40) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  // pés: média das colunas com tinta nas linhas mais baixas
+  let sx = 0, n = 0;
+  for (let y = Math.round(y1 - (y1 - y0) * .05); y <= y1; y++) for (let x = x0; x <= x1; x++) if (d[(y * w + x) * 4 + 3] > 40) { sx += x; n++; }
+  const k = 1 / s;
+  return { x0: x0 * k, y0: y0 * k, x1: (x1 + 1) * k, y1: (y1 + 1) * k, foot: (n ? sx / n : (x0 + x1) / 2) * k, W: img.width, H: img.height };
+}
+function spriteSet(pc) {
+  if (spriteCache[pc.name]) return spriteCache[pc.name];
+  const set = {}, loader = new THREE.TextureLoader();
+  for (const [view, src] of Object.entries(pc.sprite.views)) {
+    const geo = new THREE.PlaneGeometry(1, 1);
+    const mat = new THREE.MeshBasicMaterial({ transparent: true, alphaTest: .04, side: THREE.DoubleSide, depthWrite: true });
+    mat.visible = false;
+    const tex = loader.load(src, t => {
+      const m = measureSprite(t.image), bw = m.x1 - m.x0, bh = m.y1 - m.y0, h = SPRITE_H, w = h * bw / bh;
+      const shift = ((m.x0 + m.x1) / 2 - m.foot) / bh * h;   // os pés ficam no centro da base
+      const pos = geo.attributes.position, uv = geo.attributes.uv;
+      for (let k = 0; k < uv.count; k++) {
+        const u = uv.getX(k) > .5 ? 1 : 0, v = uv.getY(k) > .5 ? 1 : 0;
+        pos.setXYZ(k, (u - .5) * w + shift, v * h, 0);
+        uv.setXY(k, (m.x0 + u * bw) / m.W, 1 - (m.y0 + (1 - v) * bh) / m.H);
+      }
+      pos.needsUpdate = uv.needsUpdate = true; geo.computeBoundingSphere(); geo.computeBoundingBox();
+      mat.visible = true; mat.needsUpdate = true;
+      if (view === 'frente') { set.measure = m; spriteThumbs(pc, t.image, m); }
+    });
+    tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8; mat.map = tex;
+    set[view] = { geo, mat };
+  }
+  return (spriteCache[pc.name] = set);
+}
+function makeSpriteChar(s) {
+  const set = spriteSet(s);
+  const g = new THREE.Group(), u = { phase: Math.random() * 6, amp: 0, rate: 1, raise: 0, move: new THREE.Vector3(), sprite: true };
+  const ring = new THREE.Mesh(new THREE.RingGeometry(.42, .56, 28), new THREE.MeshBasicMaterial({ color: s.color, transparent: true, opacity: .9 }));
+  ring.rotation.x = -Math.PI / 2; ring.position.y = .035; g.add(ring);
+  const blob = new THREE.Mesh(new THREE.CircleGeometry(.5, 24), new THREE.MeshBasicMaterial({ color: '#000000', transparent: true, opacity: .22, depthWrite: false }));
+  blob.rotation.x = -Math.PI / 2; blob.position.y = .03; blob.scale.set(1, .7, 1); g.add(blob);
+  const model = new THREE.Group(); g.add(model); u.model = model;
+  const body = new THREE.Group(); model.add(body); u.body = body; u.head = body;
+  const bill = new THREE.Group(); body.add(bill); u.bill = bill;      // gira para ficar de frente para a câmera
+  const wob = new THREE.Group(); bill.add(wob); u.wob = wob;          // gingado ao andar
+  u.views = {};
+  for (const [view, o] of Object.entries(set)) { if (!o.geo) continue; const m = new THREE.Mesh(o.geo, o.mat); m.visible = view === 'frente'; wob.add(m); u.views[view] = m; }
+  g.scale.setScalar(CHAR_S);
+  g.userData = u;
+  return g;
+}
+// escolhe a vista pelo ângulo entre a câmera e a direção para onde o personagem olha
+const _sv = new THREE.Vector3();
+function tickSprite(ch, dt, t, k, moving) {
+  const u = ch.userData;
+  ch.getWorldPosition(_sv); const dx = camera.position.x - _sv.x, dz = camera.position.z - _sv.z;
+  const camAng = Math.atan2(dx, dz);
+  let a = camAng - ch.rotation.y; a = Math.atan2(Math.sin(a), Math.cos(a));
+  const view = Math.abs(a) <= Math.PI / 4 ? 'frente' : Math.abs(a) >= Math.PI * 3 / 4 ? 'costas' : a > 0 ? 'lado-esq' : 'lado-dir';
+  for (const [v, m] of Object.entries(u.views)) m.visible = v === view;
+  u.bill.rotation.y = camAng - ch.rotation.y;
+  // andando: pulinhos e gingado de pirata · parado: respira devagar
+  const target = moving ? 1.25 : 0;
+  u.amp += (target - u.amp) * Math.min(1, dt * (target ? 10 : 7));
+  if (u.amp > .01) u.phase += dt * Math.PI * 2 * u.rate;
+  u.body.position.y = Math.abs(Math.sin(u.phase)) * .16 * u.amp;
+  u.wob.rotation.z = Math.sin(u.phase) * .09 * u.amp;
+  const idle = Math.max(0, 1 - u.amp);
+  u.wob.scale.set(1 - Math.sin(t * 2.2 + k * 1.7) * .006 * idle, 1 + Math.sin(t * 2.2 + k * 1.7) * .012 * idle, 1);
+}
+// rosto (para o painel e o sorteio) e corpo inteiro no pedestal (escolha de personagem) a partir da imagem de frente
+const pedestalShots = {};
+function spriteThumbs(pc, img, m) {
+  const k = PIECES.indexOf(pc); if (k < 0) return;
+  const bw = m.x1 - m.x0, bh = m.y1 - m.y0, f = pc.sprite.face || [.52, .33, .58];
+  const cx = m.x0 + bw * f[0], cy = m.y0 + bh * f[1], sz = bh * f[2];
+  const a = document.createElement('canvas'); a.width = a.height = 256;
+  a.getContext('2d').drawImage(img, cx - sz / 2, cy - sz / 2, sz, sz, 0, 0, 256, 256);
+  avatars[k] = a.toDataURL('image/png');
+  const draw = () => {
+    const c = document.createElement('canvas'); c.width = 340; c.height = 620; const g = c.getContext('2d');
+    const ped = pedestalShots.img;
+    if (ped) g.drawImage(ped, 0, 0, 340, 620);
+    const hh = Math.min(500, 326 * bh / bw), ww = hh * bw / bh, foot = (m.foot - m.x0) / bw * ww;
+    g.drawImage(img, m.x0, m.y0, bw, bh, 170 - foot, 562 - hh, ww, hh);
+    fulls[k] = c.toDataURL('image/png');
+    fillPicks(); if (players.length) renderPanel();
+  };
+  if (pedestalShots.url && !pedestalShots.img) { const im = new Image(); im.onload = () => { pedestalShots.img = im; draw(); }; im.src = pedestalShots.url; }
+  else draw();
+}
 // pose de caminhada (as mesmas articulações e amplitudes do Personagem 01 · versão 2)
 function setPose(ch, phase, amp) {
   const u = ch.userData, gait = Math.sin(phase) * amp, r = u.raise;
@@ -2321,7 +2426,9 @@ function setPose(ch, phase, amp) {
 // a cada quadro: andar com fluidez e, parado, respirar e olhar em volta
 function tickChars(dt, t) {
   players.forEach((p, k) => {
-    const ch = p.ch, u = ch.userData; if (!u.legs || p.out) return;
+    const ch = p.ch, u = ch.userData; if (p.out) return;
+    if (u.sprite) { tickSprite(ch, dt, t, k, p.moving && !p.flying); return; }
+    if (!u.legs) return;
     const target = p.moving && !p.flying ? 1.25 : 0;
     u.amp += (target - u.amp) * Math.min(1, dt * (target ? 10 : 7));
     if (u.amp > .01) u.phase += dt * Math.PI * 2 * u.rate;
@@ -2579,6 +2686,7 @@ function makeThumbs() {
   // rostos dos personagens para os cartões dos jogadores
   r.setSize(160, 160); cam.aspect = 1; cam.updateProjectionMatrix();
   PIECES.forEach((pc, k) => {
+    if (pc.sprite) return;   // massinha: o rosto sai da própria imagem (spriteThumbs)
     const g = makeChar(pc); g.children[0].visible = false;
     const look = new THREE.Vector3(0, 2.62 * MODEL_S * CHAR_S, 0);
     avatars[k] = shot(g, new THREE.Vector3(.25, .12, 1), look, 3.2 * MODEL_S * CHAR_S);
@@ -2586,6 +2694,10 @@ function makeThumbs() {
   // corpo inteiro em cima de um pedestal dourado, para os cartões de "Escolha seu personagem"
   r.setSize(340, 620); cam.aspect = 340 / 620; cam.fov = 26; cam.updateProjectionMatrix();
   PIECES.forEach((pc, k) => {
+    if (pc.sprite) {   // massinha: pedestal dourado vazio; a imagem original do personagem é desenhada por cima (spriteThumbs)
+      if (!pedestalShots.url) { const e = new THREE.Group(); cyl(.78, .84, .2, "#d9a520", 28, 0, .1, 0, e); cyl(.84, .84, .04, "#f4cf55", 28, 0, .2, 0, e); cyl(.7, .7, .05, "#2f8a3e", 28, 0, .23, 0, e); e.scale.setScalar(CHAR_S); e.rotation.y = .28; pedestalShots.url = shot(e, new THREE.Vector3(.05, .16, 1), new THREE.Vector3(0, 1.42, 0), 6.3); }
+      fulls[k] = pc.sprite.views.frente; spriteSet(pc); return;
+    }
     const g = makeChar(pc), u = g.userData; g.children[0].visible = false;
     const ped = new THREE.Group(); g.add(ped);
     cyl(.78, .84, .2, '#d9a520', 28, 0, .1, 0, ped); cyl(.84, .84, .04, '#f4cf55', 28, 0, .2, 0, ped); cyl(.7, .7, .05, '#2f8a3e', 28, 0, .23, 0, ped);
