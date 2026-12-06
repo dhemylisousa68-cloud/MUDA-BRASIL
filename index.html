@@ -365,6 +365,32 @@
   .op-wait { font: 800 14px 'Segoe UI', sans-serif; color: #4b6680; }
   @keyframes opShake { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-14deg) translateY(-3px); } 75% { transform: rotate(14deg) translateY(2px); } }
   @keyframes opWin { from { box-shadow: 0 0 0 5px #ffd84d, 0 0 26px #ffd84d88, 0 18px 34px #000a; } to { box-shadow: 0 0 0 5px #ffd84d, 0 0 54px #ffd84dee, 0 18px 34px #000a; } }
+  /* ---------- menu de escolha de personagens: o escolhido gira em 3D no pedestal ---------- */
+  #chars { background: radial-gradient(ellipse at 50% 38%, #1f7a3e 0%, #0e4a26 55%, #072a16 100%); font-family: Nunito, "Segoe UI", system-ui, sans-serif; color: #fff; }
+  #chars .blur { background-image: url(assets/painel.webp); opacity: .35; }
+  #chars .cm { position: relative; width: min(100vw, calc(100vh * 16 / 9)); aspect-ratio: 16 / 9; container-type: inline-size; }
+  #chars .cm-top { position: absolute; left: 0; right: 0; top: 2.2%; text-align: center; }
+  #chars h2 { margin: 0; font-size: 3.2cqw; font-weight: 900; letter-spacing: .05cqw; color: #ffdf00; text-shadow: 0 .3cqw 0 #0b3d1c, 0 .5cqw 1.4cqw #0008; }
+  #chars .cm-top p { margin: .3cqw 0 0; font-size: 1.25cqw; font-weight: 700; opacity: .85; }
+  #cmBack { position: absolute; left: 1.6%; top: 3%; width: 4.4cqw; height: 4.4cqw; padding: 0; border-radius: 1.2cqw; font-size: 2cqw; background: #ffffff22; color: #fff; box-shadow: 0 0 0 .15cqw #fff6; }
+  #cmStage { position: absolute; left: 25%; top: 11%; width: 50%; height: 62%; cursor: grab; touch-action: none; }
+  #cmStage:active { cursor: grabbing; }
+  #cmStage canvas { width: 100% !important; height: 100% !important; display: block; }
+  .cm-arrow { position: absolute; top: 36%; width: 5.2cqw; height: 5.2cqw; padding: 0; border-radius: 50%; font-size: 2.6cqw; font-weight: 900; line-height: 1; background: linear-gradient(#ffe95c, #f5c400); color: #0b3d1c; box-shadow: 0 .35cqw 0 #b88f00, 0 .6cqw 1.4cqw #0007; }
+  #cmPrev { left: 28%; } #cmNext { right: 28%; }
+  #cmInfo { position: absolute; left: 4%; top: 24%; width: 21%; }
+  #cmInfo .cm-name { font-size: 3.4cqw; font-weight: 900; line-height: 1; text-shadow: 0 .3cqw 0 #0006; }
+  #cmInfo .cm-tag { display: inline-block; margin-top: .8cqw; padding: .3cqw .9cqw; border-radius: 99cqw; font-size: 1.05cqw; font-weight: 800; background: #fff; color: #17324d; }
+  #cmInfo .cm-bio { margin: 1.1cqw 0 0; font-size: 1.3cqw; font-weight: 700; line-height: 1.4; opacity: .92; }
+  #cmInfo .cm-hint { margin-top: 1.4cqw; font-size: 1cqw; opacity: .6; }
+  #cmRow { position: absolute; left: 50%; bottom: 13.5%; transform: translateX(-50%); display: flex; gap: .9cqw; }
+  .cm-t { position: relative; width: 6.4cqw; height: 6.4cqw; padding: 0; border-radius: 1.3cqw; overflow: hidden; background: radial-gradient(circle at 50% 35%, #fffaf0, #f1e3c8 80%); box-shadow: 0 0 0 .2cqw #e2b84a, 0 .35cqw .8cqw #0006; transition: transform .2s, box-shadow .2s; }
+  .cm-t img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
+  .cm-t span { position: absolute; left: 0; right: 0; bottom: 0; padding: .15cqw 0; font-size: .85cqw; font-weight: 800; color: #fff; background: #0009; }
+  .cm-t:hover { transform: translateY(-.4cqw); }
+  .cm-t.sel { transform: translateY(-.6cqw) scale(1.08); box-shadow: 0 0 0 .35cqw #3fd25a, 0 0 1.8cqw #3fd25a; }
+  #cmOk { position: absolute; left: 50%; bottom: 2.6%; transform: translateX(-50%); width: 22%; height: 8%; padding: 0; border-radius: 99cqw; font-size: 2cqw; font-weight: 900; background: linear-gradient(#3fd25a, #158a2e); color: #fff; box-shadow: 0 .4cqw 0 #0b5a1c, 0 .8cqw 1.8cqw #0008; text-shadow: 0 .15cqw 0 #0005; }
+  #cmOk:hover { transform: translateX(-50%) translateY(-.2cqw); }
 </style>
 <script type="importmap">
 { "imports": {
@@ -397,6 +423,21 @@
     <button class="hot" id="btnCreate" style="left:20.6%;top:84%;width:26.9%;height:9%" aria-label="Criar sala"></button>
     <input id="codeIn" maxlength="8" placeholder="Digite o código" autocomplete="off" style="left:53.8%;top:81.4%;width:24.2%;height:4.5%">
     <button class="hot" id="btnJoin" style="left:53.4%;top:87.4%;width:25.1%;height:7%" aria-label="Entrar na sala"></button>
+  </div>
+</section>
+
+<!-- ======= ESCOLHA DE PERSONAGENS ======= -->
+<section id="chars" class="screen">
+  <div class="blur"></div>
+  <div class="cm">
+    <button id="cmBack" aria-label="Voltar">←</button>
+    <div class="cm-top"><h2>Escolha seu personagem</h2><p>Arraste para girar · use as setas para trocar</p></div>
+    <div id="cmInfo"><div class="cm-name" id="cmName"></div><div class="cm-tag" id="cmTag"></div><p class="cm-bio" id="cmBio"></p><div class="cm-hint" id="cmCount"></div></div>
+    <div id="cmStage"></div>
+    <button class="cm-arrow" id="cmPrev" aria-label="Personagem anterior">‹</button>
+    <button class="cm-arrow" id="cmNext" aria-label="Próximo personagem">›</button>
+    <div id="cmRow"></div>
+    <button id="cmOk">Confirmar ✓</button>
   </div>
 </section>
 
@@ -2354,13 +2395,13 @@ function loadGlb(src) {
   }
   return glbCache[src];
 }
-let glbEnv = null;
-function glbEnvMap() {
-  if (!glbEnv || glbEnv.r !== renderer) {
-    const pm = new THREE.PMREMGenerator(renderer);
-    glbEnv = { r: renderer, tex: pm.fromScene(new RoomEnvironment(), .04).texture }; pm.dispose();
+const glbEnv = new Map();   // um ambiente por renderizador (tabuleiro e menu de personagens)
+function glbEnvMap(r = renderer) {
+  if (!glbEnv.has(r)) {
+    const pm = new THREE.PMREMGenerator(r);
+    glbEnv.set(r, pm.fromScene(new RoomEnvironment(), .04).texture); pm.dispose();
   }
-  return glbEnv.tex;
+  return glbEnv.get(r);
 }
 function makeGlbChar(s) {
   const g = new THREE.Group(), u = { phase: Math.random() * 6, amp: 0, rate: 1, raise: 0, move: new THREE.Vector3(), glb: true, mats: [] };
@@ -2393,10 +2434,10 @@ function makeGlbChar(s) {
   g.userData = u;
   return g;
 }
-function tickGlb(ch, dt, t, k, moving) {
+function tickGlb(ch, dt, t, k, moving, r = renderer) {
   const u = ch.userData;
   if (!u.mixer) return;
-  if (u.mats.length && u.mats[0].envMap !== glbEnvMap()) u.mats.forEach(m => { m.envMap = glbEnvMap(); m.needsUpdate = true; });
+  if (u.mats.length && u.mats[0].envMap !== glbEnvMap(r)) u.mats.forEach(m => { m.envMap = glbEnvMap(r); m.needsUpdate = true; });
   const target = moving ? 1 : 0;
   u.amp += (target - u.amp) * Math.min(1, dt * (target ? 10 : 6));
   if (u.walk) {
@@ -2472,9 +2513,9 @@ function makeSpriteChar(s) {
 }
 // escolhe a vista pelo ângulo entre a câmera e a direção para onde o personagem olha
 const _sv = new THREE.Vector3();
-function tickSprite(ch, dt, t, k, moving) {
+function tickSprite(ch, dt, t, k, moving, cam = camera) {
   const u = ch.userData;
-  ch.getWorldPosition(_sv); const dx = camera.position.x - _sv.x, dz = camera.position.z - _sv.z;
+  ch.getWorldPosition(_sv); const dx = cam.position.x - _sv.x, dz = cam.position.z - _sv.z;
   const camAng = Math.atan2(dx, dz);
   let a = camAng - ch.rotation.y; a = Math.atan2(Math.sin(a), Math.cos(a));
   const view = Math.abs(a) <= Math.PI / 4 ? 'frente' : Math.abs(a) >= Math.PI * 3 / 4 ? 'costas' : a > 0 ? 'lado-esq' : 'lado-dir';
@@ -2756,7 +2797,7 @@ function chooseProp(question, list, label, okText, skipText, who = players[turn]
 // ================== CATÁLOGO DE IMÓVEIS ==================
 // fotos 3D de cada estabelecimento e do rosto de cada personagem, geradas uma vez num renderizador separado
 const thumbs = {}, avatars = [], fulls = [];
-function fillPicks() { document.querySelectorAll(".pick").forEach(el => { const k = +el.dataset.i, im = el.querySelector("img"); if (fulls[k] && im.src !== fulls[k]) im.src = fulls[k]; el.title = PIECES[k].name; el.setAttribute("aria-label", PIECES[k].name); }); }
+function fillPicks() { document.querySelectorAll(".pick").forEach(el => { const k = +el.dataset.i, im = el.querySelector("img"); if (fulls[k] && im.src !== fulls[k]) im.src = fulls[k]; el.title = PIECES[k].name; el.setAttribute("aria-label", PIECES[k].name); }); renderCharRow(); }
 function makeThumbs() {
   if (avatars.length) return;
   const r = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
@@ -4495,6 +4536,7 @@ function loop() {
   controls.update();
   renderer.render(scene, camera);
   if (cardActive && cRen) { cardTick(dt, t); cRen.render(cScene, cCam); }
+  charMenuTick(dt, t);
 }
 loop();
 
@@ -4508,16 +4550,144 @@ const openModal = id => $('#' + id).classList.add('on');
 const closeModals = () => document.querySelectorAll('.mb-modal').forEach(m => m.classList.remove('on'));
 document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', closeModals));
 document.querySelectorAll('.mb-modal').forEach(m => m.addEventListener('click', e => { if (e.target === m && m.id !== 'mWait' && m.id !== 'mRoom' && m.id !== 'mShop') closeModals(); }));
-$('#btnPlay').onclick = () => { sfx.card(); show('panel'); setTimeout(() => $('#nameIn').focus(), 60); };
+$('#btnPlay').onclick = () => { sfx.card(); openChars(); };
 $('#btnHow').onclick = () => openModal('mHow');
 $('#btnCfg').onclick = () => openModal('mCfg');
-$('#btnBack').onclick = () => show('cover');
+$('#btnBack').onclick = () => openChars();
 function renderPicks() {
   document.querySelectorAll('.pick').forEach(el => el.classList.toggle('sel', +el.dataset.i === myPiece));
   $('#mask1').style.display = myPiece === 0 ? 'none' : 'block'; // esconde a seleção desenhada na arte
 }
 document.querySelectorAll('.pick').forEach(el => el.onclick = () => { myPiece = +el.dataset.i; renderPicks(); sfx.hop(); });
 renderPicks();
+// ---------- menu de escolha de personagens: o escolhido gira em 3D no pedestal ----------
+// O 3D do menu só existe enquanto a tela está aberta (o Chrome limita quantos 3D podem ficar abertos).
+const CHAR_INFO = [
+  ['Empreendedora', 'Esperta nos negócios, sempre de olho nas melhores esquinas da cidade.'],
+  ['Poupador', 'Calmo e econômico: não gasta um centavo sem pensar duas vezes.'],
+  ['Aventureiro', 'Animado e corajoso, adora tirar uma carta Muda Brasil.'],
+  ['Estrategista', 'Junta imóveis da mesma região e espera a hora certa de crescer.'],
+  ['Construtor', 'Paciente e firme, monta o império imóvel por imóvel.'],
+  ['Sortudo', 'Vive dando a volta pela Largada e recebendo os R$ 800.'],
+  ['Gato pirata', 'Pirata de massinha, caçador de tesouros e de bons aluguéis.'],
+  ['Urso Noel', 'Papai Noel de massinha: distribui sorrisos, mas cobra o aluguel em dia.'],
+];
+var cmReady = false;   // var: pode ser lida antes desta linha (os cartões ficam prontos a qualquer momento)
+const cm = { on: false, r: null, sc: null, cam: null, chars: {}, ch: null, k: -1, spin: 0, vel: .5, drag: null, pop: 1 };
+const CM_S = CHAR_S * 1.25;   // no menu o personagem e o pedestal ficam um pouco maiores
+function cmOpenRen() {
+  if (cm.r) return;
+  cm.r = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  cm.r.setPixelRatio(Math.min(devicePixelRatio, 2)); cm.r.outputColorSpace = THREE.SRGBColorSpace; cm.r.setClearColor(0x000000, 0);
+  cm.r.shadowMap.enabled = true; cm.r.shadowMap.type = THREE.PCFSoftShadowMap;
+  $('#cmStage').appendChild(cm.r.domElement);
+  if (!cm.sc) {
+    const sc = cm.sc = new THREE.Scene();
+    sc.add(new THREE.HemisphereLight('#ffffff', '#6f8f7a', 1.7));
+    const sl = new THREE.DirectionalLight('#fff3df', 2.6); sl.position.set(3, 8, 6); sl.castShadow = true;
+    sl.shadow.mapSize.set(1024, 1024); Object.assign(sl.shadow.camera, { left: -3, right: 3, top: 4, bottom: -2, near: 1, far: 20 }); sc.add(sl);
+    const rim = new THREE.DirectionalLight('#ffe27a', 1.2); rim.position.set(-5, 4, -4); sc.add(rim);
+    // pedestal dourado com tampo verde, como nos cartões
+    const ped = new THREE.Group(); sc.add(ped);
+    cyl(.78, .84, .2, '#d9a520', 40, 0, .1, 0, ped); cyl(.84, .84, .04, '#f4cf55', 40, 0, .2, 0, ped);
+    const top = cyl(.7, .7, .05, '#2f8a3e', 40, 0, .23, 0, ped); top.receiveShadow = true;
+    ped.scale.setScalar(CM_S);
+    const glow = new THREE.Mesh(new THREE.CircleGeometry(1.7, 40), new THREE.MeshBasicMaterial({ color: '#ffe27a', transparent: true, opacity: .18, depthWrite: false }));
+    glow.rotation.x = -Math.PI / 2; glow.position.y = .005; sc.add(glow);
+    cm.cam = new THREE.PerspectiveCamera(28, 1, .1, 100); cm.cam.position.set(0, 2.3, 8); cm.cam.lookAt(0, 1.55, 0);
+  }
+  cmResize();
+}
+function cmCloseRen() {
+  if (!cm.r) return;
+  glbEnv.delete(cm.r);
+  cm.r.dispose(); cm.r.forceContextLoss(); cm.r.domElement.remove(); cm.r = null;
+}
+function cmResize() {
+  if (!cm.r) return;
+  const el = $('#cmStage'), w = el.clientWidth || 600, h = el.clientHeight || 500;
+  cm.r.setSize(w, h, false); cm.cam.aspect = w / h; cm.cam.updateProjectionMatrix();
+}
+function cmChar(k) {
+  if (cm.chars[k]) return cm.chars[k];
+  const g = makeChar(PIECES[k]), u = g.userData;
+  g.children.forEach(c => { if (c !== u.model) c.visible = false; });   // tira o anel e a sombra do tabuleiro
+  g.position.y = .25 * CM_S;
+  g.traverse(o => { if (o.isMesh) o.castShadow = true; });
+  return (cm.chars[k] = g);
+}
+function cmSelect(k, dir = 0) {
+  k = (k + PIECES.length) % PIECES.length;
+  myPiece = k; renderPicks();
+  if (cm.k !== k && cm.sc) {
+    if (cm.ch) cm.sc.remove(cm.ch);
+    cm.ch = cmChar(k); cm.sc.add(cm.ch); cm.k = k;
+    cm.pop = 0; cm.spin = -dir * 1.2; cm.vel = .5;
+  }
+  const pc = PIECES[k], info = CHAR_INFO[k] || ['', ''];
+  $('#cmName').textContent = pc.name;
+  $('#cmTag').textContent = info[0]; $('#cmTag').style.background = pc.color;
+  $('#cmBio').textContent = info[1];
+  $('#cmCount').textContent = (k + 1) + ' de ' + PIECES.length;
+  document.querySelectorAll('.cm-t').forEach(el => el.classList.toggle('sel', +el.dataset.i === k));
+}
+function renderCharRow() {
+  if (!cmReady) return;   // a lista só existe depois que o menu foi montado
+  const row = $('#cmRow');
+  if (!row.children.length) {
+    row.innerHTML = PIECES.map((p, k) => '<button class="cm-t" data-i="' + k + '" aria-label="' + p.name + '"><img alt=""><span>' + p.name + '</span></button>').join('');
+    row.querySelectorAll('.cm-t').forEach(el => el.onclick = () => { const k = +el.dataset.i; if (k !== myPiece) { sfx.hop(); cmSelect(k, k > myPiece ? 1 : -1); } });
+  }
+  row.querySelectorAll('.cm-t').forEach(el => { const k = +el.dataset.i, im = el.querySelector('img'); if (avatars[k] && im.src !== avatars[k]) im.src = avatars[k]; el.classList.toggle('sel', k === myPiece); });
+}
+function openChars() {
+  show('chars'); cm.on = true; cmOpenRen(); renderCharRow();
+  cm.k = -1; cmSelect(myPiece);
+}
+function closeChars(to) { cm.on = false; cmCloseRen(); show(to); }
+function charMenuTick(dt, t) {
+  if (!cmReady || !cm.on || !cm.r || !cm.ch) return;
+  const ch = cm.ch, u = ch.userData;
+  // gira sozinho devagar; depois de arrastar, desacelera de volta ao giro lento
+  if (!cm.drag) { cm.vel += (.5 - cm.vel) * Math.min(1, dt * 1.5); cm.spin += cm.vel * dt; }
+  ch.rotation.y = cm.spin;
+  // entra no pedestal com um pulinho
+  cm.pop = Math.min(1, cm.pop + dt * 3.2);
+  const e = 1 - Math.pow(1 - cm.pop, 3), b = Math.sin(cm.pop * Math.PI) * .12;
+  ch.scale.setScalar(CM_S * (.55 + .45 * e + b));
+  if (u.glb) tickGlb(ch, dt, t, 0, false, cm.r);
+  else if (u.sprite) tickSprite(ch, dt, t, 0, false, cm.cam);
+  else if (u.legs) {
+    setPose(ch, 0, 0);
+    // acena de vez em quando, como no cartão
+    const w = Math.max(0, Math.sin(t * .9)), a = u.arms[0];
+    a.piv.rotation.set(-.5 * w, 0, a.piv.rotation.z * (1 - w) - 1.9 * w); a.elbow.rotation.x = -.13 - 1.17 * w + Math.sin(t * 9) * .25 * w;
+    u.head.rotation.y = Math.sin(t * 1.3) * .2; u.body.scale.y = 1 + Math.sin(t * 2.2) * .01;
+  }
+  cm.r.render(cm.sc, cm.cam);
+}
+(() => {
+  const st = $('#cmStage');
+  st.addEventListener('pointerdown', e => { cm.drag = { x: e.clientX, t: performance.now() }; cm.vel = 0; st.setPointerCapture(e.pointerId); });
+  st.addEventListener('pointermove', e => {
+    if (!cm.drag) return;
+    const now = performance.now(), a = (e.clientX - cm.drag.x) / st.clientWidth * Math.PI * 2;
+    cm.spin += a; cm.vel = a / Math.max(.016, (now - cm.drag.t) / 1000); cm.drag = { x: e.clientX, t: now };
+  });
+  const up = () => { if (cm.drag) { cm.vel = THREE.MathUtils.clamp(cm.vel, -8, 8); cm.drag = null; } };
+  st.addEventListener('pointerup', up); st.addEventListener('pointercancel', up);
+  $('#cmPrev').onclick = () => { sfx.hop(); cmSelect(myPiece - 1, -1); };
+  $('#cmNext').onclick = () => { sfx.hop(); cmSelect(myPiece + 1, 1); };
+  $('#cmBack').onclick = () => closeChars('cover');
+  $('#cmOk').onclick = () => { sfx.card(); closeChars('panel'); setTimeout(() => $('#nameIn').focus(), 60); };
+  addEventListener('resize', cmResize);
+  addEventListener('keydown', e => {
+    if (!cm.on) return;
+    if (e.key === 'ArrowLeft') $('#cmPrev').click(); else if (e.key === 'ArrowRight') $('#cmNext').click();
+    else if (e.key === 'Enter') $('#cmOk').click(); else if (e.key === 'Escape') $('#cmBack').click();
+  });
+})();
+cmReady = true; renderCharRow();
 const nextFree = () => PIECES.findIndex((p, k) => !roster.some(r => r.piece === k));
 function addOpponent() { const k = nextFree(); if (k >= 0 && roster.length < MAX_PLAYERS) roster.push({ name: PIECES[k].name, piece: k, cpu: true, owner: net.id }); }
 const isRemote = r => !r.cpu && r.owner && r.owner !== net.id;
