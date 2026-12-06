@@ -45,7 +45,7 @@
   .hot { position: absolute; border: 0; padding: 0; margin: 0; background: transparent; box-shadow: none; cursor: pointer; border-radius: 99cqw; transition: background .15s, box-shadow .15s; }
   .hot:hover:not(:disabled), .hot:focus-visible { background: #ffffff2e; box-shadow: 0 0 0 .25cqw #fffa, 0 0 1.6cqw #ffe27a; transform: none; filter: none; outline: none; }
   .hot:active { background: #00000022; }
-  #pickArea { position: absolute; left: 17.94%; top: 36.66%; width: 63.76%; height: 33.69%; background: #f6ead6; border-radius: 1.2cqw; display: grid; grid-template-columns: repeat(7, 1fr); gap: .6cqw; padding: .3cqw .25cqw; box-sizing: border-box; }
+  #pickArea { position: absolute; left: 17.94%; top: 36.66%; width: 63.76%; height: 33.69%; background: #f6ead6; border-radius: 1.2cqw; display: grid; grid-template-columns: repeat(8, 1fr); gap: .5cqw; padding: .3cqw .25cqw; box-sizing: border-box; }
   .pick { position: relative; border: .2cqw solid #e2b84a; border-radius: 1.1cqw; background: radial-gradient(ellipse at 50% 35%, #fffaf0, #f1e3c8 75%); padding: 0; margin: 0; cursor: pointer; box-shadow: 0 .2cqw .5cqw #b8860b33; transition: transform .2s, box-shadow .2s; }
   .pick img { position: absolute; inset: 2% 0 0; width: 100%; height: 98%; object-fit: contain; object-position: 50% 100%; pointer-events: none; transition: transform .25s; }
   .pick:hover { transform: translateY(-.3cqw); box-shadow: 0 .6cqw 1.2cqw #b8860b55; }
@@ -393,7 +393,7 @@
     <button class="hot" id="btnBack" style="left:1.5%;top:2.3%;width:5.4%;height:8.6%;border-radius:1.2cqw" aria-label="Voltar"></button>
     <input id="nameIn" maxlength="14" placeholder="Digite seu nome" autocomplete="off" style="left:38.6%;top:24%;width:38.9%;height:4.5%">
     <div id="mask1"><i class="m-frame"></i><i class="m-badge"></i></div>
-    <div id="pickArea"><button class="pick" data-i="0"><img alt=""></button><button class="pick" data-i="1"><img alt=""></button><button class="pick" data-i="2"><img alt=""></button><button class="pick" data-i="3"><img alt=""></button><button class="pick" data-i="4"><img alt=""></button><button class="pick" data-i="5"><img alt=""></button><button class="pick" data-i="6"><img alt=""></button></div>
+    <div id="pickArea"><button class="pick" data-i="0"><img alt=""></button><button class="pick" data-i="1"><img alt=""></button><button class="pick" data-i="2"><img alt=""></button><button class="pick" data-i="3"><img alt=""></button><button class="pick" data-i="4"><img alt=""></button><button class="pick" data-i="5"><img alt=""></button><button class="pick" data-i="6"><img alt=""></button><button class="pick" data-i="7"><img alt=""></button></div>
     <button class="hot" id="btnCreate" style="left:20.6%;top:84%;width:26.9%;height:9%" aria-label="Criar sala"></button>
     <input id="codeIn" maxlength="8" placeholder="Digite o código" autocomplete="off" style="left:53.8%;top:81.4%;width:24.2%;height:4.5%">
     <button class="hot" id="btnJoin" style="left:53.4%;top:87.4%;width:25.1%;height:7%" aria-label="Entrar na sala"></button>
@@ -610,7 +610,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 window.__mbOK = true;
 
 // ================== REGRAS ==================
-const MAX_PLAYERS = 6;   // até 6 por partida (são 7 personagens para escolher)
+const MAX_PLAYERS = 6;   // até 6 por partida (são 8 personagens para escolher)
 const START_MONEY = 5000, PASS_BONUS = 800, RECOVERY_MONEY = 800;
 const STAR_BONUS = .5, STAR_COST = .4, MAX_STARS = 3;
 const STAR_MIN_PROPS = 4, STAR_MIN_CASH = 10000;   // comprar estrela: só com 4 imóveis e pelo menos R$ 10.000 na conta (por estrela)
@@ -692,6 +692,8 @@ const PIECES = [
   { color: '#14958f', name: 'Júlio',  build: 'julio' },
   // Jack, o gato pirata de massinha: usa as imagens originais (frente, costas e os dois lados), sem retoque
   { color: '#8b5a2b', name: 'Jack', build: 'jack', sprite: { views: { frente: 'assets/jack-frente.webp', costas: 'assets/jack-costas.webp', 'lado-esq': 'assets/jack-lado-esq.webp', 'lado-dir': 'assets/jack-lado-dir.webp' }, face: [.52, .33, .58] } },
+  // Noel, o urso Papai Noel de massinha: também usa as imagens originais, sem retoque
+  { color: '#d62828', name: 'Noel', build: 'noel', sprite: { views: { frente: 'assets/noel-frente.webp', costas: 'assets/noel-costas.webp', 'lado-esq': 'assets/noel-lado-esq.webp', 'lado-dir': 'assets/noel-lado-dir.webp' }, face: [.5, .24, .44] } },
 ];
 
 const $ = s => document.querySelector(s);
@@ -4579,6 +4581,7 @@ window.__mb = {
   give: (pi, name, stars = 0) => { const i = propIndex(name); props[i].owner = pi; props[i].stars = stars; updateCell(i); renderPanel(); },
   tile: (i, d = 9) => { follow = false; focus = null; const v = worldPos(i).add(outward(i).multiplyScalar(2.5)), o = outward(i); controls.target.copy(v); camera.position.copy(v).addScaledVector(o.clone().multiplyScalar(-1), d).add(new THREE.Vector3(0, d * .7, 0)); },
   out: (i, d = 12, h = .6) => { follow = false; focus = null; const o = outward(i), v = worldPos(i).add(o.clone().multiplyScalar(3)); controls.target.copy(v); camera.position.copy(v).addScaledVector(o, d).add(new THREE.Vector3(0, d * h, 0)); },
+  chars: () => players.map(p => ({ name: p.name, ry: +p.ch.rotation.y.toFixed(2), view: Object.entries(p.ch.userData.views || {}).filter(([, m]) => m.visible).map(([v]) => v)[0] || '3d', cam: [+camera.position.x.toFixed(1), +camera.position.z.toFixed(1)], at: [+p.ch.position.x.toFixed(1), +p.ch.position.z.toFixed(1)] })),
   idx: name => SPACES.findIndex(s => s.n === name), count: () => SPACES.reduce((a, s) => (a[s.t] = (a[s.t] || 0) + 1, a), { total: N }),
   look: (k = turn, d = 7) => { follow = false; focus = null; const v = players[k].ch.position; controls.target.set(v.x, 1.1, v.z); camera.position.set(v.x + d * .5, 1.1 + d * .45, v.z + d); },
   shop: name => { const i = propIndex(name); return askBuy(players[turn], i, SPACES[i].price); },
