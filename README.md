@@ -4,8 +4,8 @@ Jogo de tabuleiro de negócios em 3D, feito para o navegador. É para 2 a 6 joga
 
 > **Online:** as salas usam o Supabase Realtime (as mensagens passam pelo servidor do Supabase), então funcionam com cada jogador numa rede diferente. A URL e a chave pública do projeto ficam em `SUPA_URL` / `SUPA_KEY` no `index.html`; se ficarem vazias, o jogo volta a usar o PeerJS (WebRTC direto).
 
-- Tabuleiro 3D em forma de cidade: 77 casas num retângulo de cantos arredondados, com uma praça no meio (bandeira, chafarizes, bancos e árvores) e uma faixa de terrenos em volta. A câmera automática acompanha o jogador da vez, vai para os dados quando eles rolam e segue quem está andando (a roda do mouse dá zoom); em Configurações dá para usar a câmera livre.
-- **Cada imóvel comprado aparece no tabuleiro:** são 25 estabelecimentos 3D diferentes (floricultura com vasos, pet shop com cachorro, hamburgueria com um hambúrguer gigante, hotel com piscina, shopping com cúpula…), com a bandeira do dono. A câmera vai até o terreno, e o prédio cresce a cada estrela.
+- Tabuleiro 3D em forma de cidade: 81 casas num retângulo de cantos arredondados, com uma praça no meio (bandeira, chafarizes, bancos e árvores) e uma faixa de terrenos em volta. Em volta do tabuleiro há uma **cidade**: calçadas com palmeiras, uma avenida de mão dupla com carros, táxis e ônibus, faixas de pedestre e duas fileiras de prédios (os que ficam entre a câmera e o tabuleiro ficam transparentes). **Mini pessoas**, menores que os personagens, andam pelas calçadas e pela praça e entram nos estabelecimentos que já têm dono. A câmera automática acompanha o jogador da vez, vai para os dados quando eles rolam e segue quem está andando (a roda do mouse dá zoom); em Configurações dá para usar a câmera livre.
+- **Cada imóvel comprado aparece no tabuleiro:** são 29 estabelecimentos 3D diferentes (floricultura com vasos, pet shop com cachorro, hamburgueria com um hambúrguer gigante, hotel com piscina, shopping com cúpula…), com a bandeira do dono. A câmera vai até o terreno, e o prédio cresce a cada estrela.
 - **Personagens em 3D**: seis personagens modelados em 3D low-poly no estilo do "Personagem 01 · versão 2" (Ana, Tonho, Beto, Lucas, Marcos e Júlio), com quadris, joelhos, ombros e cotovelos articulados. Andam pelo tabuleiro com passos de verdade, olham em volta e respiram quando estão parados, erguem os braços ao comemorar e caem quando vão à falência. Os rostos dos cartões são fotos dos próprios modelos.
 - **Carta 3D animada** em 4 etapas: a carta vem até a câmera, gira e revela a frente com um brilho, causa um impacto de raios e faíscas, e o painel com o efeito aparece ao lado. A carta só some quando quem a tirou clica em **Continuar**, e some na tela de todos ao mesmo tempo.
 - Dados 3D grandes com física simulada (o ladrão rola 3). Sons gerados pelo próprio navegador.
@@ -28,7 +28,7 @@ A conexão é direta entre os aparelhos (WebRTC, pela biblioteca [PeerJS](https:
 
 - **Início:** cada jogador começa com R$ 5.000. Cada volta pela 🏁 Largada rende R$ 800.
 - **Quem começa:** antes do tabuleiro, uma tela mostra todos os personagens. Cada pessoa rola dois dados e quem tirar o número maior começa; se houver empate, as pessoas empatadas jogam **pedra, papel e tesoura** até sobrar uma. Os dados do jogo caem devagar, cada um num lugar diferente de dentro do tabuleiro.
-- **25 imóveis** em quatro categorias:
+- **29 imóveis** em cinco categorias:
 
 | Categoria | Imóveis (compra → aluguel base) |
 |---|---|
@@ -36,6 +36,7 @@ A conexão é direta entre os aparelhos (WebRTC, pela biblioteca [PeerJS](https:
 | 🔵 Intermediário | Autoescola 900 → 200 · Padaria 1.000 → 220 · Academia 1.100 → 240 · Hamburgueria 1.200 → 260 · Oficina mecânica 1.300 → 280 · Universidade 1.500 → 330 |
 | 🟣 Caro | Supermercado 1.600 → 350 · Pizzaria 1.700 → 380 · Restaurante 1.800 → 400 · Loja de eletrônicos 2.000 → 450 · Clínica particular 2.200 → 500 · Laboratório 2.400 → 540 |
 | 🟡 Premium | Concessionária 2.600 → 600 · Hotel de luxo 3.000 → 700 · Resort 3.200 → 750 · Empresa de tecnologia 3.400 → 800 · Empresa de investimentos 3.800 → 900 · Shopping center 4.200 → 1.000 · Construtora 4.400 → 1.050 · Imobiliária 4.600 → 1.100 |
+| 🚆 Transporte | Estação Rodoviária 1.800 → 220 · Estação Central 2.000 → 250 · Ferrovia 2.400 → 300 · Aeroporto 3.600 → 450. O aluguel é multiplicado por quantos transportes o dono tem (com os 4, cobra 4 vezes). |
 
 - **⭐ Estrelas:** cada estrela soma 50% do aluguel base, até 3 estrelas. Estrelas vêm de cartas Muda Brasil ou podem ser compradas quando o jogador para no próprio imóvel, mas só por quem tem 4 imóveis ou mais e pelo menos R$ 10.000 na conta (vale para cada estrela). Não é preciso completar um grupo, e não existe aluguel dobrado por grupo.
 - **14 casas especiais:**
@@ -89,7 +90,7 @@ Tudo fica no começo do `<script type="module">` em `index.html`:
 
 - `START_MONEY`, `PASS_BONUS`, `RECOVERY_MONEY`: valores de dinheiro.
 - `STAR_BONUS`, `STAR_COST`, `MAX_STARS`: regras das estrelas.
-- `SPACES`: as 77 casas (nome, tipo, categoria, preço, aluguel). O formato do caminho fica em `PATH`/`pathAt()`, e os objetos das casas especiais em `PROPS`.
+- `SPACES`: as 81 casas (nome, tipo, categoria, preço, aluguel). O formato do caminho fica em `PATH`/`pathAt()`, e os objetos das casas especiais em `PROPS`.
 - `CARDS`: as 50 cartas (categoria, título, texto e efeito).
 - `PIECES`: nome, cor e modelo (`build`) de cada personagem; os modelos ficam em `buildPerson()`, com a pose de caminhada em `setPose()`.
 - `BIZ`: o modelo 3D de cada estabelecimento.

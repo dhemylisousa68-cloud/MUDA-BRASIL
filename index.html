@@ -406,7 +406,7 @@
   <h2>Como jogar</h2>
   <ul class="rules">
     <li>De 2 a 6 jogadores. Todos começam com <b>R$ 5.000</b>, e cada volta pela 🏁 Largada rende <b>R$ 800</b>.</li>
-    <li>O tabuleiro tem 77 casas. São 25 imóveis: baratos, intermediários, caros e premium. Caiu num imóvel livre? Pode comprar, e o estabelecimento aparece em 3D no seu terreno. Se ele for de outro jogador, você paga aluguel.</li>
+    <li>O tabuleiro tem 81 casas. São 29 imóveis: baratos, intermediários, caros, premium e 4 de transporte (Aeroporto, Estação Central, Estação Rodoviária e Ferrovia: o aluguel é multiplicado por quantos transportes o dono tem). Caiu num imóvel livre? Pode comprar, e o estabelecimento aparece em 3D no seu terreno. Se ele for de outro jogador, você paga aluguel.</li>
     <li>⭐ <b>Estrelas:</b> cada uma soma 50% ao aluguel, até o máximo de 3. Ganhe estrelas com cartas Muda Brasil ou compre quando <b>parar no seu próprio imóvel</b>, mas só depois de ter <b>4 imóveis</b> e com pelo menos <b>R$ 10.000</b> na conta para cada estrela.</li>
     <li>🔄 São 50 cartas 3D: clássicas, de caos, de estabelecimentos, de risco e raras. Nenhuma carta elimina nos primeiros 60 minutos. Elas saem nas casas ❓ Evento e ✉️ Correios. 💸 Impostos, Previdência, Posto, Internet e Transporte vão para o Fundo Brasil, e quem cair na 🍀 Lotérica leva tudo.</li>
     <li>🏦 O Banco paga R$ 300, a ✈️ Agência de turismo leva você 3 casas à frente, 🎬 Cinema e 🎡 Parque são descanso e a 🎒 Escola particular faz perder uma rodada. Quem cai em 🚓 <b>Vá para a cadeia</b> vai preso para a 🚔 <b>Cadeia</b>: fica 2 rodadas sem jogar ou paga R$ 300 de fiança (quem só para na Cadeia está visitando). Dados iguais dão jogada extra.</li>
@@ -619,11 +619,12 @@ const CATS = [
   { n: 'Intermediário', color: '#1e88e5' },
   { n: 'Caro', color: '#8e24aa' },
   { n: 'Premium', color: '#f9a825' },
+  { n: 'Transporte', color: '#455a64' },   // aluguel multiplicado pelo número de transportes do mesmo dono
 ];
 const P = (n, g, price, rent) => ({ t: 'prop', n, g, price, rent });
 const EV = () => ({ t: 'card', n: 'Evento', ico: '❓' });
 const TR = () => ({ t: 'trick', n: 'Pegadinha', ico: '🃏' });   // casas de pegadinha: a cor (sp.c) é sorteada logo abaixo
-// 77 casas: Largada, 25 imóveis, 14 casas especiais (com a Cadeia e o Vá para a cadeia), Eventos e pegadinhas (a ordem segue a arte do tabuleiro)
+// 81 casas: Largada, 29 imóveis (4 de transporte), 14 casas especiais (com a Cadeia e o Vá para a cadeia), Eventos e pegadinhas (a ordem segue a arte do tabuleiro)
 const SPACES = [
   { t: 'start', n: 'Largada', ico: '🏁' },
   { t: 'fair', n: 'Banco', ico: '🏦', amt: 300 }, TR(),
@@ -632,21 +633,23 @@ const SPACES = [
   { t: 'rest', n: 'Cinema', ico: '🎬' },
   { t: 'jail', n: 'Cadeia', ico: '🚔' },
   { t: 'tax', n: 'Internet e Telefonia', ico: '📶', amt: 150 }, TR(),
-  EV(), P('Universidade', 1, 1500, 330), TR(), EV(),
+  EV(), P('Universidade', 1, 1500, 330), TR(), EV(), P('Estação Rodoviária', 4, 1800, 220),
   { t: 'tax', n: 'Previdência', ico: '🛡️', amt: 200 },
   { t: 'tax', n: 'Impostos', ico: '💸', amt: 400 }, TR(),
   EV(), TR(),
   P('Floricultura', 0, 500, 100), TR(), P('Livraria', 0, 650, 130), TR(), P('Loja de sapatos', 0, 600, 120), TR(),
   P('Salão de beleza', 0, 700, 140), TR(), P('Pet shop', 0, 800, 160), TR(), P('Autoescola', 1, 900, 200), EV(),
+  P('Ferrovia', 4, 2400, 300),
   P('Oficina mecânica', 1, 1300, 280), TR(), P('Academia', 1, 1100, 240), TR(), P('Hamburgueria', 1, 1200, 260), TR(),
   P('Padaria', 1, 1000, 220), TR(), P('Restaurante', 2, 1800, 400), TR(), P('Pizzaria', 2, 1700, 380), TR(),
   P('Supermercado', 2, 1600, 350), { t: 'gojail', n: 'Vá para a cadeia', ico: '🚓' }, EV(), P('Loja de eletrônicos', 2, 2000, 450), TR(), P('Clínica particular', 2, 2200, 500), TR(),
-  P('Laboratório', 2, 2400, 540), TR(), P('Concessionária', 3, 2600, 600), TR(), P('Hotel de luxo', 3, 3000, 700), TR(),
+  P('Laboratório', 2, 2400, 540), TR(), P('Estação Central', 4, 2000, 250), P('Concessionária', 3, 2600, 600), TR(), P('Hotel de luxo', 3, 3000, 700), TR(),
   P('Resort', 3, 3200, 750), EV(), P('Empresa de tecnologia', 3, 3400, 800), TR(), P('Empresa de investimentos', 3, 3800, 900), TR(),
   P('Shopping center', 3, 4200, 1000), TR(), P('Construtora', 3, 4400, 1050), TR(), P('Imobiliária', 3, 4600, 1100), TR(),
   EV(),
   { t: 'jam', n: 'Escola particular', ico: '🎒' }, TR(),
   { t: 'trip', n: 'Agência de turismo', ico: '✈️', amt: 3 },
+  P('Aeroporto', 4, 3600, 450),
   { t: 'toll', n: 'Transporte', ico: '🚌', amt: 150 }, TR(),
   { t: 'pot', n: 'Lotérica', ico: '🍀' }, TR(),
   { t: 'card', n: 'Correios', ico: '✉️' },
@@ -670,11 +673,13 @@ const TRICK = {
   for (let k = cores.length - 1; k > 0; k--) { const j = Math.floor(r() * (k + 1)); [cores[k], cores[j]] = [cores[j], cores[k]]; }
   let k = 0; SPACES.forEach(s => { if (s.t === 'trick') s.c = cores[k++]; });
 }
-const N = SPACES.length; // 77
+const N = SPACES.length; // 81
 const JAM = SPACES.findIndex(s => s.t === 'jam');
 const JAIL = SPACES.findIndex(s => s.t === 'jail'), JAIL_BAIL = 300, JAIL_TURNS = 2;   // cadeia: 2 rodadas presas ou fiança de R$ 300
 const starCost = sp => Math.round(sp.price * STAR_COST);
-const rentOf = (sp, stars) => Math.round(sp.rent * (1 + STAR_BONUS * stars));
+// transportes: o aluguel é multiplicado por quantos transportes (aeroporto, estações, ferrovia) o dono tem
+const transCount = sp => { if (sp.g !== 4) return 1; const i = SPACES.indexOf(sp), o = props[i] && props[i].owner; if (o == null) return 1; return SPACES.filter((s, k) => s.g === 4 && props[k] && props[k].owner === o).length; };
+const rentOf = (sp, stars) => Math.round(sp.rent * (1 + STAR_BONUS * stars) * transCount(sp));
 const propIndex = name => SPACES.findIndex(s => s.n === name);
 
 // personagens originais (estilo low-poly de blocos)
@@ -809,7 +814,7 @@ function tween(ms, fn, ease = t => t) {
 const easeOut = t => 1 - (1 - t) ** 3;
 const easeOutBack = t => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * (t - 1) ** 3 + c1 * (t - 1) ** 2; };
 
-// ================== TABULEIRO 3D (77 casas num retângulo de cantos arredondados) ==================
+// ================== TABULEIRO 3D (81 casas num retângulo de cantos arredondados) ==================
 // T: comprimento da casa ao longo do caminho · D: profundidade · LOT: distância do terreno até a casa
 const T = 2.6, D = 3, TOP = 0.17, LOT = 3.3, CHAR_S = 1.05;
 const PATH_L = N * T, BR = 6, BB = 19;                          // raio dos cantos e meia altura
@@ -988,12 +993,6 @@ function fountain(x, z) {
   umbrella(-ax * .3, az * .72, '#ffca28'); umbrella(ax * .3, -az * .72, '#29b6f6');
   bench(-ax * .78, az * .3 + 3, Math.PI); bench(ax * .78, -az * .3 - 3, 0); bench(-ax * .78, az * .3 - 3, 0); bench(ax * .78, -az * .3 + 3, Math.PI);
   [[-ax, 0], [ax, 0], [-ax * .5, -az * .2], [ax * .5, az * .2], [-3, az * .55], [3, -az * .55]].forEach(([x, z]) => lamp(x, z));
-}
-// árvores do lado de fora do tabuleiro
-{
-  const ox = BA + EDGE + 3, oz = BB + EDGE + 3;
-  for (let k = 0; k <= 12; k++) { const x = -ox + k * ox / 6; tree(x + (Math.random() - .5) * 2, -oz - Math.random() * 2, 1.2 + Math.random() * .5); tree(x + (Math.random() - .5) * 2, oz + Math.random() * 2, 1.2 + Math.random() * .5); }
-  for (let k = 1; k < 8; k++) { const z = -oz + k * oz / 4; tree(-ox - Math.random() * 2, z, 1.2 + Math.random() * .5); tree(ox + Math.random() * 2, z, 1.2 + Math.random() * .5); }
 }
 
 // ---------- arte da carta Muda Brasil (frente e verso) ----------
@@ -1310,7 +1309,7 @@ function car(g, color, x, z, ry = 0, s = 1) {
   box(.04, .06, .1, '#fff59d', .48, .26, .14, c); box(.04, .06, .1, '#fff59d', .48, .26, -.14, c);
   return c;
 }
-// um modelo diferente para cada um dos 25 imóveis; retorna a altura (para as estrelas)
+// um modelo diferente para cada um dos 29 imóveis; retorna a altura (para as estrelas)
 const BIZ = {
   'Floricultura': g => {
     const h = shopBase(g, { w: 1.8, h: 1.1, d: 1.2, wall: '#fde7ef', trim: '#ec407a', sign: 'FLORICULTURA', signBg: '#c2185b', awning: ['#ec407a', '#ffffff'] });
@@ -1567,6 +1566,71 @@ const BIZ = {
     tk.push(t => { cap.rotation.y = t * .6; cap.position.y = h + .3 + Math.sin(t * 1.6) * .08; tassel.rotation.x = Math.sin(t * 3) * .3; });
     return h + .7;
   },
+  // ---------- transportes ----------
+  'Aeroporto': (g, tk) => {
+    const h = shopBase(g, { w: 2.4, h: .95, d: 1.0, z: -.75, wall: '#e3f2fd', trim: '#1565c0', sign: 'AEROPORTO', signBg: '#0d47a1', cols: 7, rows: 1, door: false });
+    box(2.3, .06, .5, '#90a4ae', 0, .98, -.12, g);   // marquise
+    // torre de controle
+    cyl(.13, .17, 1.5, '#eceff1', 8, -.95, .75 + h * 0, -.95, g);
+    cyl(.32, .26, .3, '#4fc3f7', 8, -.95, 1.62, -.95, g); cyl(.34, .34, .06, '#1565c0', 8, -.95, 1.8, -.95, g);
+    // pista e avião decolando
+    box(2.6, .03, .55, '#455a64', 0, .015, .55, g); [-1, -.5, 0, .5, 1].forEach(x => box(.25, .035, .05, '#ffffff', x, .02, .55, g));
+    const pl = new THREE.Group(); g.add(pl);
+    box(.9, .14, .16, '#fafafa', 0, 0, 0, pl); box(.22, .03, .9, '#fafafa', .02, 0, 0, pl); box(.12, .22, .03, '#e53935', -.4, .12, 0, pl);
+    box(.08, .02, .32, '#fafafa', -.4, .02, 0, pl); box(.06, .06, .14, '#90caf9', .42, .03, 0, pl);
+    tk.push(t => {
+      const u = (t * .18) % 1;   // taxia, acelera e sobe
+      const x = -1.2 + u * 2.6, up = Math.max(0, u - .45) / .55;
+      pl.position.set(x, .12 + up * up * 1.8, .55); pl.rotation.z = up * .35; pl.visible = u < .97;
+    });
+    return 1.9;
+  },
+  'Estação Central': (g, tk) => {
+    const h = shopBase(g, { w: 2.2, h: 1.25, d: 1.05, z: -.7, wall: '#efe0c4', trim: '#6d4c41', sign: 'ESTAÇÃO CENTRAL', signBg: '#5d4037', cols: 6, rows: 2, door: false });
+    [-.7, 0, .7].forEach(x => { const a = new THREE.Mesh(new THREE.TorusGeometry(.22, .05, 6, 12, Math.PI), mat('#8d6e63')); a.position.set(x, .45, -.16); g.add(a); box(.36, .45, .02, '#3e2723', x, .23, -.16, g); });
+    // relógio
+    const clk = new THREE.Group(); clk.position.set(0, h + .3, -.7); g.add(clk);
+    box(.6, .6, .3, '#efe0c4', 0, 0, 0, clk); cyl(.22, .22, .04, '#fafafa', 16, 0, 0, .16, clk).rotation.x = Math.PI / 2;
+    const hand = box(.03, .17, .02, '#212121', 0, .07, .19, clk);
+    const roof = new THREE.Mesh(new THREE.ConeGeometry(.45, .4, 4), mat('#6d4c41')); roof.rotation.y = Math.PI / 4; roof.position.y = .5; clk.add(roof);
+    // plataforma com trem
+    box(2.6, .1, .32, '#bdbdbd', 0, .05, .25, g);
+    [.55, .85].forEach(z => box(2.7, .03, .04, '#5d4037', 0, .02, z, g));
+    const tr = new THREE.Group(); g.add(tr);
+    box(.8, .32, .3, '#c62828', 0, .22, 0, tr); box(.7, .1, .31, '#ffeb3b', 0, .3, 0, tr); box(.6, .28, .28, '#1565c0', -.75, .2, 0, tr); box(.6, .28, .28, '#1565c0', -1.4, .2, 0, tr);
+    tk.push(t => { hand.rotation.z = -t; hand.position.set(Math.sin(t) * .07, Math.cos(t) * .07, .19); const u = (Math.sin(t * .5) + 1) / 2; tr.position.set(-.2 + u * 1.3, 0, .7); });
+    return h + .7;
+  },
+  'Estação Rodoviária': (g, tk) => {
+    const h = shopBase(g, { w: 2.3, h: 1.0, d: 1.05, z: -.7, wall: '#e8f5e9', trim: '#2e7d32', sign: 'RODOVIÁRIA', signBg: '#1b5e20', cols: 6, rows: 1, door: false });
+    box(2.4, .06, .75, '#a5d6a7', 0, .9, .02, g); [-1.05, -.35, .35, 1.05].forEach(x => cyl(.04, .04, .88, '#eceff1', 6, x, .44, .35, g));
+    [-.7, 0, .7].forEach(x => box(.04, .01, .5, '#fafafa', x, .015, .65, g));   // vagas
+    const bus = new THREE.Group(); g.add(bus);
+    box(1.1, .42, .38, '#ef6c00', 0, .3, 0, bus); box(1.0, .14, .39, '#cfe8ff', -.03, .4, 0, bus);
+    [-.35, .35].forEach(px => [-.17, .17].forEach(pz => { const w = cyl(.08, .08, .06, '#222222', 10, px, .08, pz, bus); w.rotation.x = Math.PI / 2; }));
+    tk.push(t => { const u = (t * .12) % 1, e = u < .4 ? u / .4 : u < .7 ? 1 : 1 + (u - .7) / .3; bus.position.set(-1.9 + e * 1.9, 0, .72); bus.visible = Math.abs(bus.position.x) < 1.4; });
+    return h + .2;
+  },
+  'Ferrovia': (g, tk) => {
+    // trilhos atravessando o terreno, sinal piscando e um trem de carga indo e voltando
+    for (let k = 0; k < 11; k++) box(.12, .04, .7, '#6d4c41', -1.3 + k * .26, .03, .1, g);
+    [-.12, .32].forEach(z => box(2.8, .05, .05, '#9e9e9e', 0, .07, z, g));
+    const h = shopBase(g, { w: 1.2, h: .9, d: .7, z: -1.05, wall: '#fff3e0', trim: '#bf360c', sign: 'FERROVIA', signBg: '#bf360c', cols: 3, rows: 1 });
+    const sig = new THREE.Group(); sig.position.set(1.1, 0, .75); g.add(sig);
+    cyl(.03, .03, .9, '#424242', 6, 0, .45, 0, sig);
+    const l1 = new THREE.Mesh(new THREE.IcosahedronGeometry(.07, 1), new THREE.MeshStandardMaterial({ color: '#ff1744', emissive: '#ff1744', emissiveIntensity: 1 })); l1.position.set(-.1, .85, 0); sig.add(l1);
+    const l2 = l1.clone(); l2.material = l1.material.clone(); l2.position.x = .1; sig.add(l2);
+    const tr = new THREE.Group(); g.add(tr);
+    box(.6, .38, .34, '#263238', 0, .3, 0, tr); box(.24, .22, .34, '#fdd835', .18, .6, 0, tr); cyl(.06, .06, .2, '#212121', 6, -.15, .58, 0, tr);
+    box(.6, .3, .34, '#8d6e63', -.68, .27, 0, tr); box(.6, .3, .34, '#ff7043', -1.34, .27, 0, tr);
+    const smoke = [0, 1, 2].map(() => { const s = new THREE.Mesh(new THREE.IcosahedronGeometry(.1, 0), new THREE.MeshStandardMaterial({ color: '#eceff1', transparent: true, opacity: .8 })); tr.add(s); return s; });
+    tk.push(t => {
+      const u = (Math.sin(t * .35) + 1) / 2; tr.position.set(-.3 + u * 1.2, 0, .1);
+      const on = Math.sin(t * 6) > 0; l1.material.emissiveIntensity = on ? 1.2 : .1; l2.material.emissiveIntensity = on ? .1 : 1.2;
+      smoke.forEach((s, k) => { const v = (t * .8 + k / 3) % 1; s.position.set(-.15 - v * .4, .7 + v * .6, 0); s.scale.setScalar(.6 + v); s.material.opacity = .8 * (1 - v); });
+    });
+    return h + .3;
+  },
 };
 function makeBusiness(i, lvl, color) {
   const g = new THREE.Group(), tk = [];
@@ -1631,6 +1695,228 @@ SPACES.forEach((sp, i) => {
   box(2.8, .065, .18, CATS[sp.g].color, 0, .033, 1.46, g).castShadow = false;
   const slot = new THREE.Group(); g.add(slot); bldSlots[i] = slot;
 });
+// ================== CIDADE EM VOLTA DO TABULEIRO ==================
+// calçada, avenida de mão dupla com carros, ônibus e táxis, faixas de pedestre, palmeiras, prédios
+// e mini pessoas (menores que os personagens) andando pelas calçadas e pela praça e entrando nos estabelecimentos
+const CITY = (() => {
+  const B0 = EDGE + .3, SW = 2.6, RD = 8, SW2 = 3.2;   // borda do tabuleiro, calçada de dentro, avenida, calçada de fora
+  return { B0, SW, RD, SW2, IN: B0 + SW, OUT: B0 + SW + RD, END: B0 + SW + RD + SW2 };
+})();
+// ponto num retângulo arredondado em volta do tabuleiro, afastado "off" do caminho: [x, z, nx, nz] (n aponta para fora)
+function ringAt(off, s) {
+  const a = BA - BR, b = BB - BR, R = BR + off, q = Math.PI / 2 * R;
+  const L = 4 * (a + b) + 4 * q; s = ((s % L) + L) % L;
+  const arc = (cx, cz, th0) => t => { const th = th0 + t / R; return [cx + Math.cos(th) * R, cz + Math.sin(th) * R, Math.cos(th), Math.sin(th)]; };
+  const segs = [
+    [2 * a, t => [a - t, b + R, 0, 1]], [q, arc(-a, b, Math.PI / 2)],
+    [2 * b, t => [-a - R, b - t, -1, 0]], [q, arc(-a, -b, Math.PI)],
+    [2 * a, t => [-a + t, -b - R, 0, -1]], [q, arc(a, -b, Math.PI * 1.5)],
+    [2 * b, t => [a + R, -b + t, 1, 0]], [q, arc(a, b, 0)],
+  ];
+  for (const [len, f] of segs) { if (s <= len) return f(s); s -= len; }
+  return segs[0][1](0);
+}
+const ringLen = off => 4 * (BA - BR + BB - BR) + 2 * Math.PI * (BR + off);
+function ringSlab(o1, o2, top, m) {
+  const sh = roundRect(BA + o2, BB + o2, BR + o2);
+  sh.holes.push(roundRect(BA + o1, BB + o1, BR + o1));
+  const depth = top + .9;
+  const ms = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth, bevelEnabled: false, curveSegments: 20 }), m.isMaterial ? m : mat(m));
+  ms.rotation.x = -Math.PI / 2; ms.position.y = top - depth; ms.receiveShadow = true; scene.add(ms); return ms;
+}
+const repTex = (draw, size, rep) => { const t = canvasTex(size, size, draw); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep, rep); return t; };
+const ROAD_Y = -.1;
+{
+  const { B0, IN, OUT, END, RD } = CITY;
+  const walk = new THREE.MeshStandardMaterial({ roughness: .9, map: repTex((g, w) => {
+    g.fillStyle = '#e4e1da'; g.fillRect(0, 0, w, w); g.strokeStyle = '#c9c4ba'; g.lineWidth = 4;
+    for (let k = 0; k <= 4; k++) { g.beginPath(); g.moveTo(k * w / 4, 0); g.lineTo(k * w / 4, w); g.stroke(); g.beginPath(); g.moveTo(0, k * w / 4); g.lineTo(w, k * w / 4); g.stroke(); }
+  }, 128, .25) });
+  const asphalt = new THREE.MeshStandardMaterial({ roughness: .95, map: repTex((g, w) => {
+    g.fillStyle = '#41464f'; g.fillRect(0, 0, w, w);
+    for (let k = 0; k < 900; k++) { g.fillStyle = Math.random() > .5 ? '#4b5059' : '#3a3e46'; g.fillRect(Math.random() * w, Math.random() * w, 2, 2); }
+  }, 128, .12) });
+  const ground = new THREE.MeshStandardMaterial({ roughness: .95, map: repTex((g, w) => {
+    g.fillStyle = '#9ccc65'; g.fillRect(0, 0, w, w);
+    for (let k = 0; k < 500; k++) { g.fillStyle = Math.random() > .5 ? '#a8d672' : '#8fbf58'; g.fillRect(Math.random() * w, Math.random() * w, 3, 3); }
+  }, 128, .08) });
+  ringSlab(B0 - .05, IN, -.04, walk);
+  ringSlab(IN, OUT, ROAD_Y, asphalt);
+  ringSlab(OUT, END, -.04, walk);
+  ringSlab(END, END + 60, -.07, ground);
+  // meio-fio
+  ringSlab(IN - .25, IN, -.02, '#bdb8ae'); ringSlab(OUT, OUT + .25, -.02, '#bdb8ae');
+  const up = new THREE.Vector3(0, 1, 0), one = new THREE.Vector3(1, 1, 1), m4 = new THREE.Matrix4(), q = new THREE.Quaternion();
+  const put = (im, k, x, y, z, ang, sc = one) => { q.setFromAxisAngle(up, ang); m4.compose(new THREE.Vector3(x, y, z), q, sc); im.setMatrixAt(k, m4); };
+  // faixa tracejada no meio da avenida
+  const mid = (IN + OUT) / 2, L = ringLen(mid), n = Math.floor(L / 3);
+  const dash = new THREE.InstancedMesh(new THREE.BoxGeometry(1.4, .02, .16), new THREE.MeshStandardMaterial({ color: '#f4f4f4' }), n);
+  for (let k = 0; k < n; k++) { const [x, z, nx, nz] = ringAt(mid, k * L / n); put(dash, k, x, ROAD_Y + .01, z, Math.atan2(nx, nz)); }
+  dash.frustumCulled = false; scene.add(dash);
+  // faixas de pedestre no meio de cada lado
+  const a = BA - BR, b = BB - BR, qq = Math.PI / 2 * (BR + mid);
+  const cross = [a, 2 * a + qq + b, 3 * a + 2 * qq + 2 * b, 4 * a + 3 * qq + 3 * b];
+  const zebra = new THREE.InstancedMesh(new THREE.BoxGeometry(.45, .02, RD - .8), new THREE.MeshStandardMaterial({ color: '#fafafa' }), cross.length * 7);
+  let zk = 0;
+  cross.forEach(s0 => { for (let k = -3; k <= 3; k++) { const [x, z, nx, nz] = ringAt(mid, s0 + k * .85); put(zebra, zk++, x, ROAD_Y + .012, z, Math.atan2(nx, nz)); } });
+  zebra.frustumCulled = false; scene.add(zebra);
+  // palmeiras nas duas calçadas (instanciadas: poucas chamadas de desenho)
+  const palms = [];
+  { const off = B0 + 1.6, L1 = ringLen(off), n1 = Math.floor(L1 / 11); for (let k = 0; k < n1; k++) { if (cross.some(c => Math.abs(((k + .5) * L1 / n1) - c * L1 / L) < 3)) continue; palms.push(ringAt(off, (k + .5) * L1 / n1)); } }
+  { const off = OUT + 2.1, L2 = ringLen(off), n2 = Math.floor(L2 / 10); for (let k = 0; k < n2; k++) palms.push(ringAt(off, k * L2 / n2)); }
+  const trunkGeo = new THREE.CylinderGeometry(.13, .2, 3.2, 7).translate(0, 1.6, 0);
+  const frondGeo = new THREE.BoxGeometry(1.9, .05, .46).translate(.95, 0, 0);
+  const nutGeo = new THREE.IcosahedronGeometry(.13, 0);
+  const NF = 7;
+  const trunks = new THREE.InstancedMesh(trunkGeo, mat('#8d6e4f'), palms.length);
+  const fronds = new THREE.InstancedMesh(frondGeo, mat('#2f9e4f'), palms.length * NF);
+  const fronds2 = new THREE.InstancedMesh(frondGeo, mat('#47b864'), palms.length * 4);
+  const nuts = new THREE.InstancedMesh(nutGeo, mat('#6d4c2f'), palms.length * 3);
+  const tmp = new THREE.Object3D(), top = new THREE.Object3D(), leaf = new THREE.Object3D(); tmp.add(top); top.add(leaf);
+  palms.forEach(([x, z], k) => {
+    const s = .9 + ((k * 37) % 10) / 25, lean = ((k * 53) % 7 - 3) * .03;
+    tmp.position.set(x, -.04, z); tmp.rotation.set(lean, (k * 1.7) % 6.28, -lean); tmp.scale.setScalar(s); tmp.updateMatrixWorld(true);
+    trunks.setMatrixAt(k, tmp.matrixWorld);
+    top.position.set(0, 3.15, 0);
+    for (let f = 0; f < NF; f++) { leaf.position.set(0, 0, 0); leaf.rotation.set(0, f / NF * Math.PI * 2, -.5); leaf.scale.setScalar(1); tmp.updateMatrixWorld(true); fronds.setMatrixAt(k * NF + f, leaf.matrixWorld); }
+    for (let f = 0; f < 4; f++) { leaf.rotation.set(0, (f + .5) / 4 * Math.PI * 2, .15); leaf.scale.setScalar(.7); tmp.updateMatrixWorld(true); fronds2.setMatrixAt(k * 4 + f, leaf.matrixWorld); }
+    for (let f = 0; f < 3; f++) { leaf.rotation.set(0, f * 2.1, 0); leaf.position.set(.14, -.12, 0); leaf.scale.setScalar(1); tmp.updateMatrixWorld(true); const v = new THREE.Vector3().setFromMatrixPosition(leaf.matrixWorld); m4.compose(v, q.identity(), one.clone().multiplyScalar(s)); nuts.setMatrixAt(k * 3 + f, m4); }
+    leaf.position.set(0, 0, 0);
+  });
+  [trunks, fronds, fronds2, nuts].forEach(im => { im.castShadow = true; im.frustumCulled = false; scene.add(im); });
+  // prédios: uma fileira de frente para a avenida e outra, mais alta, atrás (horizonte da cidade)
+  const WALLS = ['#f4e1c1', '#cfe3f3', '#f6c9b0', '#e0e0e0', '#d7ecd2', '#fff1a8', '#f3d1e3', '#c5cae9', '#ffe0b2', '#b2dfdb'];
+  let bk = 0; const blds = [];
+  const rowOf = (off0, minW, maxW, minH, maxH, minD, maxD, gap) => {
+    const Lr = ringLen(off0 + maxD / 2);
+    for (let s = 2; s < Lr - maxW;) {
+      const w = minW + ((bk * 31) % 10) / 10 * (maxW - minW), d = minD + ((bk * 17) % 10) / 10 * (maxD - minD), h = minH + ((bk * 23) % 10) / 10 * (maxH - minH);
+      const [x, z, nx, nz] = ringAt(off0 + d / 2, s + w / 2);
+      const g = new THREE.Group(); g.position.set(x, -.07, z); g.rotation.y = Math.atan2(-nx, -nz); scene.add(g);
+      const col = WALLS[bk % WALLS.length];
+      const body = tower(w, h, d, col, Math.max(2, Math.round(w / 1.3)), Math.max(2, Math.round(h / 1.4)), g); body.castShadow = false;
+      box(w + .2, .25, d + .2, '#8a8f98', 0, h + .12, 0, g).castShadow = false;
+      if (bk % 3 === 0) cyl(.5, .5, .9, '#5d6b7a', 8, w * .2, h + .7, 0, g).castShadow = false;     // caixa d'água
+      if (bk % 4 === 1) box(.08, 2.2, .08, '#cfd8dc', -w * .25, h + 1.3, 0, g).castShadow = false; // antena
+      if (bk % 5 === 2) box(w * .7, .7, .08, signMat(['PADARIA', 'FARMÁCIA', 'MERCADO', 'HOTEL', 'BANCO', 'LANCHES', 'ÓTICA'][bk % 7], ['#c62828', '#2e7d32', '#1565c0', '#6a1b9a', '#ef6c00'][bk % 5]), 0, Math.min(h - .6, 2.4), d / 2 + .05, g).castShadow = false;
+      blds.push({ g, h, op: 1 }); bk++; s += w + gap;
+    }
+  };
+  rowOf(END + 1.2, 4, 7.5, 2.5, 7, 4, 6, 1.4);
+  rowOf(END + 12, 6, 10, 7, 16, 6, 8, 2.5);
+  // prédios entre a câmera e o tabuleiro ficam transparentes, para não esconder o jogo
+  blds.forEach(b => b.g.traverse(o => { if (o.material) { o.material = (Array.isArray(o.material) ? o.material : [o.material]).map(m => { const c = m.clone(); c.transparent = true; return c; }); if (o.material.length === 1) o.material = o.material[0]; } }));
+  const bv = new THREE.Vector3();
+  anims.push(() => blds.forEach(b => {
+    bv.set(camera.position.x - b.g.position.x, 0, camera.position.z - b.g.position.z);
+    const near = bv.length() < 16 && camera.position.y < b.h + 14 && Math.hypot(camera.position.x, camera.position.z) > Math.hypot(b.g.position.x, b.g.position.z) - 8;
+    const want = near ? .15 : 1;
+    if (Math.abs(b.op - want) < .01) return;
+    b.op += (want - b.op) * .15;
+    b.g.traverse(o => { if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => { m.opacity = b.op; m.depthWrite = b.op > .9; }); });
+  }));
+  // carros, táxis e ônibus nas duas mãos da avenida
+  const CAR_C = ['#e53935', '#1e88e5', '#43a047', '#fafafa', '#212121', '#8e24aa', '#fb8c00', '#00acc1', '#6d4c41'];
+  const traffic = [];
+  [{ off: mid + RD / 4, dir: 1, v: 6.5 }, { off: mid - RD / 4, dir: -1, v: 5.5 }].forEach((ln, li) => {
+    const Ll = ringLen(ln.off), nc = 10;
+    for (let k = 0; k < nc; k++) {
+      const g = new THREE.Group(), kind = (k * 3 + li) % 7; scene.add(g);
+      if (kind === 0) {   // ônibus
+        const bc = li ? '#2e7d32' : '#1565c0';
+        box(3.4, 1.15, 1.1, bc, 0, .78, 0, g); box(3.1, .42, 1.12, '#cfe8ff', -.05, 1.0, 0, g); box(3.42, .1, 1.12, '#fafafa', 0, .62, 0, g);
+        [-1.1, 1.1].forEach(px => [-.5, .5].forEach(pz => { const w = cyl(.22, .22, .14, '#222222', 10, px, .22, pz, g); w.rotation.x = Math.PI / 2; }));
+        box(.05, .16, .7, '#fff59d', 1.71, .5, 0, g);
+      } else if (kind === 3) {   // táxi
+        car(g, '#fbc02d', 0, 0, 0, 1.7); box(.4, .14, .22, signMat('TÁXI', '#212121', '#fbc02d'), -.07, 1.1, 0, g);
+      } else car(g, CAR_C[(k * 5 + li * 2) % CAR_C.length], 0, 0, 0, 1.7);
+      g.traverse(o => { o.castShadow = false; });
+      traffic.push({ g, ln, s0: k * Ll / nc + (k % 3) * 1.3 });
+    }
+  });
+  anims.push(t => traffic.forEach(c => {
+    const { off, dir, v } = c.ln, [x, z, nx, nz] = ringAt(off, c.s0 + dir * v * t);
+    c.g.position.set(x, ROAD_Y, z); c.g.rotation.y = Math.atan2(-dir * nx, -dir * nz);
+  }));
+}
+
+// ---------- mini pessoas ----------
+const SKIN = ['#f1c27d', '#c68642', '#8d5524', '#e0ac69', '#ffdbac', '#a0673c'];
+const SHIRT = ['#e53935', '#1e88e5', '#fdd835', '#43a047', '#ffffff', '#8e24aa', '#fb8c00', '#00897b', '#f06292', '#3949ab'];
+const PANTS = ['#263238', '#1a237e', '#4e342e', '#37474f', '#5d4037', '#283593'];
+const HAIR = ['#212121', '#4e342e', '#795548', '#f9a825', '#3e2723'];
+function miniPerson(k) {
+  const g = new THREE.Group(), pick = (a, m) => a[(k * m) % a.length];
+  const pants = pick(PANTS, 5), shirt = pick(SHIRT, 7), skin = pick(SKIN, 3), hair = pick(HAIR, 11);
+  const limb = (x, y, col, w, h) => { const p = new THREE.Group(); p.position.set(x, y, 0); g.add(p); box(w, h, w * 1.1, col, 0, -h / 2, 0, p).castShadow = false; return p; };
+  const legL = limb(-.08, .42, pants, .12, .42), legR = limb(.08, .42, pants, .12, .42);
+  box(.32, .42, .2, shirt, 0, .63, 0, g).castShadow = false;
+  const armL = limb(-.21, .82, shirt, .085, .38), armR = limb(.21, .82, shirt, .085, .38);
+  const head = new THREE.Mesh(new THREE.IcosahedronGeometry(.14, 1), mat(skin)); head.position.y = .98; g.add(head);
+  if (k % 3 === 1) box(.3, .12, .3, hair, 0, 1.1, -.02, g).castShadow = false;            // cabelo curto
+  else { const hr = new THREE.Mesh(new THREE.IcosahedronGeometry(.15, 1), mat(hair)); hr.scale.set(1, .7, 1.05); hr.position.set(0, 1.04, -.03); g.add(hr); }
+  if (k % 5 === 0) box(.26, .32, .1, pick(SHIRT, 3), 0, .66, -.15, g).castShadow = false;  // mochila
+  g.scale.setScalar(.95 + (k % 4) * .05);
+  scene.add(g);
+  return { g, legL, legR, armL, armR, ph: k * 1.3 };
+}
+{
+  const { B0, OUT, SW, SW2 } = CITY, people = [];
+  const stepAnim = (p, v, dt) => { p.ph += v * dt * 7; const a = Math.sin(p.ph) * .6; p.legL.rotation.x = a; p.legR.rotation.x = -a; p.armL.rotation.x = -a * .8; p.armR.rotation.x = a * .8; };
+  const still = p => { p.legL.rotation.x = p.legR.rotation.x = p.armL.rotation.x = p.armR.rotation.x = 0; };
+  const faceTo = (p, dx, dz) => { p.g.rotation.y = Math.atan2(dx, dz); };
+  // calçada de dentro (perto dos estabelecimentos) e de fora
+  for (let k = 0; k < 30; k++) {
+    const inner = k % 3 !== 2, off = inner ? B0 + .6 + (k % 4) * .35 : OUT + .7 + (k % 3) * .7;
+    const p = miniPerson(k); p.mode = 'walk'; p.inner = inner; p.off = off;
+    p.s = (k * 97.3) % ringLen(off); p.dir = k % 2 ? 1 : -1; p.v = .9 + (k % 5) * .13; p.cool = 4 + (k % 7) * 3;
+    people.push(p);
+  }
+  // praça
+  const px = PLAZA_W / 2 - 3, pz = PLAZA_H / 2 - 3;
+  for (let k = 0; k < 10; k++) {
+    const p = miniPerson(k + 40); p.mode = 'plaza'; p.v = .8 + (k % 3) * .15; p.wait = 0;
+    p.g.position.set((Math.random() * 2 - 1) * px, 0, (Math.random() * 2 - 1) * pz); p.to = null;
+    people.push(p);
+  }
+  const PROP_LOTS = SPACES.map((s, i) => i).filter(i => SPACES[i].t === 'prop');
+  // fundo do terreno: por onde a mini pessoa entra no prédio (lado da calçada)
+  const backOf = i => lotPos(i).add(outward(i).multiplyScalar(1.15));
+  let lastT = 0;
+  anims.push(t => {
+    const dt = Math.min(.05, t - lastT); lastT = t;
+    if (!dt) return;
+    people.forEach(p => {
+      if (p.mode === 'walk') {
+        p.s += p.dir * p.v * dt;
+        const [x, z, nx, nz] = ringAt(p.off, p.s);
+        p.g.position.set(x, -.04, z); faceTo(p, -p.dir * nz, p.dir * nx); stepAnim(p, p.v, dt);
+        p.cool -= dt;
+        if (p.inner && p.cool <= 0) {
+          p.cool = 1;
+          const i = PROP_LOTS.find(i => props[i] && props[i].owner != null && backOf(i).distanceTo(p.g.position) < 2.6);
+          if (i != null && Math.random() < .5) { p.mode = 'in'; p.lot = i; p.back = p.g.position.clone(); p.target = backOf(i); }
+        }
+      } else if (p.mode === 'in' || p.mode === 'out') {
+        const tg = p.mode === 'in' ? p.target : p.back, d = tg.clone().sub(p.g.position); d.y = 0;
+        const L = d.length();
+        if (L < .08) {
+          if (p.mode === 'in') { p.mode = 'inside'; p.wait = 3 + Math.random() * 5; still(p); tween(350, e => p.g.scale.setScalar(.95 * (1 - e) + .01)).then(() => { p.g.visible = false; }); }
+          else { p.mode = 'walk'; p.cool = 15 + Math.random() * 25; }
+        } else { d.normalize(); p.g.position.addScaledVector(d, Math.min(L, p.v * dt)); faceTo(p, d.x, d.z); stepAnim(p, p.v, dt); }
+      } else if (p.mode === 'inside') {
+        p.wait -= dt;
+        if (p.wait <= 0) { p.mode = 'out'; p.g.visible = true; tween(350, e => p.g.scale.setScalar(.01 + .94 * e)); }
+      } else if (p.mode === 'plaza') {
+        if (p.wait > 0) { p.wait -= dt; still(p); return; }
+        if (!p.to) p.to = new THREE.Vector3((Math.random() * 2 - 1) * px, 0, (Math.random() * 2 - 1) * pz);
+        const d = p.to.clone().sub(p.g.position); d.y = 0; const L = d.length();
+        if (L < .1) { p.to = null; p.wait = 1 + Math.random() * 4; return; }
+        d.normalize(); p.g.position.addScaledVector(d, Math.min(L, p.v * dt)); faceTo(p, d.x, d.z); stepAnim(p, p.v, dt);
+      }
+    });
+  });
+}
 // poeira quando o estabelecimento aparece
 function puff(v) {
   for (let k = 0; k < 16; k++) {
@@ -2144,7 +2430,7 @@ const avaHTML = q => avatars[q.piece]
 const coinSVG = '<svg width="22" height="22"><use href="#iCoins"/></svg>';
 const plural = (n, a, b) => `${n} ${n === 1 ? a : b}`;
 // ícone de cada estabelecimento (avisos e últimos acontecimentos)
-const BIZ_ICO = { 'Floricultura': '💐', 'Loja de sapatos': '👟', 'Salão de beleza': '💇', 'Pet shop': '🐶', 'Padaria': '🥖', 'Academia': '🏋️', 'Hamburgueria': '🍔', 'Oficina mecânica': '🔧', 'Supermercado': '🛒', 'Restaurante': '🍴', 'Loja de eletrônicos': '📱', 'Clínica particular': '🏥', 'Concessionária': '🚗', 'Hotel de luxo': '🏨', 'Empresa de tecnologia': '💻', 'Empresa de investimentos': '📈', 'Shopping center': '🛍️', 'Livraria': '📚', 'Autoescola': '🚦', 'Pizzaria': '🍕', 'Laboratório': '🔬', 'Resort': '🏝️', 'Construtora': '🏗️', 'Imobiliária': '🏠', 'Universidade': '🎓' };
+const BIZ_ICO = { 'Floricultura': '💐', 'Loja de sapatos': '👟', 'Salão de beleza': '💇', 'Pet shop': '🐶', 'Padaria': '🥖', 'Academia': '🏋️', 'Hamburgueria': '🍔', 'Oficina mecânica': '🔧', 'Supermercado': '🛒', 'Restaurante': '🍴', 'Loja de eletrônicos': '📱', 'Clínica particular': '🏥', 'Concessionária': '🚗', 'Hotel de luxo': '🏨', 'Empresa de tecnologia': '💻', 'Empresa de investimentos': '📈', 'Shopping center': '🛍️', 'Livraria': '📚', 'Autoescola': '🚦', 'Pizzaria': '🍕', 'Laboratório': '🔬', 'Resort': '🏝️', 'Construtora': '🏗️', 'Imobiliária': '🏠', 'Universidade': '🎓', 'Aeroporto': '✈️', 'Estação Central': '🚉', 'Estação Rodoviária': '🚌', 'Ferrovia': '🚆' };
 // quem "sou eu" neste aparelho: online, o meu jogador; offline, o humano da vez (ou o primeiro humano)
 const meNow = () => net.on ? players.find(q => q.owner === net.id && !q.cpu) : (!players[turn]?.cpu ? players[turn] : players.find(q => !q.cpu));
 function renderPanel() {
@@ -2314,7 +2600,7 @@ function makeThumbs() {
   fillPicks();
   r.dispose(); r.forceContextLoss();
 }
-const CAT_TABS = [['all', 'Todos'], [0, 'Baratos'], [1, 'Intermediários'], [2, 'Caros'], [3, 'Premium']];
+const CAT_TABS = [['all', 'Todos'], [0, 'Baratos'], [1, 'Intermediários'], [2, 'Caros'], [3, 'Premium'], [4, 'Transporte']];
 const PER_PAGE = 6;
 const shop = { tab: 'all', page: 0, p: null, here: -1, price: 0, res: null };
 const propList = () => SPACES.map((sp, i) => i).filter(i => SPACES[i].t === 'prop');
@@ -4180,6 +4466,7 @@ window.__mb = {
   state: () => ({ players: players.map(p => ({ name: p.name, money: p.money, pos: p.pos, out: p.out, held: p.held.map(id => CARDS[id].t), dues: p.dues, onca: p.onca, marriedTo: p.marriedTo, props: owned(p).map(i => SPACES[i].n + ' ' + props[i].stars + '⭐') })), deck: deck.length, discard: discard.length, pot, round }),
   give: (pi, name, stars = 0) => { const i = propIndex(name); props[i].owner = pi; props[i].stars = stars; updateCell(i); renderPanel(); },
   tile: (i, d = 9) => { follow = false; focus = null; const v = worldPos(i).add(outward(i).multiplyScalar(2.5)), o = outward(i); controls.target.copy(v); camera.position.copy(v).addScaledVector(o.clone().multiplyScalar(-1), d).add(new THREE.Vector3(0, d * .7, 0)); },
+  out: (i, d = 12, h = .6) => { follow = false; focus = null; const o = outward(i), v = worldPos(i).add(o.clone().multiplyScalar(3)); controls.target.copy(v); camera.position.copy(v).addScaledVector(o, d).add(new THREE.Vector3(0, d * h, 0)); },
   idx: name => SPACES.findIndex(s => s.n === name), count: () => SPACES.reduce((a, s) => (a[s.t] = (a[s.t] || 0) + 1, a), { total: N }),
   look: (k = turn, d = 7) => { follow = false; focus = null; const v = players[k].ch.position; controls.target.set(v.x, 1.1, v.z); camera.position.set(v.x + d * .5, 1.1 + d * .45, v.z + d); },
   shop: name => { const i = propIndex(name); return askBuy(players[turn], i, SPACES[i].price); },
