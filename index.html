@@ -51,11 +51,11 @@
   .pp-faces img { width: 4.6cqw; height: 4.6cqw; margin: 0 .45cqw; border-radius: 50%; background: radial-gradient(circle at 50% 35%, #fffaf0, #f1e3c8 80%); box-shadow: 0 0 0 .22cqw #e2b84a, 0 .3cqw .7cqw #0006; animation: ppBob 2.4s ease-in-out infinite; }
   @keyframes ppBob { 50% { transform: translateY(-.5cqw) } }
   #panel .ppn { position: relative; width: min(100vw, calc(100vh * 16 / 9)); aspect-ratio: 16 / 9; container-type: inline-size; }
-  #panel .pp-top { position: absolute; left: 0; right: 0; top: 5%; text-align: center; }
+  #panel .pp-top { position: absolute; left: 0; right: 0; top: 5%; text-align: center; pointer-events: none; }   /* o título não pode cobrir o botão de voltar */
   #panel .pp-top img { height: 7cqw; filter: drop-shadow(0 .4cqw .8cqw #0007); }
   #panel h2 { margin: .4cqw 0 0; font-size: 3.4cqw; font-weight: 900; color: #ffdf00; text-shadow: 0 .3cqw 0 #0b3d1c, 0 .5cqw 1.4cqw #0008; }
   #panel .pp-top p { margin: .2cqw 0 0; font-size: 1.3cqw; font-weight: 700; opacity: .85; }
-  #btnBack { position: absolute; left: 1.6%; top: 3%; width: 4.4cqw; height: 4.4cqw; padding: 0; border-radius: 1.2cqw; font-size: 2cqw; background: #ffffff22; color: #fff; box-shadow: 0 0 0 .15cqw #fff6; }
+  #btnBack { z-index: 2; position: absolute; left: 1.6%; top: 3%; width: 4.4cqw; height: 4.4cqw; padding: 0; border-radius: 1.2cqw; font-size: 2cqw; background: #ffffff22; color: #fff; box-shadow: 0 0 0 .15cqw #fff6; }
   .pp-name { position: absolute; left: 50%; top: 33%; transform: translateX(-50%); width: 44%; display: flex; align-items: center; gap: 1.2cqw; padding: .9cqw 1.2cqw; border-radius: 99cqw; background: #fff8ec; box-shadow: 0 0 0 .3cqw #e2b84a, 0 .8cqw 2cqw #0006; }
   .pp-name label { flex: none; padding: .55cqw 1.3cqw; border-radius: 99cqw; background: linear-gradient(#1b3a7a, #0f2456); color: #fff; font-weight: 900; font-size: 1.4cqw; }
   #panel .ppn input { flex: 1; min-width: 0; border: 0; outline: none; background: transparent; color: #17324d; font: 800 1.8cqw Nunito, "Segoe UI", system-ui, sans-serif; padding: .3cqw .6cqw; }
@@ -94,25 +94,25 @@
   /* ---------- sala: cada jogador é um cartão com o personagem ---------- */
   .mb-box.room { width: min(900px, 96vw); font-family: Nunito, "Segoe UI", system-ui, sans-serif; }
   .players { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: .8rem; margin: .9rem 0 .2rem; }
-  .pcard { position: relative; display: flex; flex-direction: column; align-items: center; gap: .35rem; padding: .5rem .5rem .6rem; border-radius: 18px; background: radial-gradient(ellipse at 50% 30%, #fffdf6, #f1e3c8 85%); border: 3px solid #e2b84a; box-shadow: 0 4px 10px #6b4a0a22; animation: pcIn .35s ease-out both; }
+  .rcard { position: relative; display: flex; flex-direction: column; align-items: center; gap: .35rem; padding: .5rem .5rem .6rem; border-radius: 18px; background: radial-gradient(ellipse at 50% 30%, #fffdf6, #f1e3c8 85%); border: 3px solid #e2b84a; box-shadow: 0 4px 10px #6b4a0a22; animation: pcIn .35s ease-out both; }
   @keyframes pcIn { from { opacity: 0; transform: translateY(10px) scale(.96) } }
-  .pcard.me { border-color: #2fbf4b; box-shadow: 0 0 0 3px #3fd25a55, 0 4px 12px #0b5a1c33; }
-  .pcard .fig { width: 100%; height: 150px; object-fit: contain; object-position: 50% 100%; }
-  .pcard .fig.empty { visibility: hidden; }
-  .pcard .badge { position: absolute; left: .45rem; top: .45rem; z-index: 1; font-size: .72rem; font-weight: 900; padding: .12rem .55rem; border-radius: 99px; color: #fff; background: #1d7a3a; box-shadow: 0 2px 4px #0003; }
-  .pcard .badge.cpu { background: #5d7590; } .pcard .badge.net { background: #1565c0; } .pcard .badge.hum { background: #8e44ad; }
-  .pcard .rm { position: absolute; right: .35rem; top: .35rem; z-index: 1; width: 26px; height: 26px; padding: 0; border-radius: 50%; font-size: .8rem; line-height: 1; background: #fff; color: #8a1f1f; border: 1px solid #e3c6c6; box-shadow: 0 2px 4px #0002; }
-  .pcard .nm { display: flex; align-items: center; gap: .35rem; width: 100%; justify-content: center; font-weight: 900; font-size: 1.05rem; color: #17324d; min-height: 1.9rem; }
-  .pcard .nm i { flex: none; width: 12px; height: 12px; border-radius: 50%; box-shadow: 0 0 0 2px #fff, 0 1px 3px #0004; }
-  .pcard .ch { font-size: .82rem; font-weight: 800; color: #5d7590; margin-top: -.3rem; }
-  .pcard input, .pcard select { width: 100%; font: 700 .9rem Nunito, "Segoe UI", system-ui, sans-serif; padding: .32rem .5rem; border-radius: 10px; border: 1px solid #d8c9a3; background: #fff; color: #17324d; text-align: center; }
-  .pcard .two { display: grid; gap: .3rem; width: 100%; }
-  .pcard .two select { padding: .28rem .3rem; font-size: .85rem; }
-  .pcard .swap { width: 100%; padding: .35rem 0; border-radius: 99px; font-size: .85rem; font-weight: 900; background: linear-gradient(#ffe95c, #f5c400); color: #0b3d1c; box-shadow: 0 2px 0 #b88f00; }
-  .pcard.add { justify-content: center; min-height: 250px; cursor: pointer; border-style: dashed; background: #fffdf6aa; color: #1d7a3a; font-weight: 900; text-align: center; transition: transform .15s, background .15s; }
-  .pcard.add:hover { transform: translateY(-3px); background: #fff; }
-  .pcard.add b { display: grid; place-items: center; width: 54px; height: 54px; border-radius: 50%; font-size: 2rem; color: #fff; background: linear-gradient(#3fd25a, #158a2e); box-shadow: 0 3px 0 #0b5a1c; }
-  .pcard.wait { justify-content: center; min-height: 250px; border-style: dashed; color: #8d7a4f; font-weight: 800; font-size: .9rem; text-align: center; background: #fffdf6aa; }
+  .rcard.me { border-color: #2fbf4b; box-shadow: 0 0 0 3px #3fd25a55, 0 4px 12px #0b5a1c33; }
+  .rcard .fig { width: 100%; height: 150px; object-fit: contain; object-position: 50% 100%; }
+  .rcard .fig.empty { visibility: hidden; }
+  .rcard .badge { position: absolute; left: .45rem; top: .45rem; z-index: 1; font-size: .72rem; font-weight: 900; padding: .12rem .55rem; border-radius: 99px; color: #fff; background: #1d7a3a; box-shadow: 0 2px 4px #0003; }
+  .rcard .badge.cpu { background: #5d7590; } .rcard .badge.net { background: #1565c0; } .rcard .badge.hum { background: #8e44ad; }
+  .rcard .rm { position: absolute; right: .35rem; top: .35rem; z-index: 1; width: 26px; height: 26px; padding: 0; border-radius: 50%; font-size: .8rem; line-height: 1; background: #fff; color: #8a1f1f; border: 1px solid #e3c6c6; box-shadow: 0 2px 4px #0002; }
+  .rcard .nm { display: flex; align-items: center; gap: .35rem; width: 100%; justify-content: center; font-weight: 900; font-size: 1.05rem; color: #17324d; min-height: 1.9rem; }
+  .rcard .nm i { flex: none; width: 12px; height: 12px; border-radius: 50%; box-shadow: 0 0 0 2px #fff, 0 1px 3px #0004; }
+  .rcard .ch { font-size: .82rem; font-weight: 800; color: #5d7590; margin-top: -.3rem; }
+  .rcard input, .rcard select { width: 100%; font: 700 .9rem Nunito, "Segoe UI", system-ui, sans-serif; padding: .32rem .5rem; border-radius: 10px; border: 1px solid #d8c9a3; background: #fff; color: #17324d; text-align: center; }
+  .rcard .two { display: grid; gap: .3rem; width: 100%; }
+  .rcard .two select { padding: .28rem .3rem; font-size: .85rem; }
+  .rcard .swap { width: 100%; padding: .35rem 0; border-radius: 99px; font-size: .85rem; font-weight: 900; background: linear-gradient(#ffe95c, #f5c400); color: #0b3d1c; box-shadow: 0 2px 0 #b88f00; }
+  .rcard.add { justify-content: center; min-height: 250px; cursor: pointer; border-style: dashed; background: #fffdf6aa; color: #1d7a3a; font-weight: 900; text-align: center; transition: transform .15s, background .15s; }
+  .rcard.add:hover { transform: translateY(-3px); background: #fff; }
+  .rcard.add b { display: grid; place-items: center; width: 54px; height: 54px; border-radius: 50%; font-size: 2rem; color: #fff; background: linear-gradient(#3fd25a, #158a2e); box-shadow: 0 3px 0 #0b5a1c; }
+  .rcard.wait { justify-content: center; min-height: 250px; border-style: dashed; color: #8d7a4f; font-weight: 800; font-size: .9rem; text-align: center; background: #fffdf6aa; }
 
   /* ---------- jogo em tela cheia: o tabuleiro ocupa tudo e o painel fica por cima ---------- */
   #game { display: none; position: fixed; inset: 0; overflow: hidden; background: #d8e6f0; --gold: #f4c542; --gold2: #b8860b; --navy: #18286a; --navy2: #0d1846; }
@@ -403,10 +403,10 @@
   #chars { background: radial-gradient(ellipse at 50% 38%, #1f7a3e 0%, #0e4a26 55%, #072a16 100%); font-family: Nunito, "Segoe UI", system-ui, sans-serif; color: #fff; }
   #chars .blur { background-image: url(assets/painel.webp); opacity: .35; }
   #chars .cm { position: relative; width: min(100vw, calc(100vh * 16 / 9)); aspect-ratio: 16 / 9; container-type: inline-size; }
-  #chars .cm-top { position: absolute; left: 0; right: 0; top: 2.2%; text-align: center; }
+  #chars .cm-top { position: absolute; left: 0; right: 0; top: 2.2%; text-align: center; pointer-events: none; }
   #chars h2 { margin: 0; font-size: 3.2cqw; font-weight: 900; letter-spacing: .05cqw; color: #ffdf00; text-shadow: 0 .3cqw 0 #0b3d1c, 0 .5cqw 1.4cqw #0008; }
   #chars .cm-top p { margin: .3cqw 0 0; font-size: 1.25cqw; font-weight: 700; opacity: .85; }
-  #cmBack { position: absolute; left: 1.6%; top: 3%; width: 4.4cqw; height: 4.4cqw; padding: 0; border-radius: 1.2cqw; font-size: 2cqw; background: #ffffff22; color: #fff; box-shadow: 0 0 0 .15cqw #fff6; }
+  #cmBack { z-index: 2; position: absolute; left: 1.6%; top: 3%; width: 4.4cqw; height: 4.4cqw; padding: 0; border-radius: 1.2cqw; font-size: 2cqw; background: #ffffff22; color: #fff; box-shadow: 0 0 0 .15cqw #fff6; }
   #cmStage { position: absolute; left: 25%; top: 11%; width: 50%; height: 62%; cursor: grab; touch-action: none; }
   #cmStage:active { cursor: grabbing; }
   #cmStage canvas { width: 100% !important; height: 100% !important; display: block; }
@@ -3135,7 +3135,7 @@ function clientOnData(m) {
 }
 function renderWait() {
   $('#waitCode').textContent = net.code;
-  $('#waitList').innerHTML = '<div class="players">' + roster.map(r => `<div class="pcard${r.owner === net.id && !r.cpu ? ' me' : ''}"><span class="badge${r.cpu ? ' cpu' : r.owner === net.id ? '' : ' net'}">${r.cpu ? '🤖 Computador' : r.owner === net.id ? '⭐ Você' : '🌐 Online'}</span>${pcFig(r.piece)}${pcName(r)}</div>`).join('') + '</div>';
+  $('#waitList').innerHTML = '<div class="players">' + roster.map(r => `<div class="rcard${r.owner === net.id && !r.cpu ? ' me' : ''}"><span class="badge${r.cpu ? ' cpu' : r.owner === net.id ? '' : ' net'}">${r.cpu ? '🤖 Computador' : r.owner === net.id ? '⭐ Você' : '🌐 Online'}</span>${pcFig(r.piece)}${pcName(r)}</div>`).join('') + '</div>';
   $('#waitMsg').textContent = 'Conectado! Aguardando o anfitrião começar a partida…';
 }
 
@@ -4744,15 +4744,15 @@ function renderRoom() {
     : net.host ? '⏳ Abrindo a sala online…' : '⚠️ Sala online indisponível agora: dá para jogar neste aparelho.';
   const cc = $('#copyCode'); if (cc) cc.onclick = () => { navigator.clipboard?.writeText(net.code); cc.textContent = 'Copiado!'; };
   const cards = roster.map((r, k) => {
-    if (k === 0) return `<div class="pcard me"><span class="badge">⭐ Você</span>${pcFig(r.piece)}${pcName(r)}<button class="swap" data-swap>Trocar personagem</button></div>`;
+    if (k === 0) return `<div class="rcard me"><span class="badge">⭐ Você</span>${pcFig(r.piece)}${pcName(r)}<button class="swap" data-swap>Trocar personagem</button></div>`;
     const rm = `<button class="rm" data-rm="${k}" title="Remover">✕</button>`;
-    if (isRemote(r)) return `<div class="pcard"><span class="badge net">🌐 Online</span>${rm}${pcFig(r.piece)}${pcName(r)}</div>`;
-    return `<div class="pcard"><span class="badge ${r.cpu ? 'cpu' : 'hum'}">${r.cpu ? '🤖 Computador' : '🎮 Neste aparelho'}</span>${rm}${pcFig(r.piece)}
+    if (isRemote(r)) return `<div class="rcard"><span class="badge net">🌐 Online</span>${rm}${pcFig(r.piece)}${pcName(r)}</div>`;
+    return `<div class="rcard"><span class="badge ${r.cpu ? 'cpu' : 'hum'}">${r.cpu ? '🤖 Computador' : '🎮 Neste aparelho'}</span>${rm}${pcFig(r.piece)}
       <input data-k="${k}" maxlength="14" value="${esc(r.name)}" aria-label="Nome">
       <div class="two"><select data-k="${k}" data-f="piece" aria-label="Personagem">${PIECES.map((p, i) => i === r.piece || !roster.some(x => x.piece === i) ? `<option value="${i}" ${i === r.piece ? 'selected' : ''}>${esc(p.name)}</option>` : '').join('')}</select>
       <select data-k="${k}" data-f="cpu" aria-label="Quem joga"><option value="c" ${r.cpu ? 'selected' : ''}>Computador</option><option value="h" ${r.cpu ? '' : 'selected'}>Humano</option></select></div></div>`;
   });
-  if (roster.length < MAX_PLAYERS) cards.push(`<div class="pcard add" data-add role="button" tabindex="0"><b>+</b>Adicionar jogador<small style="font-weight:700;color:#5d7590">computador ou alguém neste aparelho</small></div>`);
+  if (roster.length < MAX_PLAYERS) cards.push(`<div class="rcard add" data-add role="button" tabindex="0"><b>+</b>Adicionar jogador<small style="font-weight:700;color:#5d7590">computador ou alguém neste aparelho</small></div>`);
   $('#roomList').innerHTML = cards.join('');
   $('#roomStart').disabled = roster.length < 2;
 }
