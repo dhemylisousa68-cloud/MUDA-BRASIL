@@ -7,9 +7,9 @@ Jogo de tabuleiro de negócios em 3D, feito para o navegador. É para 2 a 6 joga
 - Tabuleiro 3D em forma de cidade: 77 casas num retângulo de cantos arredondados, com uma praça no meio (bandeira, chafarizes, bancos e árvores) e uma faixa de terrenos em volta. A câmera automática acompanha o jogador da vez, vai para os dados quando eles rolam e segue quem está andando (a roda do mouse dá zoom); em Configurações dá para usar a câmera livre.
 - **Cada imóvel comprado aparece no tabuleiro:** são 25 estabelecimentos 3D diferentes (floricultura com vasos, pet shop com cachorro, hamburgueria com um hambúrguer gigante, hotel com piscina, shopping com cúpula…), com a bandeira do dono. A câmera vai até o terreno, e o prédio cresce a cada estrela.
 - **Personagens em 3D**: seis personagens modelados em 3D low-poly no estilo do "Personagem 01 · versão 2" (Ana, Tonho, Beto, Lucas, Marcos e Júlio), com quadris, joelhos, ombros e cotovelos articulados. Andam pelo tabuleiro com passos de verdade, olham em volta e respiram quando estão parados, erguem os braços ao comemorar e caem quando vão à falência. Os rostos dos cartões são fotos dos próprios modelos.
-- **Carta 3D animada** em 4 etapas: a carta vem até a câmera, gira e revela a frente com um brilho, causa um impacto de raios e faíscas, e o painel com o efeito aparece ao lado.
+- **Carta 3D animada** em 4 etapas: a carta vem até a câmera, gira e revela a frente com um brilho, causa um impacto de raios e faíscas, e o painel com o efeito aparece ao lado. A carta só some quando quem a tirou clica em **Continuar**, e some na tela de todos ao mesmo tempo.
 - Dados 3D grandes com física simulada (o ladrão rola 3). Sons gerados pelo próprio navegador.
-- **Tela inteira:** o tabuleiro ocupa a tela toda, com os jogadores no canto esquerdo, a rodada, o relógio e o Fundo Brasil no topo, a vez e o botão **ROLAR DADOS** embaixo, os últimos acontecimentos à direita e o zoom à esquerda. O botão ⛶ (ou Configurações) liga a **tela cheia** do navegador.
+- **Tela inteira:** o tabuleiro ocupa a tela toda, com os jogadores no canto esquerdo, a rodada, o relógio e o Fundo Brasil no topo, a vez e o botão **ROLAR DADOS** embaixo e o zoom à esquerda. O botão ⛶ (ou Configurações) liga a **tela cheia** do navegador.
 - **Catálogo de imóveis:** ao cair num imóvel livre (ou quando uma carta oferece uma compra), abre um catálogo com a foto 3D de cada estabelecimento, a categoria, o preço e o aluguel. O imóvel da vez fica destacado em verde com o botão **Comprar**; os outros ficam para consulta. O botão "Meus imóveis" mostra o que você já tem.
 
 A capa e o painel "Prepare sua partida" usam a arte de `assets/` (`capa.webp` e `painel.webp`), com os botões e campos por cima. Em "Escolha seu personagem", os seis cartões mostram os próprios personagens 3D do jogo, fotografados em cima de um pedestal dourado. Na sala, cada adversário pode ser outra pessoa no mesmo aparelho ou o computador; são 6 personagens.
@@ -27,6 +27,7 @@ A conexão é direta entre os aparelhos (WebRTC, pela biblioteca [PeerJS](https:
 ## Regras
 
 - **Início:** cada jogador começa com R$ 5.000. Cada volta pela 🏁 Largada rende R$ 800.
+- **Quem começa:** antes do tabuleiro, uma tela mostra todos os personagens. Cada pessoa rola dois dados e quem tirar o número maior começa; se houver empate, as pessoas empatadas jogam **pedra, papel e tesoura** até sobrar uma. Os dados do jogo caem devagar, cada um num lugar diferente de dentro do tabuleiro.
 - **25 imóveis** em quatro categorias:
 
 | Categoria | Imóveis (compra → aluguel base) |
@@ -39,7 +40,7 @@ A conexão é direta entre os aparelhos (WebRTC, pela biblioteca [PeerJS](https:
 - **⭐ Estrelas:** cada estrela soma 50% do aluguel base, até 3 estrelas. Estrelas vêm de cartas Muda Brasil ou podem ser compradas quando o jogador para no próprio imóvel, mas só por quem tem 4 imóveis ou mais e pelo menos R$ 10.000 na conta (vale para cada estrela). Não é preciso completar um grupo, e não existe aluguel dobrado por grupo.
 - **14 casas especiais:**
   - 🚔 Cadeia e 🚓 Vá para a cadeia: quem cai em "Vá para a cadeia" vai preso e fica 2 rodadas sem jogar, ou paga R$ 300 de fiança (ao Fundo Brasil) no começo da vez para jogar. Quem só para na Cadeia está visitando.
-  - 💸 Impostos (R$ 400), 🛡️ Previdência (R$ 200), ⛽ Posto de combustível (R$ 200), 📶 Internet e Telefonia (R$ 150) e 🚌 Transporte (R$ 150) mandam o dinheiro para o 💰 **Fundo Brasil**. Quem cair na 🍀 Lotérica leva o Fundo.
+  - 💸 Impostos (R$ 400), 🛡️ Previdência (R$ 200), ⛽ Posto de combustível (R$ 200), 📶 Internet e Telefonia (R$ 150) e 🚌 Transporte (R$ 150) mandam o dinheiro para o 💰 **Fundo Brasil**. Quem cair na 🍀 Lotérica leva o Fundo. Tudo que se paga ao banco (cartas, pegadinhas, ladrão, pensão…) também vai para o Fundo Brasil.
   - 🏦 Banco dá R$ 300 de rendimento.
   - ✈️ Agência de turismo leva o jogador 3 casas à frente.
   - ✉️ Correios sorteia uma carta Muda Brasil.
