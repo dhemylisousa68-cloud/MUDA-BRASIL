@@ -784,7 +784,7 @@ const PIECES = [
   // Noel, o urso Papai Noel de massinha: também usa as imagens originais, sem retoque
   { color: '#d62828', name: 'Noel', build: 'noel', sprite: { views: { frente: 'assets/noel-frente.webp', costas: 'assets/noel-costas.webp', 'lado-esq': 'assets/noel-lado-esq.webp', 'lado-dir': 'assets/noel-lado-dir.webp' }, face: [.5, .24, .44] } },
   // Foxlin, a raposa feiticeira de massinha: modelo 3D com esqueleto e 6 animações (andar, correr, acenar, comemorar, dançar e ficar triste)
-  { color: '#ef6c00', name: 'Foxlin', build: 'foxlin', glb: 'assets/foxlin.glb' },
+  { color: '#ef6c00', name: 'Foxlin', build: 'foxlin', glb: 'assets/foxlin.glb', glbH: 1.8, glbLegs: 'bind' },   // 1.8: as orelhas contam na altura; assim fica do tamanho do Jack
 ];
 
 const $ = s => document.querySelector(s);
@@ -2427,10 +2427,19 @@ function loadGlb(src) {
       c.clips = {};
       for (const [k, re] of Object.entries(GLB_CLIPS)) { const a = gltf.animations.find(x => re.test(x.name)); if (a) c.clips[k] = a; }
       if (!c.clips.walk && gltf.animations[0]) c.clips.walk = gltf.animations[0];
-      // quadro da caminhada com os pés mais juntos: vira a pose de "parado"
+      // alguns modelos (o Foxlin) vêm com as pernas tortas nos gestos: nesses, os gestos mexem só da cintura
+      // para cima e as pernas ficam na pose de pé do modelo. Andar e correr continuam com as pernas.
+      if ((PIECES.find(p => p.glb === src) || {}).glbLegs === 'bind') {
+        const LEG = /^(Hips|(Left|Right)(UpLeg|Leg|Foot|ToeBase))\./;
+        for (const k of ['wave', 'cheer', 'dance', 'sad']) if (c.clips[k]) {
+          const cl = c.clips[k].clone(); cl.tracks = cl.tracks.filter(tr => !LEG.test(tr.name)); c.clips[k] = cl;
+        }
+      }
+      // pose de "parado": o 1º quadro de "comemorar" (de pé, braços soltos), se o arquivo tiver;
+      // senão, o quadro da caminhada com os pés mais juntos
       const walk = c.clips.walk;
-      c.idleT = 0;
-      if (walk) {
+      c.idleT = 0; c.idleClip = c.clips.cheer || walk;
+      if (walk && !c.clips.cheer) {
         const tmp = SkeletonUtils.clone(gltf.scene), mx = new THREE.AnimationMixer(tmp), act = mx.clipAction(walk); act.play();
         let lf, rf; tmp.traverse(o => { if (/left_?foot$/i.test(o.name)) lf = o; if (/right_?foot$/i.test(o.name)) rf = o; });
         if (lf && rf) {
@@ -2463,7 +2472,7 @@ function makeGlbChar(s) {
   const body = new THREE.Group(); model.add(body); u.body = body; u.head = body;
   const c = loadGlb(s.glb);
   const attach = () => {
-    const m = SkeletonUtils.clone(c.scene), k = GLB_H / c.height;
+    const m = SkeletonUtils.clone(c.scene), k = (s.glbH || GLB_H) / c.height;   // glbH: altura própria (ex.: orelhas grandes)
     m.scale.setScalar(k); m.position.y = -c.minY * k; m.rotation.y = s.glbYaw || 0;
     m.traverse(o => {
       if (!o.isMesh) return;
@@ -2478,7 +2487,7 @@ function makeGlbChar(s) {
       u.acts[name] = a;
     }
     if (c.clips.walk) {
-      const still = c.clips.walk.clone(); still.name = 'parado';
+      const still = c.idleClip.clone(); still.name = 'parado';
       u.idle = u.mixer.clipAction(still); u.idle.play(); u.idle.time = c.idleT; u.idle.timeScale = 0; u.idle.setEffectiveWeight(1);
     }
     u.mixer.update(0);
@@ -2543,7 +2552,7 @@ function glbThumbs(pc) {
   const cam = new THREE.PerspectiveCamera(30, 1, .1, 200);
   const g = makeGlbChar(pc), u = g.userData; g.children[0].visible = false; sc.add(g);
   u.mats.forEach(m => { m.envMap = glbEnvMap(r); });
-  const H = GLB_H * CHAR_S;
+  const H = (pc.glbH || GLB_H) * CHAR_S;
   // rosto: perto da cabeça
   r.setSize(160, 160); cam.aspect = 1; cam.fov = 30; cam.updateProjectionMatrix();
   cam.position.set(H * .12, H * .7, H * 1.25); cam.lookAt(0, H * .64, 0);
@@ -4562,7 +4571,7 @@ function endTurn(extra) {
 function finish(p, why) {
   $('#openFx').classList.remove('on');
   over = true; busy = false; renderPanel(); sfx.win(); updateClock();
-  playerEmote(p, 'cheer', { then: { name: 'dance', loop: true } });   // quem venceu comemora e depois dança
+  playerEmote(p, 'cheer', { then: 'dance' });   // quem venceu comemora e depois dança
   log(`🏆 <b>${esc(p.name)} ${why}</b>`);
   $('#winText').textContent = `${p.name} ${why}`;
   // ranking: 🥇🥈🥉 e depois a posição; mostra patrimônio, dinheiro, imóveis e estrelas
@@ -4739,7 +4748,7 @@ function cmSelect(k, dir = 0) {
     if (cm.ch) cm.sc.remove(cm.ch);
     cm.ch = cmChar(k); cm.sc.add(cm.ch); cm.k = k;
     cm.pop = 0; cm.spin = -dir * 1.2; cm.vel = .5;
-    charEmote(cm.ch, 'wave', { then: { name: 'dance', loop: true } });   // no menu: acena e depois dança (se o modelo tiver)
+    charEmote(cm.ch, 'wave', { then: 'dance' });   // no menu: acena, dança uma vez e fica de pé (se o modelo tiver)
   }
   const pc = PIECES[k], info = CHAR_INFO[k] || ['', ''];
   $('#cmName').textContent = pc.name;
