@@ -261,6 +261,7 @@
   #win ol .nm { flex: 1; color: #17324d; font-weight: 800; }
   #win ol .nm small { display: block; font-weight: 600; color: var(--muted); }
   #win ol .vl { font-weight: 900; color: #17324d; white-space: nowrap; }
+  body.choosing #evFx, body.choosing #thiefFx, body.choosing #momFx, body.choosing #trickCard, body.choosing #ufoFx { visibility: hidden; }
   .gbtn.end { background: linear-gradient(180deg, #ef5350, #c62828 60%, #a31f1f); font-size: 24px; line-height: 1; }
   .confetti { position: fixed; top: -12px; width: 9px; height: 14px; z-index: 60; pointer-events: none; animation: fall linear forwards; }
   @keyframes fall { to { transform: translateY(110vh) rotate(720deg); } }
@@ -394,7 +395,7 @@
       ⚫ <b>Abdução empresarial</b>: um disco voador leva uma estrela de um imóvel de quem caiu na casa ·
       🟡 <b>Herança inesperada</b>: o sorteado ganha R$ 1.000 ou um imóvel livre de até esse valor ·
       🔴 <b>Despesas</b>: impostos, multas, fiscalização e acidentes.</li>
-    <li>🛟 Nos primeiros 2/3 da partida ninguém é eliminado: quem não consegue pagar entrega o imóvel mais valioso, tem as dívidas quitadas e fica com R$ 800. Depois disso, falir elimina.</li>
+    <li>🛟 Nos primeiros 2/3 da partida ninguém é eliminado: quem não consegue pagar escolhe um imóvel para entregar ao banco, tem as dívidas quitadas e fica com R$ 800. Depois disso, quem não tem dinheiro escolhe quais imóveis vender ao banco pela metade do valor; se ainda faltar, vai à falência e sai do jogo.</li>
     <li>⏱️ Quando o tempo acaba (90 minutos por padrão), a rodada em andamento termina e vence o maior patrimônio, já descontadas as dívidas. O botão 🏁 encerra a partida quando vocês quiserem (online, só o anfitrião) e mostra o ranking.</li>
     <li>🖱️ Arraste para girar a câmera, use a roda do mouse para zoom e aperte <b>Espaço</b> para rolar os dados.</li>
   </ul>
@@ -2550,12 +2551,21 @@ async function pay(p, v, to, why, o = {}) {
   await sleep(550);
   if (paid < v) await bankrupt(p);
 }
-// proteção dos primeiros 2/3 da partida: entrega o imóvel mais valioso, quita tudo e fica com R$ 800
+// sem dinheiro para pagar: a pessoa escolhe qual imóvel entrega (o computador escolhe sozinho).
+// Durante a escolha as animações de evento ficam escondidas para não cobrir os botões.
+async function pickDebtProp(p, question, list, label, okText) {
+  if (p.cpu || list.length === 1) { if (p.cpu) await sleep(400); return list[0]; }
+  document.body.classList.add('choosing');
+  try { return await chooseProp(question, list, label, okText, null, p); }
+  finally { document.body.classList.remove('choosing'); }
+}
+// proteção dos primeiros 2/3 da partida: entrega um imóvel (escolhido pelo jogador), quita tudo e fica com R$ 800
 async function recovery(p, v, to, why) {
   banner(`🛟 Recuperação financeira de ${p.name}`, '#1e40af');
-  const list = owned(p).sort((a, b) => propValue(b) - propValue(a));
+  const list = owned(p).sort((a, b) => propValue(b) - propValue(a));   // computador: entrega o mais valioso
   if (list.length) {
-    const i = list[0];
+    const i = await pickDebtProp(p, `🛟 ${esc(p.name)}, faltou dinheiro para pagar ${fmt(v)}. Escolha o imóvel que vai entregar ao banco (as dívidas são quitadas e você fica com ${fmt(RECOVERY_MONEY)}):`,
+      list, k => `${SPACES[k].n} · ${starsTxt(props[k].stars)} · vale ${fmt(propValue(k))}`, 'Entregar este');
     props[i].owner = null; props[i].stars = 0; updateCell(i); flashCell(i);
     log(`🛟 ${esc(p.name)} não conseguiu pagar ${fmt(v)} (${why}) e entregou <b>${SPACES[i].n}</b> ao banco`);
   } else log(`🛟 ${esc(p.name)} não conseguiu pagar ${fmt(v)} (${why}) e não tinha imóveis para entregar`);
@@ -2567,10 +2577,14 @@ async function recovery(p, v, to, why) {
   log(`🛟 Dívidas quitadas: ${esc(p.name)} recomeça com ${fmt(RECOVERY_MONEY)}`);
   renderPanel(); await sleep(1200);
 }
+// depois dos 2/3 da partida: vende imóveis ao banco pela metade do valor, um de cada vez, até cobrir a dívida.
+// A pessoa escolhe qual vender; o computador vende do mais barato para o mais caro.
 async function raiseFunds(p, need) {
-  const list = owned(p).sort((a, b) => SPACES[a].price - SPACES[b].price);
-  for (const i of list) {
-    if (p.money >= need) break;
+  while (p.money < need) {
+    const list = owned(p).sort((a, b) => SPACES[a].price - SPACES[b].price);
+    if (!list.length) break;
+    const i = await pickDebtProp(p, `🏷️ ${esc(p.name)}, faltam ${fmt(need - p.money)} para pagar. Escolha o imóvel que vai vender ao banco pela metade do valor:`,
+      list, k => `${SPACES[k].n} · ${starsTxt(props[k].stars)} · recebe ${fmt(Math.round(propValue(k) / 2))}`, 'Vender este');
     const value = Math.round(propValue(i) / 2);
     p.money += value; props[i].owner = null; props[i].stars = 0; updateCell(i); flashCell(i);
     log(`🏷️ ${esc(p.name)} vendeu ${SPACES[i].n} ao banco por ${fmt(value)}`);
@@ -3923,6 +3937,7 @@ window.__mb = {
   thief: () => thiefEvent(), thiefSoon: () => { thiefAt = 0; }, pension: () => momEvent(), pensionSoon: () => { pensionAt = 0; }, charge: () => { players[turn].pension = (players[turn].pension || 0) + 1; return momCharge(players[turn]); }, laps: () => ({ thiefAt, pensionAt, trickCool, laps: players.map(q => q.laps || 0) }),
   judge: () => judgeEvent(), psychic: () => psychicEvent(players[turn]), carnival: () => carnivalEvent(), ufo: () => ufoEvent(players[turn]), inherit: () => inheritEvent(),
   trick: c => trickTile(players[turn], c), common: c => commonTrick(players[turn], c), tricks: () => SPACES.map((s, i) => s.t === 'trick' ? i + ':' + s.c : null).filter(Boolean),
+  debt: (v, k = turn) => pay(players[k], v, null, 'teste de dívida'), cash: (v, k = turn) => { players[k].money = v; renderPanel(); }, logicMin: m => { logicMin = m; },
   play: q => { __mb.nextCard(q); const p = players[turn]; return drawCard(p, 7); },
 };
 </script>

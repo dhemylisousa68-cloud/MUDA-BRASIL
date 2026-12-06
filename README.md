@@ -65,7 +65,7 @@ A conexão é direta entre os aparelhos (WebRTC, pela biblioteca [PeerJS](https:
   - Nas despesas com estabelecimentos, o dinheiro vai ao dono. Se não houver dono, vai ao banco. Se o estabelecimento for seu, você paga metade ao banco.
   - Nenhuma carta elimina um jogador nos primeiros 60 minutos.
 - **Duração:** 90 minutos por padrão (dá para escolher 60, 45 ou 20). Quando o tempo acaba, a rodada em andamento termina.
-- **🛟 Proteção:** nos primeiros 2/3 da partida (60 dos 90 minutos), ninguém é eliminado. Quem não consegue pagar entrega o imóvel mais valioso, tem as dívidas quitadas e fica com R$ 800. Depois disso, a falência elimina. A partida termina antes do tempo se sobrar só um jogador.
+- **🛟 Proteção:** nos primeiros 2/3 da partida (60 dos 90 minutos), ninguém é eliminado. Quem não consegue pagar escolhe qual imóvel entregar ao banco, tem as dívidas quitadas e fica com R$ 800. Depois disso, quem não tem dinheiro escolhe, um por um, quais imóveis vender ao banco pela metade do valor; se ainda faltar, a falência elimina. O computador escolhe sozinho (na proteção entrega o mais valioso; depois vende do mais barato ao mais caro). A partida termina antes do tempo se sobrar só um jogador.
 - **Vitória:** maior patrimônio (dinheiro + imóveis + estrelas, descontadas as dívidas). O botão 🏁 (canto superior direito) encerra a partida a qualquer momento e mostra o ranking com 🥇🥈🥉; online, só o anfitrião encerra, e acaba para todos.
 
 Controles: arraste para girar a câmera, use a roda do mouse ou os botões ＋ e － para o zoom (⌖ centraliza), passe o mouse sobre as casas para ver os detalhes, e aperte **Espaço** para rolar os dados.
