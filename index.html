@@ -395,7 +395,7 @@
       ⚫ <b>Abdução empresarial</b>: um disco voador leva uma estrela de um imóvel de quem caiu na casa ·
       🟡 <b>Herança inesperada</b>: o sorteado ganha R$ 1.000 ou um imóvel livre de até esse valor ·
       🔴 <b>Despesas</b>: impostos, multas, fiscalização e acidentes.</li>
-    <li>🛟 Nos primeiros 2/3 da partida ninguém é eliminado: quem não consegue pagar escolhe um imóvel para entregar ao banco, tem as dívidas quitadas e fica com R$ 800. Depois disso, quem não tem dinheiro escolhe quais imóveis vender ao banco pela metade do valor; se ainda faltar, vai à falência e sai do jogo.</li>
+    <li>🛟 Nos primeiros 2/3 da partida ninguém é eliminado: 🏦 Sem dinheiro para pagar? Você escolhe quais imóveis <b>hipotecar</b>: o banco paga metade do valor, o imóvel continua seu, mas não cobra aluguel até você recuperar no fim de um turno (pagando o valor recebido + 10%). Se mesmo com tudo hipotecado faltar dinheiro: nos primeiros 2/3 da partida você entrega um imóvel, tem as dívidas quitadas e fica com R$ 800; depois disso, vai à falência e sai do jogo.</li>
     <li>⏱️ Quando o tempo acaba (90 minutos por padrão), a rodada em andamento termina e vence o maior patrimônio, já descontadas as dívidas. O botão 🏁 encerra a partida quando vocês quiserem (online, só o anfitrião) e mostra o ranking.</li>
     <li>🖱️ Arraste para girar a câmera, use a roda do mouse para zoom e aperte <b>Espaço</b> para rolar os dados.</li>
   </ul>
@@ -1548,6 +1548,21 @@ function saleSign(i) {
   box(1.35, .84, .05, m, 0, 1.05, .33, g);
   return g;
 }
+// placa de imóvel hipotecado
+let mortMat = null;
+function mortSign() {
+  const g = new THREE.Group();
+  mortMat = mortMat || new THREE.MeshStandardMaterial({ map: canvasTex(256, 128, (c, w) => {
+    c.fillStyle = '#c62828'; c.fillRect(0, 0, w, 128);
+    c.strokeStyle = '#fff'; c.lineWidth = 6; c.strokeRect(8, 8, w - 16, 112);
+    c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#fff';
+    c.font = '900 36px Segoe UI, sans-serif'; c.fillText('HIPOTECADO', w / 2, 50);
+    c.font = '700 24px Segoe UI, sans-serif'; c.fillText('sem aluguel', w / 2, 92);
+  }) });
+  box(.05, .75, .05, '#5d4037', -.42, .37, 1.15, g); box(.05, .75, .05, '#5d4037', .42, .37, 1.15, g);
+  box(1.05, .52, .04, mortMat, 0, .8, 1.18, g);
+  return g;
+}
 // terrenos em volta do tabuleiro
 const bldSlots = {}, lotMeshes = [];
 const padMat = new THREE.MeshStandardMaterial({ roughness: .95, map: canvasTex(256, 256, (g, w, h) => {
@@ -2008,9 +2023,14 @@ function settleOthers(except) {
 
 const propValue = i => SPACES[i].price + props[i].stars * starCost(SPACES[i]);
 const debtOf = p => p.carDebt * 250 + (p.dues || 0);
+// 🏦 hipoteca: o imóvel continua do jogador, mas não cobra aluguel. O banco paga metade do valor (com estrelas);
+// para recuperar, paga esse valor de volta + 10%. props[i].mort guarda quanto foi recebido (0 = livre).
+const MORT_RATE = .5, REDEEM_FEE = .1;
+const mortVal = i => Math.round(propValue(i) * MORT_RATE);
+const redeemCost = i => Math.round((props[i].mort || 0) * (1 + REDEEM_FEE));
 function netWorth(p) {
   let v = p.money - debtOf(p);
-  for (const i in props) if (props[i].owner === p.idx) v += propValue(+i);
+  for (const i in props) if (props[i].owner === p.idx) v += propValue(+i) - (props[i].mort || 0);   // hipoteca: desconta o que deve ao banco
   return v;
 }
 const owned = p => Object.keys(props).map(Number).filter(i => props[i].owner === p.idx);
@@ -2022,6 +2042,7 @@ function updateCell(i, animate = true) {
   if (st.owner == null) { slot.add(saleSign(i)); return; }
   const obj = makeBusiness(i, st.stars, players[st.owner].color);
   slot.add(obj);
+  if (st.mort) slot.add(mortSign());   // 🏦 placa vermelha de hipotecado na frente do prédio
   if (animate) { obj.scale.setScalar(.01); tween(700, e => obj.scale.setScalar(Math.max(.01, e)), easeOutBack); }
 }
 function tileInfo(i) {
@@ -2030,6 +2051,7 @@ function tileInfo(i) {
   if (sp.t === 'prop') {
     s += `\nCategoria: ${CATS[sp.g].n}\nCompra: ${fmt(sp.price)}\nAluguel: ${[0, 1, 2, 3].map(k => fmt(rentOf(sp, k))).join(' / ')}\nEstrelas: por cartas, ou compre com 4 imóveis e ${fmt(STAR_MIN_CASH)} na conta`;
     s += st.owner != null ? `\nDono: ${players[st.owner].name} · ${starsTxt(st.stars)}` : '\nÀ venda';
+    if (st.mort) s += `\n🏦 Hipotecado: não cobra aluguel (recupera por ${fmt(redeemCost(i))})`;
   } else s += {
     start: `\nGanhe ${fmt(PASS_BONUS)} a cada volta`, card: sp.n === 'Correios' ? '\nChegou correspondência: tire uma carta Muda Brasil' : '\nTire uma carta Muda Brasil', tax: `\nPague ${fmt(sp.amt || 0)} ao Fundo Brasil`,
     toll: `\nPague ${fmt(sp.amt || 0)} ao Fundo Brasil`, fair: `\nReceba ${fmt(sp.amt || 0)}`,
@@ -2060,12 +2082,12 @@ function renderPanel() {
   $('#roundTxt').textContent = round;
   $('#potTxt').textContent = fmt(pot);
   $('#players').innerHTML = players.map(q => {
-    const n = owned(q).length, s = owned(q).reduce((t, i) => t + props[i].stars, 0);
+    const n = owned(q).length, s = owned(q).reduce((t, i) => t + props[i].stars, 0), mg = owned(q).filter(i => props[i].mort).length;
     return `<li class="navy ${q === p && !over ? 'cur' : ''} ${q.out ? 'out' : ''}" title="patrimônio ${fmt(netWorth(q))}">
       ${avaHTML(q)}
       <div class="info"><div class="nm">${esc(q.name)}${net.on && isLocal(q) ? ' (você)' : ''}${q.cpu ? ' 🤖' : ''}${q.skip ? ' 📑' : ''}${q.carDebt ? ' 🚗' : ''}${q.dues ? ' 👵' : ''}${q.onca != null ? ' 🐆' : ''}${q.marriedTo != null ? ' 💍' : ''}${q.held.map(id => ' ' + CARDS[id].ico).join('')}</div>
       <div class="cash">${coinSVG}${q.out ? 'falido' : fmt(q.money)}</div>
-      <div class="sub">${plural(n, 'imóvel', 'imóveis')} • ${plural(s, 'estrela', 'estrelas')}</div></div>
+      <div class="sub">${plural(n, 'imóvel', 'imóveis')} • ${plural(s, 'estrela', 'estrelas')}${mg ? ` • 🏦 ${mg}` : ''}</div></div>
     </li>`;
   }).join('');
   $('#newBtn').disabled = busy && !over && !net.on;
@@ -2527,10 +2549,14 @@ async function pay(p, v, to, why, o = {}) {
     }
   }
   if (p.money < v) {
-    // proteção: ninguém é eliminado nos primeiros 2/3 da partida, e nenhuma carta elimina nos primeiros 60 minutos
-    const safe = !elimAllowed() || (o.card && logicMin < CARD_SAFE_MIN);
-    if (safe) { await recovery(p, v, to, why); return; }
+    // 1º) hipoteca imóveis (o jogador escolhe quais) até cobrir a conta
     await raiseFunds(p, v);
+    // 2º) tudo hipotecado e ainda falta: na proteção (primeiros 2/3 da partida, ou carta nos primeiros 60 minutos)
+    //     entrega um imóvel e recomeça com R$ 800; depois disso, vai à falência
+    if (p.money < v) {
+      const safe = !elimAllowed() || (o.card && logicMin < CARD_SAFE_MIN);
+      if (safe) { await recovery(p, v, to, why); return; }
+    }
   }
   const paid = Math.min(v, p.money);
   p.money -= paid;
@@ -2566,7 +2592,7 @@ async function recovery(p, v, to, why) {
   if (list.length) {
     const i = await pickDebtProp(p, `🛟 ${esc(p.name)}, faltou dinheiro para pagar ${fmt(v)}. Escolha o imóvel que vai entregar ao banco (as dívidas são quitadas e você fica com ${fmt(RECOVERY_MONEY)}):`,
       list, k => `${SPACES[k].n} · ${starsTxt(props[k].stars)} · vale ${fmt(propValue(k))}`, 'Entregar este');
-    props[i].owner = null; props[i].stars = 0; updateCell(i); flashCell(i);
+    props[i].owner = null; props[i].stars = 0; props[i].mort = 0; updateCell(i); flashCell(i);
     log(`🛟 ${esc(p.name)} não conseguiu pagar ${fmt(v)} (${why}) e entregou <b>${SPACES[i].n}</b> ao banco`);
   } else log(`🛟 ${esc(p.name)} não conseguiu pagar ${fmt(v)} (${why}) e não tinha imóveis para entregar`);
   if (to === 'pot') pot += v;
@@ -2577,26 +2603,54 @@ async function recovery(p, v, to, why) {
   log(`🛟 Dívidas quitadas: ${esc(p.name)} recomeça com ${fmt(RECOVERY_MONEY)}`);
   renderPanel(); await sleep(1200);
 }
-// depois dos 2/3 da partida: vende imóveis ao banco pela metade do valor, um de cada vez, até cobrir a dívida.
-// A pessoa escolhe qual vender; o computador vende do mais barato para o mais caro.
+// sem dinheiro: hipoteca imóveis, um de cada vez, até cobrir a conta. A pessoa escolhe qual;
+// o computador hipoteca do mais barato para o mais caro.
 async function raiseFunds(p, need) {
   while (p.money < need) {
-    const list = owned(p).sort((a, b) => SPACES[a].price - SPACES[b].price);
+    const list = owned(p).filter(i => !props[i].mort).sort((a, b) => SPACES[a].price - SPACES[b].price);
     if (!list.length) break;
-    const i = await pickDebtProp(p, `🏷️ ${esc(p.name)}, faltam ${fmt(need - p.money)} para pagar. Escolha o imóvel que vai vender ao banco pela metade do valor:`,
-      list, k => `${SPACES[k].n} · ${starsTxt(props[k].stars)} · recebe ${fmt(Math.round(propValue(k) / 2))}`, 'Vender este');
-    const value = Math.round(propValue(i) / 2);
-    p.money += value; props[i].owner = null; props[i].stars = 0; updateCell(i); flashCell(i);
-    log(`🏷️ ${esc(p.name)} vendeu ${SPACES[i].n} ao banco por ${fmt(value)}`);
-    floatText(p, '+' + fmt(value), '#b08900');
-    renderPanel(); await sleep(450);
+    const i = await pickDebtProp(p, `🏦 ${esc(p.name)}, faltam ${fmt(need - p.money)} para pagar. Escolha o imóvel para hipotecar: ele continua seu, mas não cobra aluguel até você recuperar (valor recebido + 10%).`,
+      list, k => `${SPACES[k].n} · ${starsTxt(props[k].stars)} · recebe ${fmt(mortVal(k))}`, 'Hipotecar este');
+    await mortgage(p, i);
+  }
+}
+async function mortgage(p, i) {
+  const v = mortVal(i);
+  props[i].mort = v; p.money += v;
+  updateCell(i); flashCell(i); focusOn(lotPos(i), 1400); sfx.coin();
+  floatText(p, '🏦 +' + fmt(v), '#b08900');
+  log(`🏦 ${esc(p.name)} hipotecou <b>${SPACES[i].n}</b> e recebeu ${fmt(v)} do banco (para recuperar: ${fmt(redeemCost(i))})`);
+  renderPanel(); await sleep(600);
+}
+// fim do turno: recuperar imóveis hipotecados (paga ao banco o valor recebido + 10%)
+async function offerRedeem(p) {
+  for (; ;) {
+    const list = owned(p).filter(i => props[i].mort && redeemCost(i) <= p.money).sort((a, b) => SPACES[b].rent - SPACES[a].rent);
+    if (!list.length || p.out || over) return;
+    let i;
+    if (p.cpu) {
+      i = list[0];
+      if (p.money - redeemCost(i) < 1500) return;
+      await sleep(300);
+    } else {
+      i = await chooseProp(`🏦 ${esc(p.name)}, quer recuperar um imóvel hipotecado?`, list,
+        k => `${SPACES[k].n}: pague ${fmt(redeemCost(k))} e volte a cobrar aluguel de ${fmt(rentOf(SPACES[k], props[k].stars))}`,
+        'Recuperar', 'Agora não');
+      if (i < 0) return;
+    }
+    const c = redeemCost(i);
+    p.money -= c; props[i].mort = 0;
+    updateCell(i); flashCell(i); focusOn(lotPos(i), 1400); sfx.star();
+    floatText(p, '-' + fmt(c), 'var(--bad)');
+    log(`🔓 ${esc(p.name)} recuperou <b>${SPACES[i].n}</b> pagando ${fmt(c)} ao banco: volta a cobrar aluguel`);
+    renderPanel(); await sleep(700);
   }
 }
 async function bankrupt(p) {
   p.out = true; sfx.bust();
   banner(`💥 ${p.name} faliu e foi eliminado!`, 'var(--bad)');
   log(`💥 <b>${esc(p.name)} foi à falência e saiu do jogo!</b>`);
-  owned(p).forEach(i => { props[i].owner = null; props[i].stars = 0; updateCell(i); });
+  owned(p).forEach(i => { props[i].owner = null; props[i].stars = 0; props[i].mort = 0; updateCell(i); });
   const ch = p.ch;
   await tween(600, e => { ch.userData.model.rotation.x = -e * e * Math.PI / 2; });
   await tween(500, e => ch.scale.setScalar(CHAR_S * (1 - e) + .001));
@@ -2622,7 +2676,7 @@ const bestStarTarget = list => [...list].sort((a, b) => SPACES[b].rent - SPACES[
 const canBuyStar = p => owned(p).length >= STAR_MIN_PROPS && p.money >= STAR_MIN_CASH;
 async function offerStarPurchase(p) {
   if (!canBuyStar(p)) return;
-  const list = starable(p).filter(i => starCost(SPACES[i]) <= p.money);
+  const list = starable(p).filter(i => !props[i].mort && starCost(SPACES[i]) <= p.money);
   if (!list.length) return;
   let i;
   if (p.cpu) {
@@ -2641,7 +2695,7 @@ async function offerStarPurchase(p) {
 // ---------- compra ----------
 async function buyProperty(p, i, price, why) {
   const st = props[i];
-  p.money -= price; st.owner = p.idx; st.stars = 0;
+  p.money -= price; st.owner = p.idx; st.stars = 0; st.mort = 0;
   // o estabelecimento aparece no terreno, com poeira, e a câmera vai até ele
   focusOn(lotPos(i)); puff(lotPos(i)); updateCell(i); flashCell(i);
   if (price > 0) floatText(p, '-' + fmt(price), 'var(--bad)');
@@ -3165,6 +3219,10 @@ async function resolve(p, dice) {
       if (p.cpu) await sleep(500);
       if (buy) await buyProperty(p, i, sp.price);
       else log(`🚶 ${esc(p.name)} não comprou ${sp.n}`);
+    } else if (st.owner !== p.idx && st.mort) {
+      flashCell(i);
+      toast(`${esc(p.name)} caiu em ${sp.n}`, `O imóvel de ${esc(players[st.owner].name)} está hipotecado: não cobra aluguel`, thumbs[i] || "🏦");
+      log(`🏦 ${esc(p.name)} caiu em ${sp.n}, mas o imóvel está hipotecado: sem aluguel`);
     } else if (st.owner !== p.idx) {
       flashCell(i);
       toast(`${esc(p.name)} caiu em ${sp.n}`, `Aluguel de ${fmt(rentOf(sp, st.stars))} para ${esc(players[st.owner].name)}`, thumbs[i] || '💸');
@@ -3657,6 +3715,7 @@ async function takeTurn() {
     if (a === b && !p.out && !p.skip && !over) { extra = true; banner('🎲 Dupla! Jogue de novo', '#b08900'); }
   }
   // estrelas: dá para comprar no fim do turno com 4 imóveis e R$ 10.000 na conta
+  if (!p.out && !over) await offerRedeem(p);   // 🏦 recuperar imóveis hipotecados
   if (!p.out && !over) await offerStarPurchase(p);
   endTurn(extra);
 }
@@ -3897,7 +3956,7 @@ function startGame(cfg) {
   roster = cfg.roster;
   makeThumbs(); seedRng(cfg.seed); thiefAt = 3; pensionAt = 2; trickCool = {}; decSeq = 0; decVals.clear(); decWait.clear(); net.pending = null;
   players.forEach(p => scene.remove(p.ch));
-  props = {}; SPACES.forEach((s, i) => { if (s.t === 'prop') props[i] = { owner: null, stars: 0 }; });
+  props = {}; SPACES.forEach((s, i) => { if (s.t === 'prop') props[i] = { owner: null, stars: 0, mort: 0 }; });
   players = roster.map((s, i) => {
     const pc = PIECES[s.piece], ch = makeChar(pc); scene.add(ch);
     return { ...pc, idx: i, piece: s.piece, owner: s.owner, name: String(s.name).trim() || pc.name, cpu: s.cpu, pos: 0, money: START_MONEY, skip: 0, carDebt: 0, dues: 0, onca: null, marriedTo: null, held: [], out: false, moving: false, ch };
@@ -3937,6 +3996,7 @@ window.__mb = {
   thief: () => thiefEvent(), thiefSoon: () => { thiefAt = 0; }, pension: () => momEvent(), pensionSoon: () => { pensionAt = 0; }, charge: () => { players[turn].pension = (players[turn].pension || 0) + 1; return momCharge(players[turn]); }, laps: () => ({ thiefAt, pensionAt, trickCool, laps: players.map(q => q.laps || 0) }),
   judge: () => judgeEvent(), psychic: () => psychicEvent(players[turn]), carnival: () => carnivalEvent(), ufo: () => ufoEvent(players[turn]), inherit: () => inheritEvent(),
   trick: c => trickTile(players[turn], c), common: c => commonTrick(players[turn], c), tricks: () => SPACES.map((s, i) => s.t === 'trick' ? i + ':' + s.c : null).filter(Boolean),
+  mort: name => { const i = propIndex(name); return mortgage(players[props[i].owner], i); }, redeem: (k = turn) => offerRedeem(players[k]),
   debt: (v, k = turn) => pay(players[k], v, null, 'teste de dívida'), cash: (v, k = turn) => { players[k].money = v; renderPanel(); }, logicMin: m => { logicMin = m; },
   play: q => { __mb.nextCard(q); const p = players[turn]; return drawCard(p, 7); },
 };
