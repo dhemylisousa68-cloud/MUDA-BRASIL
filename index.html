@@ -699,7 +699,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 window.__mbOK = true;
 
 // ================== REGRAS ==================
-const MAX_PLAYERS = 6;   // até 6 por partida (são 8 personagens para escolher)
+const MAX_PLAYERS = 6;   // até 6 por partida (são 9 personagens para escolher)
 const START_MONEY = 5000, PASS_BONUS = 800, RECOVERY_MONEY = 800;
 const STAR_BONUS = .5, STAR_COST = .4, MAX_STARS = 3;
 const STAR_MIN_PROPS = 4, STAR_MIN_CASH = 10000;   // comprar estrela: só com 4 imóveis e pelo menos R$ 10.000 na conta (por estrela)
@@ -783,6 +783,8 @@ const PIECES = [
   { color: '#8b5a2b', name: 'Jack', build: 'jack', glb: 'assets/jack.glb', sprite: { views: { frente: 'assets/jack-frente.webp', costas: 'assets/jack-costas.webp', 'lado-esq': 'assets/jack-lado-esq.webp', 'lado-dir': 'assets/jack-lado-dir.webp' }, face: [.52, .33, .58] } },
   // Noel, o urso Papai Noel de massinha: também usa as imagens originais, sem retoque
   { color: '#d62828', name: 'Noel', build: 'noel', sprite: { views: { frente: 'assets/noel-frente.webp', costas: 'assets/noel-costas.webp', 'lado-esq': 'assets/noel-lado-esq.webp', 'lado-dir': 'assets/noel-lado-dir.webp' }, face: [.5, .24, .44] } },
+  // Foxlin, a raposa feiticeira de massinha: modelo 3D com esqueleto e 6 animações (andar, correr, acenar, comemorar, dançar e ficar triste)
+  { color: '#ef6c00', name: 'Foxlin', build: 'foxlin', glb: 'assets/foxlin.glb' },
 ];
 
 const $ = s => document.querySelector(s);
@@ -2405,27 +2407,32 @@ function makeChar(s) {
   g.userData = u; setPose(g, 0, 0);
   return g;
 }
-// ---------- personagens 3D de verdade (.glb com esqueleto e animação, como o Jack feito no Meshy) ----------
+// ---------- personagens 3D de verdade (.glb com esqueleto e animações, como o Jack e o Foxlin) ----------
 // O modelo é carregado uma vez; cada jogador recebe uma cópia com o próprio esqueleto e animações.
-// Andando, toca a animação "Walking" do arquivo, no ritmo dos passos; parado, fica num quadro da caminhada
-// com os pés juntos e respira de leve. As partes douradas refletem um ambiente suave (só neste modelo).
+// Andando, toca a animação de caminhada (ou de corrida nas jogadas longas) no ritmo dos passos; parado, fica
+// num quadro da caminhada com os pés juntos e respira de leve. Se o arquivo tiver, também acena, comemora,
+// dança e fica triste nos momentos do jogo (charEmote). As partes douradas refletem um ambiente suave.
 const GLB_H = 2.2;   // altura no tabuleiro (antes do CHAR_S), igual à dos outros personagens
+const GLB_CLIPS = { walk: /walk/i, run: /run/i, wave: /wave|hello/i, cheer: /cheer|victory/i, dance: /dance/i, sad: /sad|pain|distress/i };
 const glbCache = {};
 function loadGlb(src) {
   if (!glbCache[src]) {
     glbCache[src] = { ready: false, waiting: [] };
     new GLTFLoader().load(src, gltf => {
       const c = glbCache[src];
-      // medida com o esqueleto aplicado (o Box3 comum ignora a escala dos ossos)
+      // altura pela malha com esqueleto (a caixa comum ignora o esqueleto e erra a escala)
       gltf.scene.updateMatrixWorld(true); const box = new THREE.Box3();
       gltf.scene.traverse(o => { if (!o.isMesh) return; if (o.isSkinnedMesh) o.computeBoundingBox(); else if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); box.union((o.isSkinnedMesh ? o.boundingBox : o.geometry.boundingBox).clone().applyMatrix4(o.matrixWorld)); });
-      c.scene = gltf.scene; c.clips = gltf.animations; c.height = box.max.y - box.min.y || 1; c.minY = box.min.y;
+      c.scene = gltf.scene; c.height = box.max.y - box.min.y || 1; c.minY = box.min.y;
+      c.clips = {};
+      for (const [k, re] of Object.entries(GLB_CLIPS)) { const a = gltf.animations.find(x => re.test(x.name)); if (a) c.clips[k] = a; }
+      if (!c.clips.walk && gltf.animations[0]) c.clips.walk = gltf.animations[0];
       // quadro da caminhada com os pés mais juntos: vira a pose de "parado"
-      const walk = c.clips.find(a => /walk/i.test(a.name)) || c.clips[0];
+      const walk = c.clips.walk;
       c.idleT = 0;
       if (walk) {
         const tmp = SkeletonUtils.clone(gltf.scene), mx = new THREE.AnimationMixer(tmp), act = mx.clipAction(walk); act.play();
-        const lf = tmp.getObjectByName('mixamorigLeftFoot'), rf = tmp.getObjectByName('mixamorigRightFoot');
+        let lf, rf; tmp.traverse(o => { if (/left_?foot$/i.test(o.name)) lf = o; if (/right_?foot$/i.test(o.name)) rf = o; });
         if (lf && rf) {
           let best = 1e9; const a = new THREE.Vector3(), b = new THREE.Vector3();
           for (let k = 0; k < 40; k++) {
@@ -2449,7 +2456,7 @@ function glbEnvMap(r = renderer) {
   return glbEnv.get(r);
 }
 function makeGlbChar(s) {
-  const g = new THREE.Group(), u = { phase: Math.random() * 6, amp: 0, rate: 1, raise: 0, move: new THREE.Vector3(), glb: true, mats: [] };
+  const g = new THREE.Group(), u = { phase: Math.random() * 6, amp: 0, rate: 1, raise: 0, move: new THREE.Vector3(), glb: true, mats: [], acts: {}, emo: null, emoW: 0, runW: 0 };
   const ring = new THREE.Mesh(new THREE.RingGeometry(.42, .56, 28), new THREE.MeshBasicMaterial({ color: s.color, transparent: true, opacity: .9 }));
   ring.rotation.x = -Math.PI / 2; ring.position.y = .035; g.add(ring);
   const model = new THREE.Group(); g.add(model); u.model = model;
@@ -2457,7 +2464,7 @@ function makeGlbChar(s) {
   const c = loadGlb(s.glb);
   const attach = () => {
     const m = SkeletonUtils.clone(c.scene), k = GLB_H / c.height;
-    m.scale.setScalar(k); m.position.y = -c.minY * k; m.rotation.y = s.glbYaw || 0;   // glbYaw: vira o modelo para olhar para onde anda
+    m.scale.setScalar(k); m.position.y = -c.minY * k; m.rotation.y = s.glbYaw || 0;
     m.traverse(o => {
       if (!o.isMesh) return;
       o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false;
@@ -2465,35 +2472,92 @@ function makeGlbChar(s) {
     });
     body.add(m);
     u.mixer = new THREE.AnimationMixer(m);
-    const walk = c.clips.find(a => /walk/i.test(a.name)) || c.clips[0];
-    if (walk) {
-      u.walk = u.mixer.clipAction(walk); u.walk.play(); u.walk.setEffectiveWeight(0);
-      const still = walk.clone(); still.name = 'parado';
+    for (const [name, clip] of Object.entries(c.clips)) {
+      const a = u.mixer.clipAction(clip); a.setEffectiveWeight(0);
+      if (name === 'walk' || name === 'run') a.play();
+      u.acts[name] = a;
+    }
+    if (c.clips.walk) {
+      const still = c.clips.walk.clone(); still.name = 'parado';
       u.idle = u.mixer.clipAction(still); u.idle.play(); u.idle.time = c.idleT; u.idle.timeScale = 0; u.idle.setEffectiveWeight(1);
-      u.walkDur = walk.duration;
     }
     u.mixer.update(0);
+    if (u.pending) { const p = u.pending; u.pending = null; charEmote(g, ...p); }
   };
   if (c.ready) attach(); else c.waiting.push(attach);
   g.scale.setScalar(CHAR_S);
   g.userData = u;
   return g;
 }
+// toca um gesto (acenar, comemorar, dançar, ficar triste) por cima da pose atual. loop: repete até outro gesto.
+// then: gesto seguinte ao terminar. Personagens sem esse gesto no arquivo simplesmente não fazem nada.
+function charEmote(ch, name, opt = {}) {
+  const u = ch && ch.userData; if (!u || !u.glb) return false;
+  if (!u.mixer) { u.pending = [name, opt]; return true; }
+  const a = u.acts[name]; if (!a) return false;
+  if (u.emo && u.emo.a !== a) u.emo.a.fadeOut(.3);
+  a.reset(); a.setLoop(opt.loop ? THREE.LoopRepeat : THREE.LoopOnce, Infinity); a.clampWhenFinished = true;
+  a.setEffectiveWeight(1); a.fadeIn(.3); a.play();
+  u.emo = { a, name, loop: !!opt.loop, then: opt.then || null };
+  return true;
+}
+function stopEmote(ch) { const u = ch && ch.userData; if (u && u.emo) { u.emo.a.fadeOut(.3); u.emo = null; } }
+const playerEmote = (p, name, opt) => { if (p && p.ch && !p.out) charEmote(p.ch, name, opt); };
 function tickGlb(ch, dt, t, k, moving, r = renderer) {
   const u = ch.userData;
   if (!u.mixer) return;
   if (u.mats.length && u.mats[0].envMap !== glbEnvMap(r)) u.mats.forEach(m => { m.envMap = glbEnvMap(r); m.needsUpdate = true; });
+  // andar interrompe o gesto; ao terminar um gesto, volta à pose (ou emenda o seguinte)
+  if (u.emo && moving) stopEmote(ch);
+  if (u.emo && !u.emo.loop && u.emo.a.time >= u.emo.a.getClip().duration - .32) {
+    const nx = u.emo.then; u.emo.a.fadeOut(.3); u.emo = null;
+    if (nx) charEmote(ch, nx.name || nx, nx.name ? nx : {});
+  }
+  u.emoW += ((u.emo ? 1 : 0) - u.emoW) * Math.min(1, dt * 8);
   const target = moving ? 1 : 0;
   u.amp += (target - u.amp) * Math.min(1, dt * (target ? 10 : 6));
-  if (u.walk) {
-    u.walk.setEffectiveWeight(u.amp); u.idle.setEffectiveWeight(1 - u.amp);
-    u.walk.timeScale = u.rate * u.walkDur;   // um ciclo de passos por casa, no ritmo do movimento
+  // corrida nas jogadas longas (u.run), se o arquivo tiver a animação
+  const run = u.acts.run && u.run ? 1 : 0;
+  u.runW += (run - u.runW) * Math.min(1, dt * 8);
+  const base = 1 - u.emoW;
+  const walk = u.acts.walk, runA = u.acts.run;
+  if (walk) {
+    walk.setEffectiveWeight(u.amp * (1 - u.runW) * base); walk.timeScale = u.rate * walk.getClip().duration;   // um ciclo de passos por casa
+    if (runA) { runA.setEffectiveWeight(u.amp * u.runW * base); runA.timeScale = u.rate * runA.getClip().duration; }
+    u.idle.setEffectiveWeight((1 - u.amp) * base);
   }
   u.mixer.update(dt);
-  const idle = Math.max(0, 1 - u.amp);
+  const idle = Math.max(0, 1 - u.amp) * base;
   u.body.scale.set(1, 1 + Math.sin(t * 2.2 + k * 1.7) * .012 * idle, 1);
 }
-PIECES.forEach(p => { if (p.glb) loadGlb(p.glb); });   // já começa a baixar o modelo 3D
+PIECES.forEach(p => { if (p.glb) loadGlb(p.glb); });   // já começa a baixar os modelos 3D
+// rosto e corpo inteiro no pedestal para os personagens 3D que não têm imagens próprias (como o Foxlin)
+function glbThumbs(pc) {
+  const k = PIECES.indexOf(pc), c = loadGlb(pc.glb);
+  if (!c.ready) { c.waiting.push(() => glbThumbs(pc)); return; }
+  const r = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+  r.outputColorSpace = THREE.SRGBColorSpace; r.setClearColor(0x000000, 0);
+  const sc = new THREE.Scene();
+  sc.add(new THREE.HemisphereLight('#ffffff', '#9fb3c4', 1.8));
+  const sl = new THREE.DirectionalLight('#fff3df', 2.4); sl.position.set(4, 9, 8); sc.add(sl);
+  const cam = new THREE.PerspectiveCamera(30, 1, .1, 200);
+  const g = makeGlbChar(pc), u = g.userData; g.children[0].visible = false; sc.add(g);
+  u.mats.forEach(m => { m.envMap = glbEnvMap(r); });
+  const H = GLB_H * CHAR_S;
+  // rosto: perto da cabeça
+  r.setSize(160, 160); cam.aspect = 1; cam.fov = 30; cam.updateProjectionMatrix();
+  cam.position.set(H * .12, H * .7, H * 1.25); cam.lookAt(0, H * .64, 0);
+  r.render(sc, cam); avatars[k] = r.domElement.toDataURL('image/png');
+  // corpo inteiro no pedestal dourado
+  const ped = new THREE.Group(); sc.add(ped);
+  cyl(.78, .84, .2, '#d9a520', 28, 0, .1, 0, ped); cyl(.84, .84, .04, '#f4cf55', 28, 0, .2, 0, ped); cyl(.7, .7, .05, '#2f8a3e', 28, 0, .23, 0, ped);
+  ped.scale.setScalar(CHAR_S); g.position.y = .25 * CHAR_S; g.rotation.y = .28; ped.rotation.y = .28;
+  r.setSize(340, 620); cam.aspect = 340 / 620; cam.fov = 26; cam.updateProjectionMatrix();
+  cam.position.set(0, 1.42, 0).addScaledVector(new THREE.Vector3(.05, .16, 1).normalize(), 6.3); cam.lookAt(0, 1.42, 0);
+  r.render(sc, cam); fulls[k] = r.domElement.toDataURL('image/png');
+  glbEnv.delete(r); r.dispose(); r.forceContextLoss();
+  fillPicks(); if (players.length) renderPanel();
+}
 // ---------- personagens feitos de imagens (massinha): as imagens originais, sem retoque ----------
 // No tabuleiro, a figura fica sempre de frente para a câmera e mostra a vista certa conforme o ângulo:
 // frente, costas, lado esquerdo do personagem (rosto virado para a esquerda da tela) ou lado direito.
@@ -2651,7 +2715,7 @@ async function walkTo(p, to, ms = 260, arc = 0, spin = 0) {
   let dr = 0;
   if (dir.x * dir.x + dir.z * dir.z > 1e-4) { dr = Math.atan2(dir.x, dir.z) - ry0; dr = ((dr + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI; }
   dir.y = 0; if (dir.lengthSq() > 1e-6) u.move.copy(dir).normalize();
-  u.rate = THREE.MathUtils.clamp(1000 / ms, .8, 3);       // um ciclo de passos (esquerda e direita) por casa
+  u.rate = THREE.MathUtils.clamp(1000 / ms, .8, 4);       // um ciclo de passos (esquerda e direita) por casa
   p.moving = true; p.flying = arc > 1;
   await tween(ms, (e, t) => {
     ch.position.lerpVectors(from, to, e);
@@ -2868,7 +2932,7 @@ function makeThumbs() {
   // rostos dos personagens para os cartões dos jogadores
   r.setSize(160, 160); cam.aspect = 1; cam.updateProjectionMatrix();
   PIECES.forEach((pc, k) => {
-    if (pc.sprite) return;   // massinha: o rosto sai da própria imagem (spriteThumbs)
+    if (pc.sprite || pc.glb) return;   // massinha: o rosto sai da própria imagem (spriteThumbs) ou do modelo 3D (glbThumbs)
     const g = makeChar(pc); g.children[0].visible = false;
     const look = new THREE.Vector3(0, 2.62 * MODEL_S * CHAR_S, 0);
     avatars[k] = shot(g, new THREE.Vector3(.25, .12, 1), look, 3.2 * MODEL_S * CHAR_S);
@@ -2876,6 +2940,7 @@ function makeThumbs() {
   // corpo inteiro em cima de um pedestal dourado, para os cartões de "Escolha seu personagem"
   r.setSize(340, 620); cam.aspect = 340 / 620; cam.fov = 26; cam.updateProjectionMatrix();
   PIECES.forEach((pc, k) => {
+    if (pc.glb && !pc.sprite) { glbThumbs(pc); return; }   // 3D sem imagens próprias: foto do próprio modelo
     if (pc.sprite) {   // massinha: pedestal dourado vazio; a imagem original do personagem é desenhada por cima (spriteThumbs)
       if (!pedestalShots.url) { const e = new THREE.Group(); cyl(.78, .84, .2, "#d9a520", 28, 0, .1, 0, e); cyl(.84, .84, .04, "#f4cf55", 28, 0, .2, 0, e); cyl(.7, .7, .05, "#2f8a3e", 28, 0, .23, 0, e); e.scale.setScalar(CHAR_S); e.rotation.y = .28; pedestalShots.url = shot(e, new THREE.Vector3(.05, .16, 1), new THREE.Vector3(0, 1.42, 0), 6.3); }
       fulls[k] = pc.sprite.views.frente; spriteSet(pc); return;
@@ -3299,6 +3364,7 @@ async function offerRedeem(p) {
   }
 }
 async function bankrupt(p) {
+  charEmote(p.ch, 'sad');   // falência: mãos na cabeça (antes de sair do jogo)
   p.out = true; sfx.bust();
   banner(`💥 ${p.name} faliu e foi eliminado!`, 'var(--bad)');
   log(`💥 <b>${esc(p.name)} foi à falência e saiu do jogo!</b>`);
@@ -3347,6 +3413,7 @@ async function buyProperty(p, i, price, why) {
   p.money -= price; st.owner = p.idx; st.stars = 0; st.mort = 0;
   // o estabelecimento aparece no terreno, com poeira, e a câmera vai até ele
   focusOn(lotPos(i)); puff(lotPos(i)); updateCell(i); flashCell(i);
+  playerEmote(p, 'cheer');   // comemora a compra
   if (price > 0) floatText(p, '-' + fmt(price), 'var(--bad)');
   sfx.coin(); setTimeout(sfx.star, 250);
   banner(`🏪 ${p.name} abriu: ${SPACES[i].n}!`, CATS[SPACES[i].g].color);
@@ -3366,6 +3433,7 @@ async function step(p, dir, ms) {
 }
 async function passStart(p) {
   p.laps = (p.laps || 0) + 1;
+  p.passedStart = true;   // comemora quando parar de andar (andando, o gesto seria cortado)
   gain(p, PASS_BONUS, 'passou pela Largada');
   if (p.carDebt > 0) {
     p.carDebt--;
@@ -3380,11 +3448,17 @@ async function passStart(p) {
   // 👩‍👧‍👦 pensão surpresa: a mãe cobra a parcela em cada passagem pela Largada
   if (p.pension > 0 && !p.out) { await sleep(400); await momCharge(p); }
 }
-async function moveSteps(p, n, dir = 1) { for (let k = 0; k < n; k++) await step(p, dir, 360); }
+// jogadas longas (8 casas ou mais): o personagem corre, mais rápido (quem tem a animação de corrida usa ela)
+async function moveSteps(p, n, dir = 1) {
+  const fast = n >= 8, u = p.ch.userData; u.run = fast; p.passedStart = false;
+  try { for (let k = 0; k < n; k++) await step(p, dir, fast ? 270 : 360); } finally { u.run = false; }
+  if (p.passedStart) { p.passedStart = false; playerEmote(p, 'cheer'); }
+}
 async function goJam(p) {
   banner(`🚓 ${p.name} vai direto para a Cadeia!`, "#1e40af"); sfx.siren();
   p.pos = JAIL; p.jail = JAIL_TURNS;
   await walkTo(p, slotFor(p), 1400, 7, 2);
+  playerEmote(p, 'sad');   // preso: mãos na cabeça
   settleOthers(p);
   log(`🚔 ${esc(p.name)} foi para a Cadeia: fica ${JAIL_TURNS} rodadas sem jogar ou paga ${fmt(JAIL_BAIL)} de fiança`);
 }
@@ -3879,6 +3953,7 @@ async function resolve(p, dice) {
     } else if (st.owner !== p.idx) {
       flashCell(i);
       toast(`${esc(p.name)} caiu em ${sp.n}`, `Aluguel de ${fmt(rentOf(sp, st.stars))} para ${esc(players[st.owner].name)}`, thumbs[i] || '💸');
+      if (rentOf(sp, st.stars) >= 300) playerEmote(p, 'sad');   // aluguel caro: mãos na cabeça
       await pay(p, rentOf(sp, st.stars), players[st.owner], `aluguel em ${sp.n}${st.stars ? ' ' + '⭐'.repeat(st.stars) : ''}`, { rent: true });
     } else await offerStarPurchase(p, i);   // ⭐ parou no próprio imóvel: pode comprar estrela para ele
   } else if (sp.t === 'tax' || sp.t === 'toll') {
@@ -4487,6 +4562,7 @@ function endTurn(extra) {
 function finish(p, why) {
   $('#openFx').classList.remove('on');
   over = true; busy = false; renderPanel(); sfx.win(); updateClock();
+  playerEmote(p, 'cheer', { then: { name: 'dance', loop: true } });   // quem venceu comemora e depois dança
   log(`🏆 <b>${esc(p.name)} ${why}</b>`);
   $('#winText').textContent = `${p.name} ${why}`;
   // ranking: 🥇🥈🥉 e depois a posição; mostra patrimônio, dinheiro, imóveis e estrelas
@@ -4610,6 +4686,7 @@ const CHAR_INFO = [
   ['Sortudo', 'Vive dando a volta pela Largada e recebendo os R$ 800.'],
   ['Gato pirata', 'Pirata de massinha, caçador de tesouros e de bons aluguéis.'],
   ['Urso Noel', 'Papai Noel de massinha: distribui sorrisos, mas cobra o aluguel em dia.'],
+  ['Raposa feiticeira', 'De massinha e cheia de magia: com um toque de varinha, transforma terreno em tesouro.'],
 ];
 var cmReady = false;   // var: pode ser lida antes desta linha (os cartões ficam prontos a qualquer momento)
 const cm = { on: false, r: null, sc: null, cam: null, chars: {}, ch: null, k: -1, spin: 0, vel: .5, drag: null, pop: 1 };
@@ -4633,7 +4710,7 @@ function cmOpenRen() {
     ped.scale.setScalar(CM_S);
     const glow = new THREE.Mesh(new THREE.CircleGeometry(1.7, 40), new THREE.MeshBasicMaterial({ color: '#ffe27a', transparent: true, opacity: .18, depthWrite: false }));
     glow.rotation.x = -Math.PI / 2; glow.position.y = .005; sc.add(glow);
-    cm.cam = new THREE.PerspectiveCamera(28, 1, .1, 100); cm.cam.position.set(0, 2.3, 8); cm.cam.lookAt(0, 1.55, 0);
+    cm.cam = new THREE.PerspectiveCamera(28, 1, .1, 100); cm.cam.position.set(0, 2.4, 9.2); cm.cam.lookAt(0, 1.6, 0);
   }
   cmResize();
 }
@@ -4662,6 +4739,7 @@ function cmSelect(k, dir = 0) {
     if (cm.ch) cm.sc.remove(cm.ch);
     cm.ch = cmChar(k); cm.sc.add(cm.ch); cm.k = k;
     cm.pop = 0; cm.spin = -dir * 1.2; cm.vel = .5;
+    charEmote(cm.ch, 'wave', { then: { name: 'dance', loop: true } });   // no menu: acena e depois dança (se o modelo tiver)
   }
   const pc = PIECES[k], info = CHAR_INFO[k] || ['', ''];
   $('#cmName').textContent = pc.name;
@@ -4677,7 +4755,7 @@ function renderCharRow() {
     row.innerHTML = PIECES.map((p, k) => '<button class="cm-t" data-i="' + k + '" aria-label="' + p.name + '"><img alt=""><span>' + p.name + '</span></button>').join('');
     row.querySelectorAll('.cm-t').forEach(el => el.onclick = () => { const k = +el.dataset.i; if (k !== myPiece) { sfx.hop(); cmSelect(k, k > myPiece ? 1 : -1); } });
   }
-  const faces = $('#ppFaces');   // rostos dos 8 na tela "Prepare sua partida"
+  const faces = $('#ppFaces');   // rostos de todos na tela "Prepare sua partida"
   if (!faces.children.length) faces.innerHTML = PIECES.map((p, k) => '<img alt="" title="' + p.name + '" style="animation-delay:' + (k * -.3) + 's">').join('');
   faces.querySelectorAll('img').forEach((im, k) => { if (avatars[k] && im.src !== avatars[k]) im.src = avatars[k]; });
   row.querySelectorAll('.cm-t').forEach(el => { const k = +el.dataset.i, im = el.querySelector('img'); if (avatars[k] && im.src !== avatars[k]) im.src = avatars[k]; el.classList.toggle('sel', k === myPiece); });
@@ -4907,6 +4985,8 @@ window.__mb = {
   nextCard: q => { const id = typeof q === 'number' ? q : CARDS.findIndex(c => c.t.toLowerCase().includes(String(q).toLowerCase())); forcedCard = id >= 0 ? id : null; return id >= 0 ? CARDS[id].t : 'não encontrada'; },
   cards: () => CARDS.map((c, k) => `${k}: [${c.cat}] ${c.t}`),
   state: () => ({ players: players.map(p => ({ name: p.name, money: p.money, pos: p.pos, out: p.out, held: p.held.map(id => CARDS[id].t), dues: p.dues, onca: p.onca, marriedTo: p.marriedTo, props: owned(p).map(i => SPACES[i].n + ' ' + props[i].stars + '⭐') })), deck: deck.length, discard: discard.length, pot, round }),
+  emote: (k, name, loop = false) => charEmote(players[k].ch, name, { loop }),
+  anim: k => { const u = players[k].ch.userData; return u.mixer ? Object.fromEntries(Object.entries(u.acts).map(([n, a]) => [n, +a.getEffectiveWeight().toFixed(2)]).concat([['idle', +(u.idle ? u.idle.getEffectiveWeight() : 0).toFixed(2)], ['emo', u.emo ? u.emo.name : null], ['correndo', !!u.run]])) : null; },
   give: (pi, name, stars = 0) => { const i = propIndex(name); props[i].owner = pi; props[i].stars = stars; updateCell(i); renderPanel(); },
   tile: (i, d = 9) => { follow = false; focus = null; const v = worldPos(i).add(outward(i).multiplyScalar(2.5)), o = outward(i); controls.target.copy(v); camera.position.copy(v).addScaledVector(o.clone().multiplyScalar(-1), d).add(new THREE.Vector3(0, d * .7, 0)); },
   out: (i, d = 12, h = .6) => { follow = false; focus = null; const o = outward(i), v = worldPos(i).add(o.clone().multiplyScalar(3)); controls.target.copy(v); camera.position.copy(v).addScaledVector(o, d).add(new THREE.Vector3(0, d * h, 0)); },
