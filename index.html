@@ -784,7 +784,8 @@ const PIECES = [
   // Noel, o urso Papai Noel de massinha: também usa as imagens originais, sem retoque
   { color: '#d62828', name: 'Noel', build: 'noel', sprite: { views: { frente: 'assets/noel-frente.webp', costas: 'assets/noel-costas.webp', 'lado-esq': 'assets/noel-lado-esq.webp', 'lado-dir': 'assets/noel-lado-dir.webp' }, face: [.5, .24, .44] } },
   // Foxlin, a raposa feiticeira de massinha: modelo 3D com esqueleto e 6 animações (andar, correr, acenar, comemorar, dançar e ficar triste)
-  { color: '#ef6c00', name: 'Foxlin', build: 'foxlin', glb: 'assets/foxlin.glb', glbH: 1.8, glbLegs: 'bind' },   // 1.8: as orelhas contam na altura; assim fica do tamanho do Jack
+  { color: '#ef6c00', name: 'Foxlin', build: 'foxlin', glb: 'assets/foxlin.glb', glbH: 1.8,
+    glbClips: { walk: /andar/i, wave: /aceno/i, cheer: /ganhar/i, sad: /perder/i, dance: /exibi/i, win: /vit/i } },   // 1.8: as orelhas contam na altura; assim fica do tamanho do Jack
 ];
 
 const $ = s => document.querySelector(s);
@@ -2425,16 +2426,8 @@ function loadGlb(src) {
       gltf.scene.traverse(o => { if (!o.isMesh) return; if (o.isSkinnedMesh) o.computeBoundingBox(); else if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); box.union((o.isSkinnedMesh ? o.boundingBox : o.geometry.boundingBox).clone().applyMatrix4(o.matrixWorld)); });
       c.scene = gltf.scene; c.height = box.max.y - box.min.y || 1; c.minY = box.min.y;
       c.clips = {};
-      for (const [k, re] of Object.entries(GLB_CLIPS)) { const a = gltf.animations.find(x => re.test(x.name)); if (a) c.clips[k] = a; }
+      for (const [k, re] of Object.entries((PIECES.find(p => p.glb === src) || {}).glbClips || GLB_CLIPS)) { const a = gltf.animations.find(x => re.test(x.name)); if (a) c.clips[k] = a; }
       if (!c.clips.walk && gltf.animations[0]) c.clips.walk = gltf.animations[0];
-      // alguns modelos (o Foxlin) vêm com as pernas tortas nos gestos: nesses, os gestos mexem só da cintura
-      // para cima e as pernas ficam na pose de pé do modelo. Andar e correr continuam com as pernas.
-      if ((PIECES.find(p => p.glb === src) || {}).glbLegs === 'bind') {
-        const LEG = /^(Hips|(Left|Right)(UpLeg|Leg|Foot|ToeBase))\./;
-        for (const k of ['wave', 'cheer', 'dance', 'sad']) if (c.clips[k]) {
-          const cl = c.clips[k].clone(); cl.tracks = cl.tracks.filter(tr => !LEG.test(tr.name)); c.clips[k] = cl;
-        }
-      }
       // pose de "parado": o 1º quadro de "comemorar" (de pé, braços soltos), se o arquivo tiver;
       // senão, o quadro da caminhada com os pés mais juntos
       const walk = c.clips.walk;
@@ -2503,7 +2496,7 @@ function makeGlbChar(s) {
 function charEmote(ch, name, opt = {}) {
   const u = ch && ch.userData; if (!u || !u.glb) return false;
   if (!u.mixer) { u.pending = [name, opt]; return true; }
-  const a = u.acts[name]; if (!a) return false;
+  const a = u.acts[name] || (name === 'win' && u.acts.dance); if (!a) return false;   // win: dança da vitória (ou a dança comum)
   if (u.emo && u.emo.a !== a) u.emo.a.fadeOut(.3);
   a.reset(); a.setLoop(opt.loop ? THREE.LoopRepeat : THREE.LoopOnce, Infinity); a.clampWhenFinished = true;
   a.setEffectiveWeight(1); a.fadeIn(.3); a.play();
@@ -2850,6 +2843,8 @@ function banner(text, color = '#17324d') {
   bannerT = setTimeout(() => b.classList.remove('show'), 1500);
 }
 function floatText(p, text, color) {
+  // recebeu dinheiro: comemora (pulinhos); perdeu dinheiro: fica triste (se o modelo 3D tiver esses gestos)
+  if (color === 'var(--money)') playerEmote(p, 'cheer'); else if (color === 'var(--bad)') playerEmote(p, 'sad');
   const v = p.ch.position.clone(); v.y += 2.2; v.project(camera);
   const d = document.createElement('div');
   d.className = 'float'; d.textContent = text; d.style.color = color;
@@ -3422,7 +3417,6 @@ async function buyProperty(p, i, price, why) {
   p.money -= price; st.owner = p.idx; st.stars = 0; st.mort = 0;
   // o estabelecimento aparece no terreno, com poeira, e a câmera vai até ele
   focusOn(lotPos(i)); puff(lotPos(i)); updateCell(i); flashCell(i);
-  playerEmote(p, 'cheer');   // comemora a compra
   if (price > 0) floatText(p, '-' + fmt(price), 'var(--bad)');
   sfx.coin(); setTimeout(sfx.star, 250);
   banner(`🏪 ${p.name} abriu: ${SPACES[i].n}!`, CATS[SPACES[i].g].color);
@@ -3962,7 +3956,6 @@ async function resolve(p, dice) {
     } else if (st.owner !== p.idx) {
       flashCell(i);
       toast(`${esc(p.name)} caiu em ${sp.n}`, `Aluguel de ${fmt(rentOf(sp, st.stars))} para ${esc(players[st.owner].name)}`, thumbs[i] || '💸');
-      if (rentOf(sp, st.stars) >= 300) playerEmote(p, 'sad');   // aluguel caro: mãos na cabeça
       await pay(p, rentOf(sp, st.stars), players[st.owner], `aluguel em ${sp.n}${st.stars ? ' ' + '⭐'.repeat(st.stars) : ''}`, { rent: true });
     } else await offerStarPurchase(p, i);   // ⭐ parou no próprio imóvel: pode comprar estrela para ele
   } else if (sp.t === 'tax' || sp.t === 'toll') {
@@ -4571,7 +4564,7 @@ function endTurn(extra) {
 function finish(p, why) {
   $('#openFx').classList.remove('on');
   over = true; busy = false; renderPanel(); sfx.win(); updateClock();
-  playerEmote(p, 'cheer', { then: 'dance' });   // quem venceu comemora e depois dança
+  playerEmote(p, 'win');   // quem venceu faz a dança da vitória
   log(`🏆 <b>${esc(p.name)} ${why}</b>`);
   $('#winText').textContent = `${p.name} ${why}`;
   // ranking: 🥇🥈🥉 e depois a posição; mostra patrimônio, dinheiro, imóveis e estrelas
@@ -4748,7 +4741,7 @@ function cmSelect(k, dir = 0) {
     if (cm.ch) cm.sc.remove(cm.ch);
     cm.ch = cmChar(k); cm.sc.add(cm.ch); cm.k = k;
     cm.pop = 0; cm.spin = -dir * 1.2; cm.vel = .5;
-    charEmote(cm.ch, 'wave', { then: 'dance' });   // no menu: acena, dança uma vez e fica de pé (se o modelo tiver)
+    charEmote(cm.ch, 'dance', { loop: true });   // prévia no menu: a dança de exibição (se o modelo tiver)
   }
   const pc = PIECES[k], info = CHAR_INFO[k] || ['', ''];
   $('#cmName').textContent = pc.name;
@@ -4780,7 +4773,8 @@ function charMenuTick(dt, t) {
   if (!cmReady || !cm.on || !cm.r || !cm.ch) return;
   const ch = cm.ch, u = ch.userData;
   // gira sozinho devagar; depois de arrastar, desacelera de volta ao giro lento
-  if (!cm.drag) { cm.vel += (.5 - cm.vel) * Math.min(1, dt * 1.5); cm.spin += cm.vel * dt; }
+  if (cm.waving) { cm.vel = 0; const f = Math.round(cm.spin / (Math.PI * 2)) * Math.PI * 2; cm.spin += (f - cm.spin) * Math.min(1, dt * 8); }   // acenando: vira de frente
+  else if (!cm.drag) { cm.vel += (.5 - cm.vel) * Math.min(1, dt * 1.5); cm.spin += cm.vel * dt; }
   ch.rotation.y = cm.spin;
   // entra no pedestal com um pulinho
   cm.pop = Math.min(1, cm.pop + dt * 3.2);
@@ -4810,7 +4804,12 @@ function charMenuTick(dt, t) {
   $('#cmPrev').onclick = () => { sfx.hop(); cmSelect(myPiece - 1, -1); };
   $('#cmNext').onclick = () => { sfx.hop(); cmSelect(myPiece + 1, 1); };
   $('#cmBack').onclick = () => { const b = cm.back; cm.next = cm.back = null; closeChars('panel'); if (b) b(); };
-  $('#cmOk').onclick = () => { sfx.card(); const go = cm.next; cm.next = cm.back = null; closeChars('panel'); if (go) go(); };
+  // confirmar: o personagem acena (se o modelo tiver o gesto) e só então o menu fecha
+  $('#cmOk').onclick = () => {
+    if (cm.waving) return; sfx.card();
+    const done = () => { cm.waving = false; const go = cm.next; cm.next = cm.back = null; closeChars('panel'); if (go) go(); };
+    if (cm.ch && charEmote(cm.ch, 'wave')) { cm.waving = true; setTimeout(done, 1900); } else done();
+  };
   addEventListener('resize', cmResize);
   addEventListener('keydown', e => {
     if (!cm.on) return;
