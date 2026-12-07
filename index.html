@@ -39,7 +39,7 @@
   .screen { position: fixed; inset: 0; display: none; place-items: center; overflow: hidden; background: #0b2a1a; z-index: 30; }
   .screen.on { display: grid; }
   .screen .blur { position: absolute; inset: -60px; background-size: cover; background-position: center; filter: blur(26px) brightness(.75); }
-  .art { position: relative; width: min(100vw, calc(100vh * 1672 / 941)); aspect-ratio: 1672 / 941; background-size: 100% 100%; box-shadow: 0 0 60px #0009; container-type: inline-size; }
+  .art { position: relative; width: min(100vw, calc(100vh * 16 / 9)); aspect-ratio: 16 / 9; background-size: 100% 100%; box-shadow: 0 0 60px #0009; container-type: inline-size; }
   #cover .blur, #cover .art { background-image: url(assets/capa.webp); }
   .hot { position: absolute; border: 0; padding: 0; margin: 0; background: transparent; box-shadow: none; cursor: pointer; border-radius: 99cqw; transition: background .15s, box-shadow .15s; }
   .hot:hover:not(:disabled), .hot:focus-visible { background: #ffffff2e; box-shadow: 0 0 0 .25cqw #fffa, 0 0 1.6cqw #ffe27a; transform: none; filter: none; outline: none; }
@@ -524,9 +524,9 @@
 <section id="cover" class="screen on">
   <div class="blur"></div>
   <div class="art">
-    <button class="hot" id="btnPlay" style="left:38.3%;top:45.2%;width:23.3%;height:10.9%" aria-label="Jogar"></button>
-    <button class="hot" id="btnHow" style="left:40.7%;top:57.9%;width:18.8%;height:6.4%" aria-label="Como jogar"></button>
-    <button class="hot" id="btnCfg" style="left:40.7%;top:66.1%;width:18.8%;height:6.4%" aria-label="Configurações"></button>
+    <button class="hot" id="btnPlay" style="left:38.3%;top:44.9%;width:23.1%;height:11.4%" aria-label="Jogar"></button>
+    <button class="hot" id="btnHow" style="left:40%;top:57.7%;width:19.9%;height:7%" aria-label="Como jogar"></button>
+    <button class="hot" id="btnCfg" style="left:40%;top:66.3%;width:19.9%;height:7%" aria-label="Configurações"></button>
     <div id="err" class="art-msg">Não foi possível carregar o motor 3D (Three.js). Verifique a conexão com a internet e recarregue a página.</div>
   </div>
 </section>
