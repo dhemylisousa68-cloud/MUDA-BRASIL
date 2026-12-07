@@ -881,7 +881,8 @@ const PIECES = [
     glbLose: 'assets/foxlin-derrota.glb',   // no ranking: derrota (se perder)
     glbAngry: 'assets/foxlin-raiva.glb' },   // pegadinha: quando perde para um adversário, faz a raiva no canto da tela
   // Lumiy: modelo 3D com esqueleto (ossos com nomes em português); por enquanto só com a animação de andar
-  { color: '#e0559e', name: 'Lumiy', build: 'lumiy', glb: 'assets/lumiy.glb', glbH: 1.8, glbClips: { walk: /andar/i } },
+  { color: '#e0559e', name: 'Lumiy', build: 'lumiy', glb: 'assets/lumiy.glb', glbH: 1.8, glbClips: { walk: /andar/i },
+    glbWalkSpeed: .5 },   // a caminhada dela tem dois pulinhos: meia animação por casa, para não pular rápido demais
 ];
 
 const $ = s => document.querySelector(s);
@@ -2558,7 +2559,7 @@ function glbEnvMap(r = renderer) {
   return glbEnv.get(r);
 }
 function makeGlbChar(s) {
-  const g = new THREE.Group(), u = { phase: Math.random() * 6, amp: 0, rate: 1, raise: 0, move: new THREE.Vector3(), glb: true, mats: [], acts: {}, emo: null, emoW: 0, runW: 0 };
+  const g = new THREE.Group(), u = { phase: Math.random() * 6, amp: 0, rate: 1, raise: 0, move: new THREE.Vector3(), glb: true, mats: [], acts: {}, emo: null, emoW: 0, runW: 0, walkK: s.glbWalkSpeed || 1 };   // walkK: ritmo da caminhada (menor = mais devagar)
   const ring = new THREE.Mesh(new THREE.RingGeometry(.42, .56, 28), new THREE.MeshBasicMaterial({ color: s.color, transparent: true, opacity: .9 }));
   ring.rotation.x = -Math.PI / 2; ring.position.y = .035; g.add(ring);
   const model = new THREE.Group(); g.add(model); u.model = model;
@@ -2626,7 +2627,7 @@ function tickGlb(ch, dt, t, k, moving, r = renderer) {
   const base = 1 - u.emoW;
   const walk = u.acts.walk, runA = u.acts.run;
   if (walk) {
-    walk.setEffectiveWeight(u.amp * (1 - u.runW) * base); walk.timeScale = u.rate * walk.getClip().duration;   // um ciclo de passos por casa
+    walk.setEffectiveWeight(u.amp * (1 - u.runW) * base); walk.timeScale = u.rate * walk.getClip().duration * u.walkK;   // um ciclo de passos por casa (vezes o ritmo do personagem)
     if (runA) { runA.setEffectiveWeight(u.amp * u.runW * base); runA.timeScale = u.rate * runA.getClip().duration; }
     u.idle.setEffectiveWeight((1 - u.amp) * base);
   }
