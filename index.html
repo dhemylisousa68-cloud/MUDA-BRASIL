@@ -422,21 +422,24 @@
   .shop-ft .back { background: #17324d; color: #fff; box-shadow: 0 3px 0 #0b1a2b; }
 
   /* ---------- carta Muda Brasil em 3D ---------- */
-  #cardStage { position: fixed; inset: 0; display: none; z-index: 45; background: radial-gradient(circle at 50% 45%, #1b2f6be6, #050b1ff4); }
+  #cardStage { position: fixed; inset: 0; display: none; z-index: 45; background: radial-gradient(circle at 50% 45%, #0f4a26b3, #04140de0); }
   #cardCanvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
   #cardStep { position: absolute; left: 50%; top: 16px; transform: translateX(-50%); color: #ffe27a; font-weight: 800; letter-spacing: 1px; font-size: .85rem; text-shadow: 0 2px 6px #000; pointer-events: none; white-space: nowrap; }
-  #effectPanel { position: absolute; left: 52%; top: 50%; width: min(340px, 86vw); transform: translate(40px, -50%); opacity: 0; pointer-events: none; transition: opacity .45s ease-out, transform .45s ease-out; border-radius: 16px; overflow: hidden; background: linear-gradient(170deg, #fdf5dc, #f0d79c); border: 3px solid #d4a72c; box-shadow: 0 0 34px #ffcc3366, 0 20px 50px #000a; color: #3b2a07; }
+  #effectPanel { position: absolute; left: 52%; top: 50%; width: min(380px, 86vw); transform: translate(40px, -50%); opacity: 0; pointer-events: none; transition: opacity .45s ease-out, transform .45s ease-out; border-radius: 22px; overflow: hidden; background: linear-gradient(#fbf4e7, #f1e2c6); border: 4px solid #f0c533; box-shadow: inset 0 -4px 0 #dccaa7, 0 20px 50px #000a; color: #13285a; font-family: Nunito, "Segoe UI", system-ui, sans-serif; }
   #effectPanel.show { opacity: 1; transform: translate(0, -50%); pointer-events: auto; }
   #effectPanel.v { left: 50%; top: auto; bottom: 3vh; transform: translate(-50%, 40px); }
   #effectPanel.v.show { transform: translate(-50%, 0); }
-  #effectPanel .hd { background: linear-gradient(#1fae4b, #0b6b2c); color: #ffe27a; font-weight: 900; letter-spacing: 1px; text-align: center; padding: .6rem; font-size: 1.05rem; text-shadow: 0 2px 0 #0006; border-bottom: 3px solid #d4a72c; }
-  #effectPanel .bd { padding: 1rem 1.2rem 1.2rem; text-align: center; }
-  #effectPanel .who { font-size: .85rem; color: #7a5b12; margin-bottom: .4rem; display: flex; align-items: center; justify-content: center; gap: .4rem; }
-  #effectPanel .who .dot { width: 22px; height: 22px; font-size: .7rem; }
-  #effectPanel h3 { margin: 0 0 .55rem; font-size: 1.18rem; color: #13265c; }
-  #effectPanel p { margin: 0 0 .8rem; font-size: 1.03rem; line-height: 1.45; font-weight: 600; }
-  #effectPanel .note { font-size: .88rem; margin: 0 0 .9rem; color: #0b6b2c; font-weight: 700; }
+  #effectPanel .hd { margin: .9rem auto 0; width: fit-content; padding: .2rem .9rem; border-radius: 99px; color: #fff; font-weight: 900; letter-spacing: .5px; font-size: .78rem; text-align: center; }
+  #effectPanel .bd { padding: .6rem 1.3rem 1.3rem; text-align: center; }
+  #effectPanel .who { font-size: .95rem; font-weight: 700; color: #13285a; margin-bottom: .5rem; display: flex; align-items: center; justify-content: center; gap: .5rem; }
+  #effectPanel .who .dot { width: 30px; height: 30px; font-size: .8rem; }
+  #effectPanel .who img { width: 34px; height: 34px; border-radius: 50%; background: radial-gradient(circle at 50% 35%, #fffaf0, #f1e3c8 80%); box-shadow: 0 0 0 2px #e2b84a; }
+  #effectPanel h3 { margin: 0 0 .7rem; font-size: 1.55rem; font-weight: 900; line-height: 1.15; color: #13285a; }
+  #effectPanel p { margin: 0 0 .8rem; padding: .7rem .8rem; border-radius: 12px; background: #f7e7b8; font-size: 1.05rem; line-height: 1.4; font-weight: 800; color: #13285a; }
+  #effectPanel .note { font-size: .92rem; margin: 0 0 .9rem; color: #13285a; font-weight: 700; }
   #effectPanel .note:empty { display: none; }
+  #cardOk { width: 85%; padding: .7rem 0; border: 0; border-radius: 99px; font: 900 1.25rem Nunito, "Segoe UI", system-ui, sans-serif; color: #fff; background: linear-gradient(#42c94a, #17862a); box-shadow: inset 0 3px 3px #ffffff40, 0 4px 0 #0d5a1c, 0 8px 16px #0005; text-shadow: 0 2px 0 #0005; cursor: pointer; }
+  #cardOk:disabled { filter: grayscale(.5); font-size: 1rem; }
   #prompt .btns.col { flex-direction: column; }
   #prompt .btns.col button { text-align: left; }
   #banner { position: fixed; left: 50%; top: 14%; transform: translate(-50%, -50%) scale(.6); z-index: 40; padding: .8rem 1.6rem; border-radius: 14px; font-weight: 800; font-size: 1.2rem; background: #fff; box-shadow: 0 10px 30px #0003; opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s; text-align: center; }
@@ -4105,6 +4108,13 @@ function faceGeo() {
 const frontCanvas = document.createElement('canvas'); frontCanvas.width = CARD_W; frontCanvas.height = CARD_H;
 const frontTex = new THREE.CanvasTexture(frontCanvas); frontTex.colorSpace = THREE.SRGBColorSpace; frontTex.anisotropy = 8;
 const backTex = canvasTex(CARD_W, CARD_H, drawCardBack);
+// verso novo (arte do cachorro "Muda Brasil"): entra no lugar do desenho assim que a imagem carrega, na carta que aparece e no monte do tabuleiro
+const cardBackImg = new Image();
+cardBackImg.onload = () => [backTex, cardBackTex].forEach(t => {
+  const g = t.image.getContext('2d'), s = Math.max(CARD_W / cardBackImg.width, CARD_H / cardBackImg.height) * 1.04, w = cardBackImg.width * s, h = cardBackImg.height * s;
+  g.fillStyle = '#0d5a28'; g.fillRect(0, 0, CARD_W, CARD_H); g.drawImage(cardBackImg, (CARD_W - w) / 2, (CARD_H - h) / 2, w, h); t.needsUpdate = true;
+});
+cardBackImg.src = 'assets/carta-verso.webp';
 const card3 = new THREE.Group(); cScene.add(card3);
 const cardEdge = new THREE.Mesh(new THREE.ExtrudeGeometry(rrShape(CW, CH, CR), { depth: CD, bevelEnabled: false, curveSegments: 8 }), new THREE.MeshStandardMaterial({ color: '#e2b23c', metalness: .8, roughness: .3 }));
 cardEdge.position.z = -CD / 2; card3.add(cardEdge);
@@ -4157,7 +4167,7 @@ async function showCard(p, c, note) {
   drawCardFront(frontCanvas.getContext('2d'), c); frontTex.needsUpdate = true;
   $('#cardCat').textContent = 'MUDA BRASIL · ' + cat.label.toUpperCase();
   $('#cardCat').style.background = cat.color;
-  $('#cardWho').innerHTML = `${dotHTML(p)} ${esc(p.name)} tirou a carta`;
+  $('#cardWho').innerHTML = `${avatars[p.piece] ? `<img src="${avatars[p.piece]}" alt="">` : dotHTML(p)} ${esc(p.name)} tirou uma carta`;
   $('#cardTitle').textContent = c.t; $('#cardText').textContent = c.d; $('#cardNote').textContent = note || '';
   const vertical = innerWidth < 760 || innerWidth < innerHeight * .9;
   cardPanel.classList.remove('show'); cardPanel.classList.toggle('v', vertical);
@@ -4171,6 +4181,13 @@ async function showCard(p, c, note) {
   step.textContent = '1 · A carta vem até você';
   sfx.card();
   await tween(750, e => { card3.position.set(0, -4.5 * (1 - e), -12 * (1 - e)); card3.rotation.set(-1.4 * (1 - e), Math.PI, .3 * (1 - e)); }, easeOut);
+  // 1b) o verso (o cachorro) dá um pulinho e balança, como quem chama: "olha a carta!"
+  await tween(750, (e, t) => {
+    card3.rotation.z = Math.sin(t * Math.PI * 5) * .13 * (1 - t);
+    card3.position.y = Math.sin(t * Math.PI) * .35;
+    card3.scale.setScalar(1 + Math.sin(t * Math.PI) * .1);
+  });
+  card3.rotation.z = 0; card3.position.y = 0;
   // 2) gira e revela a frente, com um brilho passando
   step.textContent = '2 · Gira e revela';
   sfx.whoosh();
