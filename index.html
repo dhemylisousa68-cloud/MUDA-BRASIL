@@ -291,6 +291,7 @@
   #banner { position: fixed; left: 50%; top: 14%; transform: translate(-50%, -50%) scale(.6); z-index: 40; padding: .8rem 1.6rem; border-radius: 14px; font-weight: 800; font-size: 1.2rem; background: #fff; box-shadow: 0 10px 30px #0003; opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s; text-align: center; }
   #banner.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
   #win { position: fixed; inset: 0; display: none; place-items: center; z-index: 50; background: #0d2a4555; backdrop-filter: blur(3px); }
+  #winFox { display: block; width: 210px; height: 210px; margin: -1rem auto -.6rem; } #winFox[hidden], #winCup[hidden] { display: none; }
   #win .box { text-align: center; padding: 2rem 2.6rem; border-radius: 22px; background: #fff; border-top: 8px solid var(--gold); animation: pop .5s ease-out; max-width: 92vw; }
   #win ol { text-align: left; color: var(--muted); list-style: none; padding: 0; margin: 1rem 0; min-width: min(80vw, 420px); }
   #win ol li { display: flex; align-items: center; gap: .6rem; padding: .45rem .7rem; margin: .3rem 0; border-radius: 12px; background: #f3f6fa; }
@@ -684,7 +685,7 @@
   <button class="big" data-close style="margin-top:.5rem;background:#e9eef5;color:#17324d">Continuar jogando</button>
 </div></div>
 <div id="win"><div class="box">
-  <div style="font-size:3.5rem">🏆</div>
+  <div id="winCup" style="font-size:3.5rem">🏆</div><canvas id="winFox" hidden></canvas>
   <h2 id="winText"></h2>
   <ol id="ranking"></ol>
   <button id="againBtn">Jogar de novo</button>
@@ -791,7 +792,8 @@ const PIECES = [
   // Foxlin, a raposa feiticeira de massinha: modelo 3D com esqueleto e 6 animações (andar, correr, acenar, comemorar, dançar e ficar triste)
   { color: '#ef6c00', name: 'Foxlin', build: 'foxlin', glb: 'assets/foxlin.glb', glbH: 1.8,
     glbClips: { walk: /andar/i, wave: /aceno/i, cheer: /ganhar/i, sad: /perder/i, dance: /exibi/i, win: /vit/i },
-    glbIdle: 'assets/foxlin-idle.json' },   // animação de espera (parado no tabuleiro), num arquivo pequeno à parte   // 1.8: as orelhas contam na altura; assim fica do tamanho do Jack
+    glbIdle: 'assets/foxlin-idle.json',
+    glbChamp: 'assets/foxlin-campeao.glb' },   // no ranking: campeão com troféu (se vencer)   // animação de espera (parado no tabuleiro), num arquivo pequeno à parte   // 1.8: as orelhas contam na altura; assim fica do tamanho do Jack
 ];
 
 const $ = s => document.querySelector(s);
@@ -4574,14 +4576,65 @@ function endTurn(extra) {
   busy = false; renderPanel();
   if (players[turn].cpu || net.on) { const id = gid; setTimeout(() => { if (id === gid) takeTurn(); }, players[turn].cpu ? 900 : 300); }
 }
-function finish(p, why) {
-  $('#openFx').classList.remove('on');
+// ---------- fim de jogo: o Foxlin em 3D no quadro do ranking ----------
+// Se ele venceu, ergue o troféu (modelo próprio, com a taça); se perdeu, chora. Vale para quem tiver glbChamp.
+const ws = { r: null, raf: 0, champ: {} };
+function loadChamp(src) {
+  if (!ws.champ[src]) ws.champ[src] = new GLTFLoader().loadAsync(src);
+  return ws.champ[src];
+}
+function stopWinStage() {
+  cancelAnimationFrame(ws.raf); ws.raf = 0;
+  if (ws.r) { glbEnv.delete(ws.r); ws.r.dispose(); ws.r = null; }
+  $('#winFox').hidden = true; $('#winCup').hidden = false;
+}
+async function winStage(ranked, winner) {
+  stopWinStage();
+  const fox = ranked.find(q => q.glbChamp); if (!fox) return;
+  const won = fox === winner, id = gid;
+  const sc = new THREE.Scene(), cam = new THREE.PerspectiveCamera(30, 1, .05, 50);
+  sc.add(new THREE.HemisphereLight('#ffffff', '#9fb3c4', 1.9));
+  const sl = new THREE.DirectionalLight('#fff3df', 2.4); sl.position.set(3, 7, 8); sc.add(sl);
+  const g = new THREE.Group(); sc.add(g);
+  let tick;
+  if (won) {
+    const gl = await loadChamp(fox.glbChamp).catch(() => null);
+    if (!gl || id !== gid || !over) return;
+    const m = SkeletonUtils.clone(gl.scene); m.updateMatrixWorld(true);
+    const box = new THREE.Box3(); m.traverse(o => { if (!o.isMesh) return; if (o.isSkinnedMesh) o.computeBoundingBox(); else if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); box.union((o.isSkinnedMesh ? o.boundingBox : o.geometry.boundingBox).clone().applyMatrix4(o.matrixWorld)); });
+    const k = 1 / ((box.max.y - box.min.y) || 1); m.scale.setScalar(k); m.position.y = -box.min.y * k; g.add(m);
+    const mx = new THREE.AnimationMixer(m); gl.animations.forEach(a => mx.clipAction(a).play());
+    tick = dt => mx.update(dt);
+  } else {
+    const ch = makeGlbChar(fox); ch.children[0].visible = false; ch.scale.setScalar(1 / (fox.glbH || GLB_H)); g.add(ch);
+    charEmote(ch, 'sad', { loop: true });   // perdeu: chora
+    tick = (dt, t) => tickGlb(ch, dt, t, 0, false, ws.r);
+  }
+  g.rotation.y = -.15;
+  cam.position.set(0, .62, 2.7); cam.lookAt(0, .5, 0);
+  const cv = $('#winFox');
+  ws.r = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true });
+  ws.r.outputColorSpace = THREE.SRGBColorSpace; ws.r.setPixelRatio(Math.min(2, devicePixelRatio)); ws.r.setSize(210, 210);
+  if (won) g.traverse(o => { if (o.isMesh && o.material) o.material.envMap = glbEnvMap(ws.r); });
+  cv.hidden = false; $('#winCup').hidden = true;
+  let last = performance.now();
+  const loop = now => {
+    if (!ws.r) return;
+    ws.raf = requestAnimationFrame(loop);
+    const dt = Math.min(.05, (now - last) / 1000); last = now;
+    tick(dt, now / 1000); ws.r.render(sc, cam);
+  };
+  ws.raf = requestAnimationFrame(loop);
+}
+function finish(p, why) {  $('#openFx').classList.remove('on');
   over = true; busy = false; renderPanel(); sfx.win(); updateClock();
   playerEmote(p, 'win');   // quem venceu faz a dança da vitória
   log(`🏆 <b>${esc(p.name)} ${why}</b>`);
   $('#winText').textContent = `${p.name} ${why}`;
   // ranking: 🥇🥈🥉 e depois a posição; mostra patrimônio, dinheiro, imóveis e estrelas
-  $('#ranking').innerHTML = [...players].sort((x, y) => (x.out - y.out) || netWorth(y) - netWorth(x))
+  const ranked = [...players].sort((x, y) => (x.out - y.out) || netWorth(y) - netWorth(x));
+  winStage(ranked, p);
+  $('#ranking').innerHTML = ranked
     .map((q, k) => {
       const own = owned(q), st = own.reduce((a, i) => a + props[i].stars, 0);
       const det = q.out ? 'faliu' : `${fmt(q.money)} em dinheiro · ${own.length} imóve${own.length === 1 ? 'l' : 'is'} · ${st} ⭐${q.carDebt ? ` · dívidas de ${fmt(debtOf(q))} descontadas` : ''}`;
@@ -5007,7 +5060,7 @@ function launch() {
 }
 function startGame(cfg) {
   gid++;
-  show(null); $('#win').style.display = 'none';
+  show(null); $('#win').style.display = 'none'; stopWinStage();
   $('#log').innerHTML = ''; $('#diceTxt').textContent = ''; $('#prompt').innerHTML = '';
   roster = cfg.roster;
   makeThumbs(); seedRng(cfg.seed); thiefAt = 3; pensionAt = 2; trickCool = {}; decSeq = 0; decVals.clear(); decWait.clear(); net.pending = null;
