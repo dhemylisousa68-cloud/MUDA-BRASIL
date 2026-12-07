@@ -166,6 +166,25 @@
   #players .nm { font-weight: 900; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 1.2rem; line-height: 1.15; text-shadow: 0 2px 0 #0006; }
   #players .cash { font-weight: 900; color: #ffd23a; font-variant-numeric: tabular-nums; font-size: 1.1rem; display: flex; align-items: center; gap: .3rem; text-shadow: 0 2px 0 #0007; }
   #players .sub { font-size: .82rem; font-weight: 700; color: #f2f5ff; }
+  /* imóveis de um jogador: abre ao clicar no cartão dele, por cima dos outros cartões */
+  #players li { cursor: pointer; }
+  #propPop { position: absolute; z-index: 12; width: 290px; max-height: calc(100vh - 24px); overflow-y: auto; scrollbar-width: thin; border-radius: 16px; padding: .5rem; font-family: Nunito, "Segoe UI", system-ui, sans-serif; color: #fff; animation: ppIn .22s cubic-bezier(.3, 1.5, .5, 1); }
+  #propPop[hidden] { display: none; }
+  @keyframes ppIn { from { opacity: 0; transform: translateY(-8px) scale(.96); } }
+  #propPop .pp-hd { display: flex; align-items: center; gap: .4rem; font-weight: 900; font-size: .95rem; padding: .1rem .2rem .45rem; }
+  #propPop .pp-hd i { width: 12px; height: 12px; border-radius: 50%; background: var(--pc); box-shadow: 0 0 0 2px #fff8; flex: none; }
+  #propPop .pp-hd span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #propPop .pp-x { border: 0; background: #ffffff22; color: #fff; width: 24px; height: 24px; border-radius: 8px; padding: 0; font-weight: 900; cursor: pointer; }
+  #propPop .pp-it { display: flex; gap: .5rem; align-items: center; background: #ffffff14; border-left: 4px solid var(--cc); border-radius: 10px; padding: .3rem .45rem .3rem .3rem; margin-top: .35rem; }
+  #propPop .pp-it img { width: 76px; height: 38px; object-fit: contain; border-radius: 6px; background: #ffffffe6; flex: none; }
+  #propPop .pp-in { flex: 1; min-width: 0; line-height: 1.2; }
+  #propPop .pp-nm { font-weight: 900; font-size: .85rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #propPop .pp-r0 { font-size: .7rem; font-weight: 700; color: #c8d2f0; }
+  #propPop .pp-r0 s { color: #e8edff; }
+  #propPop .pp-r { font-size: .78rem; font-weight: 700; color: #f2f5ff; }
+  #propPop .pp-r b { color: #ffd23a; font-size: .88rem; }
+  #propPop .pp-m { font-size: .7rem; font-weight: 800; color: #ff9b9b; }
+  #propPop .pp-empty { font-size: .85rem; font-weight: 700; color: #c8d2f0; padding: .3rem .2rem .2rem; }
   /* barra do topo: rodada, relógio e fundo */
   #hudTop { left: 50%; top: 10px; transform: translateX(-50%); display: flex; gap: .6rem; }
   #hudTop > div { display: flex; align-items: center; gap: .5rem; padding: .32rem 1rem .32rem .7rem; border-radius: 999px; font-weight: 900; font-size: 1.08rem; white-space: nowrap; font-variant-numeric: tabular-nums; text-shadow: 0 2px 0 #0007; }
@@ -679,6 +698,7 @@
     <button class="gbtn" id="recenter" title="Centralizar">⌖</button>
   </div>
   <div id="heldCards"></div>
+  <div id="propPop" class="navy" hidden></div>
 </section>
 
 <div class="mb-modal" id="mMenu"><div class="mb-box">
@@ -2861,6 +2881,34 @@ function renderHeld() {
   box.querySelectorAll('.hc').forEach(el => el.onclick = e => { e.stopPropagation(); const id = +el.dataset.id; heldOpen = heldOpen === id ? -1 : id; renderHeld(); });
 }
 document.addEventListener('click', () => { if (heldOpen >= 0) { heldOpen = -1; renderHeld(); } });
+// imóveis de um jogador: clicando no cartão dele no painel, abre um menu pequeno logo abaixo, por cima dos
+// outros cartões, com a foto de cada imóvel e o aluguel de agora. Com estrelas, mostra o aluguel inicial
+// riscado e, embaixo, o valor atual com as estrelas. Atualiza sozinho enquanto está aberto.
+let propPopK = -1;
+function renderPropPop() {
+  const el = $('#propPop'), q = players[propPopK], li = $('#players') && $('#players').children[propPopK];
+  if (!el) return;
+  if (!q || !li || $('#game').style.display !== 'block') { el.hidden = true; propPopK = -1; return; }
+  const rows = owned(q).sort((a, b) => a - b).map(i => {
+    const sp = SPACES[i], st = props[i], base = rentOf(sp, 0), cur = rentOf(sp, st.stars);
+    const rent = st.mort ? '<div class="pp-m">🏦 Hipotecado: não cobra aluguel</div>'
+      : st.stars ? `<div class="pp-r0">Aluguel inicial <s>${fmt(base)}</s></div><div class="pp-r">Com ${'⭐'.repeat(st.stars)} <b>${fmt(cur)}</b></div>`
+      : `<div class="pp-r">Aluguel <b>${fmt(cur)}</b></div>`;
+    return `<div class="pp-it" style="--cc:${CATS[sp.g].color}"><img src="${thumbs[i] || ''}" alt=""><div class="pp-in"><div class="pp-nm">${BIZ_ICO[sp.n] || '🏪'} ${esc(sp.n)}</div>${rent}</div></div>`;
+  });
+  el.innerHTML = `<div class="pp-hd" style="--pc:${q.color}"><i></i><span>Imóveis de ${esc(q.name)}</span><button class="pp-x" aria-label="Fechar">✕</button></div>`
+    + (rows.join('') || '<div class="pp-empty">Ainda não comprou nenhum imóvel.</div>');
+  const r = li.getBoundingClientRect(), g = $('#game').getBoundingClientRect();
+  el.style.left = Math.max(6, Math.min(r.left - g.left, g.width - 296)) + 'px';
+  el.style.top = (r.bottom - g.top + 6) + 'px';
+  el.style.maxHeight = Math.max(140, g.bottom - r.bottom - 18) + 'px';
+  el.hidden = false;
+}
+document.addEventListener('click', e => {
+  const li = e.target.closest && e.target.closest('#players li');
+  if (li) { const k = [...li.parentNode.children].indexOf(li); propPopK = propPopK === k ? -1 : k; renderPropPop(); return; }
+  if (propPopK >= 0 && (!e.target.closest('#propPop') || e.target.closest('.pp-x'))) { propPopK = -1; renderPropPop(); }
+});
 function renderPanel() {  const p = players[turn];
   const mine = isLocal(p) && !p.out && !over;
   $('#turnInfo').textContent = over ? 'Fim de jogo' : mine ? `Sua vez, ${p.name}` : `Vez de ${p.name}${p.cpu ? ' 🤖' : ''}`;
@@ -2878,7 +2926,7 @@ function renderPanel() {  const p = players[turn];
   $('#newBtn').disabled = busy && !over && !net.on;
   $('#myPropsBtn').disabled = !meNow();
   if (!net.on && !busy && !over && !p.cpu) showRollButton(); else if (!busy || over) $('#prompt').innerHTML = '';
-  renderHeld();
+  renderHeld(); renderPropPop();
 }
 function updateClock() {
   if (!startTime || $('#game').style.display !== 'block') return;
@@ -5323,7 +5371,7 @@ function startGame(cfg) {
   gid++;
   show(null); $('#win').style.display = 'none'; stopWinStage();
   $('#log').innerHTML = ''; $('#diceTxt').textContent = ''; $('#prompt').innerHTML = '';
-  roster = cfg.roster;
+  roster = cfg.roster; propPopK = -1;
   makeThumbs(); seedRng(cfg.seed); thiefAt = 3; pensionAt = 2; trickCool = {}; decSeq = 0; decVals.clear(); decWait.clear(); net.pending = null;
   players.forEach(p => scene.remove(p.ch));
   props = {}; SPACES.forEach((s, i) => { if (s.t === 'prop') props[i] = { owner: null, stars: 0, mort: 0 }; });
