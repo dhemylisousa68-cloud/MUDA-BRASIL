@@ -87,6 +87,26 @@
   .how-tab { left: 6.2%; width: 15.8%; border-radius: 2cqw; }
   .how-tab.sel { pointer-events: none; }
   #howOk { border-radius: 3cqw; }
+  /* Configurações: a arte é o fundo; seleção, som, câmera e tela cheia são controles por cima dos desenhados */
+  .cfg-art { font-family: Nunito, "Segoe UI", system-ui, sans-serif; }
+  .cfg-art button, .cfg-art select { position: absolute; margin: 0; font-family: inherit; transform: none; filter: none; }
+  .cf-sel { left: 23.9%; top: 35.3%; width: 23.9%; height: 7.5%; padding: 0 3.4cqw 0 1.4cqw; appearance: none; -webkit-appearance: none; border: .12cqw solid #d3dde6; border-radius: 1cqw; color: #0f2456; font-size: 1.65cqw; font-weight: 700; cursor: pointer;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 9l7 7 7-7' fill='none' stroke='%230b1a33' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 1.1cqw center / 1.7cqw, linear-gradient(#f3f8fe, #e6eff8); box-shadow: inset 0 -.25cqw 0 #d7e1ec, 0 .2cqw .4cqw #0002; }
+  .cf-sel:focus-visible { outline: .2cqw solid #ffcf2e; }
+  .cf-tog { left: 69.6%; top: 35.2%; width: 15.4%; height: 7.6%; padding: 0; border: 0; border-radius: 99cqw; cursor: pointer; color: #fff; font-size: 1.85cqw; font-weight: 800; background: linear-gradient(#45a433, #237d17); box-shadow: inset 0 .25cqw .3cqw #ffffff44, inset 0 -.3cqw .3cqw #0003, 0 .25cqw .4cqw #0003; transition: background .2s; }
+  .cf-tog span { position: absolute; left: 0; right: 36%; top: 50%; transform: translateY(-50%); text-shadow: 0 .12cqw 0 #0004; }
+  .cf-tog i { position: absolute; top: 12%; right: 3.5%; height: 76%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #fff8ea, #ecd6b2); box-shadow: 0 .2cqw .35cqw #0004; transition: right .2s; }
+  .cf-tog.off { background: linear-gradient(#a6a6a6, #7c7c7c); }
+  .cf-tog.off span { left: 36%; right: 0; }
+  .cf-tog.off i { right: 63%; }
+  .cf-seg { position: absolute; left: 23.9%; top: 61.4%; width: 23.9%; height: 7.6%; display: flex; border-radius: 1.1cqw; overflow: hidden; background: linear-gradient(#fbf0df, #f2e3c8); box-shadow: inset 0 -.2cqw 0 #e2d2b4, 0 .2cqw .4cqw #0002; }
+  .cf-seg button { position: static; flex: 1 1 50%; border: 0; border-radius: 0; padding: 0; cursor: pointer; background: transparent; color: #0f2456; font-size: 1.75cqw; font-weight: 800; box-shadow: none; }
+  .cf-seg button:first-child { flex-basis: 56%; }
+  .cf-seg button.sel { color: #fff; background: linear-gradient(#45a433, #237d17); text-shadow: 0 .12cqw 0 #0004; box-shadow: inset 0 .25cqw .3cqw #ffffff44; }
+  .cf-camtx { position: absolute; left: 24%; top: 70.3%; width: 25%; height: 4%; display: flex; align-items: center; background: #f4e6d1; color: #0f2456; font-size: 1.45cqw; font-weight: 700; white-space: nowrap; }
+  .cf-fs { left: 66.1%; top: 61.6%; width: 23.3%; height: 7.8%; display: flex; align-items: center; justify-content: center; gap: 1cqw; padding: 0; border: .3cqw solid #1d6e2b; border-radius: 99cqw; cursor: pointer; color: #0b1a33; font-size: 1.85cqw; font-weight: 800; background: linear-gradient(#fbf3dc, #f3e8cb); box-shadow: 0 .2cqw .4cqw #0002; }
+  .cf-fs svg { width: 2.4cqw; height: 2.4cqw; fill: none; stroke: #0b1a33; stroke-width: 3; stroke-linecap: round; }
+  .cf-tog:hover, .cf-seg button:hover:not(.sel), .cf-fs:hover, .cf-sel:hover { filter: brightness(1.06); }
   .cfg { display: grid; grid-template-columns: auto 1fr; gap: .8rem 1rem; align-items: center; }
   .rrow { display: flex; gap: .5rem; align-items: center; margin: .5rem 0; padding: .45rem .55rem; border-radius: 12px; background: #fffdf6; border: 1px solid #e3d3a8; }
   .rrow input { font: inherit; padding: .4rem .6rem; border-radius: 9px; border: 1px solid #d8c9a3; min-width: 0; flex: 1; }
@@ -592,25 +612,23 @@
   <button class="hot" id="howOk" data-close aria-label="Entendi, vamos jogar"></button>
 </div></div>
 
-<div class="mb-modal" id="mCfg"><div class="mb-box">
-  <button class="x" data-close>✕</button>
-  <h2>Configurações</h2>
-  <div class="cfg">
-    <strong>Duração da partida</strong>
-    <select id="duration">
-      <option value="90" selected>90 minutos (padrão)</option>
-      <option value="60">60 minutos</option>
-      <option value="45">45 minutos</option>
-      <option value="20">20 minutos (rápida)</option>
-    </select>
-    <strong>Som</strong>
-    <select id="cfgSound"><option value="1">Ligado</option><option value="0">Desligado</option></select>
-    <strong>Câmera</strong>
-    <select id="cfgCam"><option value="1">Automática (segue o jogador e os dados)</option><option value="0">Livre (arrastar para girar)</option></select>
-    <strong>Tela</strong>
-    <button class="ghost" id="cfgFs">⛶ Tela cheia</button>
-  </div>
-  <button class="big" data-close>Salvar</button>
+<div class="mb-modal" id="mCfg"><div class="how-art cfg-art">
+  <img src="assets/configuracoes.webp" alt="Configurações">
+  <!-- os controles de verdade ficam por cima dos desenhados, para mostrar o que está escolhido agora -->
+  <select id="duration" class="cf-sel" aria-label="Duração da partida">
+    <option value="90" selected>90 minutos (padrão)</option>
+    <option value="60">60 minutos</option>
+    <option value="45">45 minutos</option>
+    <option value="20">20 minutos (rápida)</option>
+  </select>
+  <select id="cfgSound" hidden><option value="1">Ligado</option><option value="0">Desligado</option></select>
+  <select id="cfgCam" hidden><option value="1">Automática</option><option value="0">Livre</option></select>
+  <button class="cf-tog" id="cfTog" aria-label="Som"><span></span><i></i></button>
+  <div class="cf-seg"><button data-cam="1">Automática</button><button data-cam="0">Livre</button></div>
+  <div class="cf-camtx" id="cfCamTx"></div>
+  <button class="cf-fs" id="cfgFs"><svg viewBox="0 0 24 24"><path d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6"/></svg><span id="cfgFsT">Ativar tela cheia</span></button>
+  <button class="hot" data-close style="left:85.8%;top:8.3%;width:5.3%;height:8.9%" aria-label="Fechar"></button>
+  <button class="hot" data-close style="left:18.1%;top:80.8%;width:63.6%;height:12%" aria-label="Salvar configurações"></button>
 </div></div>
 
 <div class="mb-modal" id="mRoom"><div class="mb-box room">
@@ -5192,7 +5210,16 @@ function howTab(t) {
 }
 document.querySelectorAll('.how-tab').forEach(b => b.onclick = () => howTab(+b.dataset.t));
 $('#btnHow').onclick = () => { howTab(0); openModal('mHow'); HOW.forEach(h => { new Image().src = `assets/como-jogar/${h[0]}.webp`; }); };
-$('#btnCfg').onclick = () => openModal('mCfg');
+// Configurações: som e câmera seguem os seletores escondidos (que o resto do jogo já usa); aqui só se desenha o estado
+function cfgDraw() {
+  const on = $('#cfgSound').value === '1', auto = $('#cfgCam').value === '1';
+  $('#cfTog').classList.toggle('off', !on); $('#cfTog span').textContent = on ? 'Ligado' : 'Desligado'; $('#cfTog').setAttribute('aria-pressed', on);
+  document.querySelectorAll('.cf-seg button').forEach(b => b.classList.toggle('sel', (b.dataset.cam === '1') === auto));
+  $('#cfCamTx').textContent = auto ? 'Acompanha o jogador e os dados.' : 'Arraste para girar a câmera.';
+}
+$('#cfTog').onclick = () => { setMuted($('#cfgSound').value === '1'); cfgDraw(); };
+document.querySelectorAll('.cf-seg button').forEach(b => b.onclick = () => { setFollow(b.dataset.cam === '1'); cfgDraw(); });
+$('#btnCfg').onclick = () => { cfgDraw(); openModal('mCfg'); };
 $('#btnBack').onclick = () => show('cover');
 // ---------- menu de escolha de personagens: o escolhido gira em 3D no pedestal ----------
 // O 3D do menu só existe enquanto a tela está aberta (o Chrome limita quantos 3D podem ficar abertos).
@@ -5433,7 +5460,7 @@ function toggleFs() {
   if (fsOn()) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
   else { const r = (d.requestFullscreen || d.webkitRequestFullscreen); if (r) Promise.resolve(r.call(d)).catch(() => {}); }
 }
-const fsSync = () => { const on = fsOn(); $('#fsBtn').innerHTML = `<svg><use href="#${on ? 'iFullX' : 'iFull'}"/></svg>`; $('#fsBtn').title = on ? 'Sair da tela cheia' : 'Tela cheia'; $('#gFs').textContent = on ? '⛶ Sair da tela cheia' : '⛶ Tela cheia'; $('#cfgFs') && ($('#cfgFs').textContent = $('#gFs').textContent); };
+const fsSync = () => { const on = fsOn(); $('#fsBtn').innerHTML = `<svg><use href="#${on ? 'iFullX' : 'iFull'}"/></svg>`; $('#fsBtn').title = on ? 'Sair da tela cheia' : 'Tela cheia'; $('#gFs').textContent = on ? '⛶ Sair da tela cheia' : '⛶ Tela cheia'; $('#cfgFsT') && ($('#cfgFsT').textContent = on ? 'Sair da tela cheia' : 'Ativar tela cheia'); };
 document.addEventListener('fullscreenchange', fsSync); document.addEventListener('webkitfullscreenchange', fsSync);
 $('#fsBtn').onclick = $('#gFs').onclick = toggleFs;
 if ($('#cfgFs')) $('#cfgFs').onclick = toggleFs;
