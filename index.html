@@ -123,7 +123,7 @@
   #react { position: absolute; right: 0; bottom: 0; z-index: 7; width: clamp(230px, 31vw, 370px); aspect-ratio: 4 / 3; pointer-events: none; opacity: 0; transform: translateY(16px) scale(.85); transition: opacity .25s, transform .3s cubic-bezier(.3, 1.5, .5, 1); }
   #react.show { opacity: 1; transform: none; }
   #react b { position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); white-space: nowrap; font: 900 .85rem Nunito, "Segoe UI", system-ui, sans-serif; color: #fff; padding: .15rem .7rem; border-radius: 99px; background: var(--rc, #1d7a3a); box-shadow: 0 2px 0 #0004; }
-  #duel { position: absolute; right: 0; bottom: 0; z-index: 7; width: clamp(280px, calc(50vw - 222px), 620px);   /* sem ficar atrás do painel da vez */ aspect-ratio: 1.55 / 1; pointer-events: none; opacity: 0; transform: translateY(16px) scale(.85); transition: opacity .25s, transform .3s cubic-bezier(.3, 1.5, .5, 1); }
+  #duel { position: absolute; right: 0; bottom: 0; z-index: 7; width: clamp(250px, calc(50vw - 222px), 520px);   /* sem ficar atrás do painel da vez */ aspect-ratio: 1.75 / 1; pointer-events: none; opacity: 0; transform: translateY(16px) scale(.85); transition: opacity .25s, transform .3s cubic-bezier(.3, 1.5, .5, 1); }
   #duel.show { opacity: 1; transform: none; }
   #duel b { position: absolute; bottom: 8px; transform: translateX(-50%); white-space: nowrap; font: 900 .85rem Nunito, "Segoe UI", system-ui, sans-serif; color: #fff; padding: .15rem .7rem; border-radius: 99px; background: var(--rc, #1d7a3a); box-shadow: 0 2px 0 #0004; }
   #duel b:first-child { left: 25%; } #duel b:last-child { left: 75%; }
@@ -5019,8 +5019,8 @@ function duelTick(dt, t) {
     // a câmera acompanha a cabeça, enquadrando a cabeça, os ombros e parte dos braços
     if (!s.head) s.root.traverse(o => { if (!s.head && o.isBone && /^head$/i.test(o.name)) s.head = o; });
     // sem esqueleto (personagens de bloquinhos e de massinha): pelo tamanho do corpo, uma vez só
-    if (!s.head && !s.box) { const b = new THREE.Box3().setFromObject(s.root); if (!b.isEmpty()) { const hh = b.max.y - b.min.y; s.box = { y: b.max.y - hh * .34, H: hh * .82 }; } }
-    const y = s.head ? s.head.getWorldPosition(du.tmp).y + s.H * .02 : s.box ? s.box.y : s.H * .8, D = s.head || !s.box ? s.H : s.box.H;
+    if (!s.head && !s.box) { const b = new THREE.Box3().setFromObject(s.root); if (!b.isEmpty()) { const hh = b.max.y - b.min.y; s.box = { y: b.max.y - hh * .27, H: hh * .82 }; } }
+    const y = s.head ? s.head.getWorldPosition(du.tmp).y + s.H * .1 : s.box ? s.box.y : s.H * .8, D = s.head || !s.box ? s.H : s.box.H;
     s.cam.position.set(0, y + D * .04, D * 2.6); s.cam.lookAt(0, y, 0);
     s.cam.aspect = w / h; s.cam.updateProjectionMatrix();
     const x = r.left - c.left + w * i;
