@@ -682,6 +682,51 @@
   #prompt .pp { background: #fffaf0; border-color: #e6d6b5; }
   #prompt .pp-tx small { color: #1d7a3a; }
   #hudTurn #myPropsBtn { border: 0; border-radius: 14px; background: linear-gradient(#25407a, #13285a); box-shadow: inset 0 2px 2px #ffffff30, 0 3px 0 #0a1a3a; color: #fff; }
+  /* ---------- Comprar imóveis / Meus imóveis no novo visual ---------- */
+  #mShop .mb-box { border: 5px solid #f0c533; outline: 0; border-radius: 26px; background: linear-gradient(#fbf4e7, #f3e6cc); }
+  .shop-hd { gap: .9rem; padding: .6rem .9rem .6rem 1.1rem; background: linear-gradient(#24984a, #136a2e); border-bottom: 0; box-shadow: inset 0 -4px 0 #0e5424; }
+  .shop-hd .sh-logo { display: grid; line-height: .85; text-align: center; font-weight: 900; font-size: 1.15rem; color: #ffd21f; text-shadow: 0 2px 0 #0b3d1c; }
+  .shop-hd .sh-logo i { font-style: normal; color: #fff; font-size: .95rem; border-bottom: 3px solid #ffd21f; padding-bottom: 1px; }
+  .shop-hd .sh-sep { width: 2px; align-self: stretch; margin: .2rem 0; background: #ffffff40; border-radius: 2px; }
+  .shop-hd h2 { display: flex; align-items: center; gap: .55rem; color: #ffd21f; font-size: 1.6rem; text-shadow: 0 2px 0 #0b3d1c; }
+  .shop-hd h2 .ico { font-size: 1.7rem; text-shadow: none; }
+  .shop-hd .who { background: #0e5424; padding: .2rem .9rem .2rem .25rem; color: #fff; font-size: 1.05rem; box-shadow: inset 0 0 0 2px #ffffff22; }
+  .shop-hd .ava { width: 36px; height: 36px; border: 2px solid #fff; }
+  .shop-hd .x { width: 40px; height: 40px; padding: 0; display: grid; place-items: center; border-radius: 12px; background: #fffaf0; color: #136a2e; font-size: 1.15rem; font-weight: 900; box-shadow: inset 0 -3px 0 #dccaa7, 0 2px 6px #0004; }
+  .shop-body { padding: .8rem 1rem 1rem; }
+  .shop-info { margin-bottom: .6rem; }
+  .shop-info .msg { font-size: 1.25rem; font-weight: 700; color: #13285a; text-align: center; }
+  .shop-info .msg b { font-weight: 900; }
+  .shop-info .bal { background: #fffaf0; border: 2px solid #1d7a3a; color: #13285a; font-weight: 900; padding: .3rem 1rem; }
+  .shop-info .bal b { color: #1d9a3a; }
+  .shop-tabs { justify-content: center; gap: .5rem; }
+  .shop-tabs button { padding: .4rem 1.05rem; font-size: .92rem; font-weight: 800; background: #fffaf0; color: #13285a; border: 0; box-shadow: inset 0 0 0 2px #e6d6b5, 0 2px 0 #dccaa7; }
+  .shop-tabs button.on { background: linear-gradient(#2fae55, #1a7a37); color: #fff; box-shadow: inset 0 -3px 0 #0e5424, 0 2px 4px #0003; }
+  .shop-grid { gap: .7rem; }
+  .pcard { flex-direction: row; align-items: stretch; background: #fffaf0; border: 2px solid #eadbb9; border-radius: 18px; box-shadow: 0 3px 0 #e2d0aa; }
+  .pcard .img { flex: 0 0 45%; aspect-ratio: auto; min-height: 150px; overflow: hidden; background: radial-gradient(ellipse 46% 13% at 50% 84%, #ecdcb9 0 98%, transparent 100%), transparent; }
+  .pcard .img img { object-fit: cover; transform: scale(1.25); transform-origin: 50% 62%; }
+  .pcard .bd { padding: .55rem .6rem .6rem .1rem; gap: .3rem; align-items: center; text-align: center; }
+  .pcard h4 { font-size: 1.08rem; font-weight: 900; color: #13285a; line-height: 1.1; }
+  .pcard .cat { display: inline-block; padding: .08rem .7rem; border-radius: 99px; font-size: .78rem; font-weight: 900; color: #13285a; background: color-mix(in srgb, var(--cc) 22%, #fff); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--cc) 55%, #fff); }
+  .pcard .nums { flex-direction: column; gap: .2rem; width: 100%; font-size: .8rem; color: #13285a; }
+  .pcard .nums > span { display: flex; align-items: center; gap: .3rem; padding: .18rem .45rem; border-radius: 9px; background: #f6ecd8; font-weight: 800; text-align: left !important; }
+  .pcard .nums b { display: inline; color: #1d9a3a; font-size: .86rem; }
+  .pcard .act { margin-top: auto; padding: .42rem .3rem; font-size: .8rem; font-weight: 900; border-radius: 12px; white-space: nowrap; }
+  .pcard .lock { background: #ece3d1; color: #7c7462; box-shadow: inset 0 -2px 0 #d8ccb3; }
+  .pcard.here { border: 3px solid #23a24a; box-shadow: 0 0 0 3px #23a24a33, 0 3px 0 #1a7a37; }
+  .pcard.here .act { background: linear-gradient(#2fae55, #1a7a37); box-shadow: inset 0 -3px 0 #0e5424; }
+  .pcard .here-tag { left: .5rem; top: .5rem; bottom: auto; transform: none; padding: .12rem .65rem; border-radius: 99px; background: linear-gradient(#ffe24d, #f5c000); color: #13285a; font-size: .72rem; box-shadow: inset 0 -2px 0 #c99700, 0 2px 4px #0003; z-index: 1; }
+  .pcard .badge { display: none; }
+  .pcard.mine { border-color: #23a24a; }
+  .shop-empty { grid-column: 1 / -1; display: grid; justify-items: center; gap: .25rem; padding: 1.2rem 0 .4rem; color: #13285a; text-align: center; }
+  .shop-empty .e-ico { font-size: 4.2rem; line-height: 1; filter: drop-shadow(0 6px 6px #0002); }
+  .shop-empty h3 { margin: .3rem 0 0; font-size: 1.35rem; font-weight: 900; }
+  .shop-empty p { margin: 0; font-weight: 600; color: #3c4c6c; }
+  .shop-ft .back { background: linear-gradient(#2fae55, #1a7a37); color: #fff; font-weight: 900; padding: .55rem 1.6rem; border-radius: 14px; box-shadow: inset 0 -3px 0 #0e5424, 0 3px 8px #0003; }
+  #mShop.empty .shop-ft { justify-content: center; }
+  #mShop.empty .shop-ft .pages { display: none; }
+  @media (max-width: 760px) { .shop-hd .sh-logo, .shop-hd .sh-sep { display: none; } .shop-hd h2 { font-size: 1.2rem; } .pcard { flex-direction: column; } .pcard .img { flex: none; aspect-ratio: 2 / 1; min-height: 0; } .pcard .bd { padding: .5rem; } }
 </style>
 <script type="importmap">
 { "imports": {
@@ -893,9 +938,9 @@
 </div></div>
 
 <div class="mb-modal" id="mShop"><div class="mb-box">
-  <div class="shop-hd"><h2>🏪 Comprar imóveis</h2><div class="who" id="shopWho"></div><button class="x" id="shopX">✕</button></div>
+  <div class="shop-hd"><span class="sh-logo">MUDA<i>BRASIL</i></span><span class="sh-sep"></span><h2><span class="ico">🏪</span><span id="shopTitle">Comprar imóveis</span></h2><span class="sh-sep"></span><div class="who" id="shopWho"></div><button class="x" id="shopX">✕</button></div>
   <div class="shop-body">
-    <div class="shop-info"><div class="msg" id="shopMsg"></div><div class="bal">Seu saldo: <b id="shopBal"></b></div></div>
+    <div class="shop-info"><div class="msg" id="shopMsg"></div><div class="bal"><span id="shopBalL">Seu saldo:</span> <b id="shopBal"></b></div></div>
     <div class="shop-tabs" id="shopTabs"></div>
     <div class="shop-grid" id="shopGrid"></div>
     <div class="shop-ft">
@@ -3329,11 +3374,13 @@ function openShop(p, here = -1, price = 0, msg = '') {
   makeThumbs();
   Object.assign(shop, { p, here, price, page: 0, tab: 'all', mineOnly: false });
   if (msg === 'mine') { shop.mineOnly = true; msg = `🏠 Imóveis de <b>${esc(p.name)}</b>`; }
+  $('#shopTitle').textContent = shop.mineOnly ? 'Meus imóveis' : 'Comprar imóveis';
+  $('#shopBalL').textContent = shop.mineOnly ? 'Saldo:' : 'Seu saldo:';
   $('#shopWho').innerHTML = `${avaHTML(p)} ${esc(p.name)}`;
   $('#shopBal').textContent = fmt(p.money);
   $('#shopMsg').innerHTML = msg || (here >= 0 ? `Você caiu na <b>${SPACES[here].n}</b>. Deseja comprar?` : '📋 Consulte os imóveis do tabuleiro.');
   if (here >= 0) shop.page = Math.floor(propList().indexOf(here) / PER_PAGE);
-  $('#shopBack').textContent = '↩ Voltar ao tabuleiro';
+  $('#shopBack').textContent = 'Voltar ao tabuleiro';
   renderShop(); openModal('mShop'); setTimeout(() => document.querySelector('.pcard.here')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 420);
   return new Promise(res => { shop.res = res; });
 }
@@ -3347,19 +3394,21 @@ function renderShop() {
   $('#shopGrid').innerHTML = list.length ? list.map(i => {
     const sp = SPACES[i], st = props[i], o = st.owner != null ? players[st.owner] : null, here = i === shop.here;
     const price = here ? shop.price : sp.price;
-    const act = here ? `<button class="act" data-buy="${i}" ${shop.p.money < price ? 'disabled' : ''}>🛒 Comprar por ${fmt(price)}</button>`
+    const act = here ? `<button class="act" data-buy="${i}" ${shop.p.money < price ? 'disabled' : ''}>Comprar por ${fmt(price)}</button>`
       : o ? `<button class="act lock" disabled>${o === shop.p ? '✅ Seu imóvel' : `Dono: ${esc(o.name)}`} ${'⭐'.repeat(st.stars)}</button>`
-      : `<button class="act lock" disabled>🔒 Visite para comprar</button>`;
+      : `<button class="act lock" disabled>Visite para comprar</button>`;
     return `<div class="pcard ${here ? 'here' : ''} ${o && o === shop.p ? 'mine' : ''}">
       <div class="img">${thumbs[i] ? `<img src="${thumbs[i]}" alt="">` : ''}
-        <span class="badge" style="background:${CATS[sp.g].color}">${CATS[sp.g].n}</span>
-        ${o ? `<span class="owner">${dotHTML(o)}${esc(o.name)}</span>` : ''}
         ${here ? '<span class="here-tag">📍 Você está aqui</span>' : ''}</div>
       <div class="bd"><h4>${sp.n}</h4>
-        <div class="nums"><span>Preço<b>${fmt(price)}${price !== sp.price ? ` <span class="old">${fmt(sp.price)}</span>` : ''}</b></span>
-          <span style="text-align:right">Aluguel<b>${fmt(rentOf(sp, st.stars))}</b></span></div>
+        <span class="cat" style="--cc:${CATS[sp.g].color}">${CATS[sp.g].n}</span>
+        <div class="nums"><span>🪙 Preço: <b>${fmt(price)}${price !== sp.price ? ` <span class="old">${fmt(sp.price)}</span>` : ''}</b></span>
+          <span>🏠 Aluguel: <b>${fmt(rentOf(sp, st.stars))}</b></span></div>
         ${act}</div></div>`;
-  }).join('') : '<p style="grid-column:1/-1;text-align:center;color:var(--muted)">Nenhum imóvel aqui ainda.</p>';
+  }).join('') : shop.mineOnly && shop.tab === 'all'
+    ? '<div class="shop-empty"><span class="e-ico">🪧</span><h3>Seu primeiro imóvel está por vir</h3><p>Pare em um imóvel livre para comprar.</p></div>'
+    : '<div class="shop-empty"><span class="e-ico">🏘️</span><h3>Nenhum imóvel aqui ainda</h3><p>Escolha outra categoria.</p></div>';
+  $('#mShop').classList.toggle('empty', !list.length);
   $('#shopCount').textContent = `Mostrando ${list.length} de ${all.length} imóveis${pages > 1 ? ` · página ${shop.page + 1}/${pages}` : ''}`;
   $('#shopPrev').disabled = shop.page === 0; $('#shopNext').disabled = shop.page >= pages - 1;
 }
