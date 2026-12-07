@@ -171,7 +171,7 @@
   .room-scr .rcard .badge.net { color: #fff; background: #1565c0; box-shadow: none; }
   .room-scr .rcard .badge.hum { color: #fff; background: #8e44ad; box-shadow: none; }
   .room-scr .rcard .rm { right: .6cqw; top: .6cqw; width: 2.4cqw; height: 2.4cqw; font-size: 1.2cqw; font-weight: 900; border: 0; color: #13285a; background: #fffaf0; box-shadow: 0 .15cqw .4cqw #0003; }
-  .room-scr .rcard .fig { flex: 1; min-height: 0; height: auto; width: 100%; }
+  .room-scr .rcard .fig { flex: none; height: 13.6cqw; width: 100%; }   /* mesma altura em todos os cartões: o personagem fica do mesmo tamanho */
   .room-scr .rcard .nm { min-height: 0; font-size: 1.9cqw; color: #13285a; }
   .room-scr .rcard .nm i { display: none; }
   .room-scr .rcard .ch { margin: 0; font-size: 1.3cqw; font-weight: 700; color: #3b4f6e; }
@@ -2715,8 +2715,10 @@ function glbThumbs(pc) {
   const ped = new THREE.Group(); sc.add(ped);
   cyl(.78, .84, .2, '#d9a520', 28, 0, .1, 0, ped); cyl(.84, .84, .04, '#f4cf55', 28, 0, .2, 0, ped); cyl(.7, .7, .05, '#2f8a3e', 28, 0, .23, 0, ped);
   ped.scale.setScalar(CHAR_S); g.position.y = .25 * CHAR_S; g.rotation.y = .28; ped.rotation.y = .28;
-  r.setSize(340, 620); cam.aspect = 340 / 620; cam.fov = 26; cam.updateProjectionMatrix();
-  pedFit(cam, g, 1.04);
+  // mesma distância de todos (mesmo tamanho na foto); quem é mais largo (a Lumiy, com as orelhas abertas) ganha uma foto mais larga
+  const fw = Math.max(340, Math.ceil(620 * pedHalfW(g, 1.06) / (Math.tan(THREE.MathUtils.degToRad(13)) * 7.6)));
+  r.setSize(fw, 620); cam.aspect = fw / 620; cam.fov = 26; cam.updateProjectionMatrix();
+  cam.position.set(0, 1.15, 0).addScaledVector(new THREE.Vector3(.05, .16, 1).normalize(), 7.6); cam.lookAt(0, 1.15, 0);
   r.render(sc, cam); fulls[k] = r.domElement.toDataURL('image/png');
   glbEnv.delete(r); r.dispose(); r.forceContextLoss();
   fillPicks(); if (players.length) renderPanel();
@@ -4866,9 +4868,13 @@ function addPedestal(parent) {
 }
 // câmera do pedestal: longe o bastante para o pedestal caber inteiro; quem é mais largo (como a Lumiy,
 // com as orelhas abertas) faz a câmera se afastar só o necessário para caber na largura da imagem
-function pedFit(cam, g, margin) {
+// metade da largura do personagem (maior lado a partir do centro), com folga
+function pedHalfW(g, margin) {
   g.updateMatrixWorld(true); const bx = new THREE.Box3(); g.traverse(o => { if (o.isSkinnedMesh) { o.computeBoundingBox(); bx.union(o.boundingBox.clone().applyMatrix4(o.matrixWorld)); } else if (o.isMesh && o.visible && o.parent !== g) bx.expandByObject(o); });
-  const halfW = Math.max(Math.abs(bx.min.x), Math.abs(bx.max.x)) * margin, tanH = Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)) * cam.aspect;
+  return Math.max(Math.abs(bx.min.x), Math.abs(bx.max.x)) * margin;
+}
+function pedFit(cam, g, margin) {
+  const halfW = pedHalfW(g, margin), tanH = Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)) * cam.aspect;
   const dist = Math.max(7.6, halfW / tanH);
   cam.position.set(0, 1.15, 0).addScaledVector(new THREE.Vector3(.05, .16, 1).normalize(), dist); cam.lookAt(0, 1.15, 0);
 }
