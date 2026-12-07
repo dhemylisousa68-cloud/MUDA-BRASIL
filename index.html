@@ -882,7 +882,7 @@ const PIECES = [
     glbAngry: 'assets/foxlin-raiva.glb' },   // pegadinha: quando perde para um adversário, faz a raiva no canto da tela
   // Lumiy: modelo 3D com esqueleto (ossos com nomes em português); por enquanto só com a animação de andar
   { color: '#e0559e', name: 'Lumiy', build: 'lumiy', glb: 'assets/lumiy.glb', glbH: 1.8, glbClips: { walk: /andar/i },
-    glbWalkSpeed: .5 },   // a caminhada dela tem dois pulinhos: meia animação por casa, para não pular rápido demais
+    glbWalkSpeed: .3 },   // a caminhada dela tem pulinhos: só um terço da animação por casa, para não pular rápido demais
 ];
 
 const $ = s => document.querySelector(s);
