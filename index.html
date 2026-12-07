@@ -41,6 +41,7 @@
   .screen .blur { position: absolute; inset: -60px; background-size: cover; background-position: center; filter: blur(26px) brightness(.75); }
   .art { position: relative; width: min(100vw, calc(100vh * 16 / 9)); aspect-ratio: 16 / 9; background-size: 100% 100%; box-shadow: 0 0 60px #0009; container-type: inline-size; }
   #cover .blur, #cover .art { background-image: url(assets/capa.webp); }
+  #cover .art { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: max(100vw, calc(100vh * 16 / 9)); box-shadow: none; }   /* a capa cobre a tela inteira (corta um pouco das bordas se a tela for de outro formato) */
   .hot { position: absolute; border: 0; padding: 0; margin: 0; background: transparent; box-shadow: none; cursor: pointer; border-radius: 99cqw; transition: background .15s, box-shadow .15s; }
   .hot:hover:not(:disabled), .hot:focus-visible { background: #ffffff2e; box-shadow: 0 0 0 .25cqw #fffa, 0 0 1.6cqw #ffe27a; transform: none; filter: none; outline: none; }
   .hot:active { background: #00000022; }
