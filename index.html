@@ -874,8 +874,7 @@ const PIECES = [
     glbIdle: 'assets/foxlin-idle.json',
     glbChamp: 'assets/foxlin-campeao.glb',   // no ranking: campeão com troféu (se vencer)
     glbLose: 'assets/foxlin-derrota.glb',   // no ranking: derrota (se perder)
-    glbAngry: 'assets/foxlin-raiva.glb',   // pegadinha: quando perde para um adversário, faz a raiva no canto da tela
-    glbDuelWin: 'assets/foxlin-duelo.glb' },   // pegadinha: quando ganha do adversário, comemora no canto da tela
+    glbAngry: 'assets/foxlin-raiva.glb' },   // pegadinha: quando perde para um adversário, faz a raiva no canto da tela
 ];
 
 const $ = s => document.querySelector(s);
@@ -4961,7 +4960,7 @@ function duelSlot(q, lost) {
     const g = makeChar(pc), u = g.userData; sc.add(g);
     g.children.forEach(c => { if (c !== u.model) c.visible = false; });   // sem o anel do tabuleiro
     g.rotation.y = lost ? -.35 : .35;   // um virado para o outro
-    if (u.glb) { charEmote(g, lost ? 'sad' : 'cheer', lost ? { loop: true } : {}); s.tick = (dt, t) => tickGlb(g, dt, t, 0, false); }
+    if (u.glb) { charEmote(g, lost ? 'sad' : 'cheer', { loop: true }); s.tick = (dt, t) => tickGlb(g, dt, t, 0, false); }   // quem ganhou fica pulando feliz o tempo todo
     else if (u.sprite) s.tick = (dt, t) => tickSprite(g, dt, t, 0, false, s.cam);
     s.root = g;
   };
