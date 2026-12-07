@@ -444,7 +444,6 @@
   #prompt .btns.col button { text-align: left; }
   #banner { position: fixed; left: 50%; top: 14%; transform: translate(-50%, -50%) scale(.6); z-index: 40; padding: .8rem 1.6rem; border-radius: 14px; font-weight: 800; font-size: 1.2rem; background: #fff; box-shadow: 0 10px 30px #0003; opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s; text-align: center; }
   #banner.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-  body:has(#toast.show) #banner { top: calc(66px + 64px + 12px + 1.6rem); }   /* com a faixa verde na tela, o aviso branco aparece logo embaixo dela */
   #win { position: fixed; inset: 0; display: none; place-items: center; z-index: 50; background: #0d2a4540; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
   /* pódio do fim de jogo em 3D: sem quadro branco, por cima do jogo desfocado */
   #podium { position: relative; width: min(500px, 90vw, 120vh); margin: -.6rem auto 1.4rem; }
@@ -627,6 +626,62 @@
   .cm-t.sel::after { content: "✓"; position: absolute; right: -.9cqw; top: -.9cqw; width: 2.4cqw; height: 2.4cqw; display: grid; place-items: center; border-radius: 50%; font-size: 1.4cqw; font-weight: 900; color: #fff; background: #2aa63e; box-shadow: 0 0 0 .2cqw #fff, 0 .2cqw .4cqw #0005; }
   #cmOk { position: absolute; left: 50%; bottom: 2.4%; transform: translateX(-50%); min-width: 40%; height: 11%; padding: 0 3cqw; border-radius: 99cqw; font-size: 2.6cqw; font-weight: 900; white-space: nowrap; background: linear-gradient(#42c94a, #17862a); color: #fff; box-shadow: inset 0 .3cqw .3cqw #ffffff40, 0 .45cqw 0 #0d5a1c, 0 .8cqw 1.8cqw #0008; text-shadow: 0 .18cqw 0 #0005; }
   #cmOk:hover { transform: translateX(-50%) translateY(-.2cqw); }
+  /* ================= visual novo da partida (creme, azul-marinho e verde) ================= */
+  .hud .cream, #hudTop, #hudTR, #players li, #hudTurn, #toast { background: linear-gradient(#fbf4e7, #f1e2c6); border: 3px solid #f0c533; box-shadow: inset 0 -3px 0 #dccaa7, 0 6px 16px #0005; color: #13285a; }
+  /* logo em cima dos cartões */
+  #hudTL .logo { height: auto; justify-content: flex-start; }
+  #hudTL .logo .lstar { display: none; }
+  #hudTL .logo .flagb { width: auto; height: auto; }
+  #hudTL .logo .flagb .fl { display: none; }
+  #hudTL .logo .flagb b { position: static; height: auto; padding: .35rem 1.1rem; border-radius: 99px; border: 3px solid #f0c533; background: linear-gradient(#2fa043, #17652a); color: #ffd21f; font-size: 1.15rem; line-height: 1; text-shadow: 0 2px 0 #0006; box-shadow: 0 4px 10px #0005; }
+  /* barra do topo */
+  #hudTop { padding: .3rem .4rem; border-radius: 99px; gap: .45rem; }
+  #hudTop > div { border: 0; box-shadow: none; text-shadow: none; padding: .28rem 1rem; color: #13285a; background: #fffaf0; box-shadow: inset 0 0 0 2px #e6d6b5; }
+  #hudTop > div:first-child { background: linear-gradient(#ffe24d, #f5c000); box-shadow: inset 0 -2px 0 #c99700; }
+  #hudTop > div:last-child { background: linear-gradient(#2fa043, #17652a); color: #fff; box-shadow: none; }
+  #hudTop > div:last-child #potTxt { color: #ffd21f; }
+  #hudTop svg { width: 22px; height: 22px; }
+  #hudTR { padding: .3rem; border-radius: 16px; gap: .4rem; }
+  #hudTR .gbtn { border: 0; border-radius: 11px; box-shadow: inset 0 2px 2px #ffffff40, 0 3px 0 #0d5a1c; background: linear-gradient(#42c94a, #17862a); }
+  #hudTR .gbtn.end { background: #fffaf0; box-shadow: inset 0 0 0 2px #e6d6b5; }
+  /* cartões dos jogadores */
+  #players li { border-radius: 18px; }
+  #players li.cur { border-color: #3fd25a; box-shadow: inset 0 -3px 0 #dccaa7, 0 0 0 2px #3fd25a, 0 0 16px #3fd25a; }
+  #players .ava { border-radius: 50%; background-color: #2f9a45; box-shadow: 0 0 0 3px #2f9a45, 0 0 0 5px #fff; background-size: 112%; background-position: 50% 30%; }
+  #players .nm { color: #13285a; text-shadow: none; }
+  #players .cash { width: fit-content; padding: .05rem .55rem; border-radius: 99px; color: #1d7a3a; text-shadow: none; background: #fffaf0; box-shadow: inset 0 0 0 2px #2f9a45; }
+  #players .cash svg { display: none; }
+  #players .sub { color: #13285a; }
+  /* faixa verde de aviso (compra etc.) */
+  #toast { border-radius: 14px; padding: .3rem .45rem .3rem .35rem; gap: .45rem; min-width: 0; width: max-content; max-width: min(460px, 92vw); }
+  #toast .laurel { display: none; }
+  #toast .pic { width: 44px; height: 36px; font-size: 1.5rem; border-right: 2px solid #e6d6b5; padding-right: .4rem; box-sizing: content-box; }
+  #toast b { color: #13285a; text-shadow: none; font-size: .92rem; line-height: 1.15; }
+  #toast span.s { display: inline-block; margin-top: .15rem; padding: .05rem .55rem; border-radius: 99px; font-size: .74rem; font-style: normal; color: #1d7a3a; background: #dff0d8; }
+  #toast span.s:empty { display: none; }
+  #toast .xb { width: 24px; height: 24px; border-radius: 8px; border: 0; color: #1d7a3a; background: #fffaf0; box-shadow: inset 0 0 0 2px #e6d6b5, 0 2px 4px #0003; font-size: .8rem; }
+  /* aviso branco (Dupla! etc.) */
+  #banner { display: flex; align-items: center; gap: .5rem; padding: .35rem .9rem; border-radius: 14px; background: linear-gradient(#fbf4e7, #f1e2c6); border: 3px solid #f0c533; box-shadow: inset 0 -3px 0 #dccaa7, 0 8px 22px #0005; font-family: Nunito, "Segoe UI", system-ui, sans-serif; font-weight: 900; font-size: 1rem; color: #13285a !important; white-space: nowrap; }
+  #banner .bn-dice { font-size: 1.4rem; line-height: 1; }
+  #banner .bn-big { font-size: 1.25rem; }
+  #banner .bn-pill { padding: .15rem .7rem; border-radius: 99px; font-size: .82rem; background: linear-gradient(#ffe24d, #f5c000); box-shadow: inset 0 -2px 0 #c99700; }
+  /* cartão da pegadinha */
+  #trickCard { border-radius: 22px; border: 4px solid #f0c533; background: linear-gradient(#fbf4e7, #f1e2c6); box-shadow: inset 0 -3px 0 #dccaa7, 0 14px 40px #0008; }
+  #trickCard .tc-cat { font-family: Nunito, "Segoe UI", system-ui, sans-serif; }
+  #trickCard .tc-ico { width: 96px; height: 96px; margin: 14px auto 4px; display: grid; place-items: center; border-radius: 50%; background: #2f9a45; box-shadow: 0 0 0 4px #fff, 0 4px 10px #0004; font-size: 52px; }
+  #trickCard .tc-t, #trickCard .tc-d { font-family: Nunito, "Segoe UI", system-ui, sans-serif; color: #13285a; }
+  /* faixa da vez (embaixo) */
+  #hudTurn { border-radius: 20px; padding: .45rem .6rem .55rem; }
+  #hudTurn .laurel { color: #e2b23c; }
+  #turnInfo { color: #13285a; text-shadow: none; font-size: 1.25rem; }
+  #turnAva { width: 46px; height: 46px; flex: none; border-radius: 50%; background: #2f9a45 center 30% / 112% no-repeat; box-shadow: 0 0 0 3px #2f9a45, 0 0 0 5px #fff; }
+  #turnAva:not([style*="url"]) { display: none; }
+  #prompt:empty::before { content: attr(data-wait); color: #3b4f6e; text-shadow: none; }
+  #prompt .q, #prompt .pp-tx { color: #13285a; text-shadow: none; }
+  #prompt .q.wait { color: #3b4f6e; }
+  #prompt .pp { background: #fffaf0; border-color: #e6d6b5; }
+  #prompt .pp-tx small { color: #1d7a3a; }
+  #hudTurn #myPropsBtn { border: 0; border-radius: 14px; background: linear-gradient(#25407a, #13285a); box-shadow: inset 0 2px 2px #ffffff30, 0 3px 0 #0a1a3a; color: #fff; }
 </style>
 <script type="importmap">
 { "imports": {
@@ -801,7 +856,7 @@
     <svg class="laurel" style="transform:scaleX(-1)"><use href="#iLaurel"/></svg>
   </div>
   <div class="hud greenp" id="hudTurn">
-    <div class="tt-hd"><svg class="laurel"><use href="#iLaurel"/></svg><span id="turnInfo"></span><svg class="laurel" style="transform:scaleX(-1)"><use href="#iLaurel"/></svg></div>
+    <div class="tt-hd"><i id="turnAva"></i><svg class="laurel"><use href="#iLaurel"/></svg><span id="turnInfo"></span><svg class="laurel" style="transform:scaleX(-1)"><use href="#iLaurel"/></svg></div>
     <div id="diceTxt"></div>
     <div class="tt-row">
       <div id="prompt"></div>
@@ -1335,47 +1390,51 @@ function drawCardBack(g) {
 // contorno simplificado do mapa do Brasil (0 a 1)
 const BR_PTS = [[.30, .04], [.42, .09], [.52, .02], [.60, .10], [.70, .12], [.80, .20], [.95, .27], [1, .36], [.92, .47], [.86, .60], [.80, .70], [.70, .78], [.60, .86], [.52, .98], [.46, .92], [.48, .82], [.40, .72], [.36, .60], [.24, .55], [.14, .50], [.04, .42], [0, .32], [.08, .22], [.18, .20], [.22, .10]];
 function drawCardFront(g, c) {
+  // frente no novo visual: moldura dourada, faixa verde com o logo, cena com o ícone da carta, categoria e título
   const W = CARD_W, H = CARD_H, cat = CARD_CATS[c.cat];
+  const m = /^(\p{Extended_Pictographic}[️‍\p{Extended_Pictographic}\p{Emoji_Modifier}]*)\s*(.*)$/u.exec(c.t);
+  const ico = m ? m[1] : '🃏', title = m ? m[2] : c.t;
   g.clearRect(0, 0, W, H);
-  const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#fffaf0'); bg.addColorStop(1, '#f1d996');
-  g.fillStyle = bg; g.fillRect(0, 0, W, H);
-  g.lineWidth = 14; g.strokeStyle = goldGrad(g, 0, 0, W, H); rr(g, 16, 16, W - 32, H - 32, 30); g.stroke();
-  const lg = g.createLinearGradient(0, 40, 0, 150); lg.addColorStop(0, '#1fae4b'); lg.addColorStop(1, '#0b6b2c');
-  g.fillStyle = lg; rr(g, 40, 40, W - 80, 112, 18); g.fill(); g.lineWidth = 4; g.strokeStyle = '#d4a72c'; g.stroke();
-  cardLogo(g, W / 2, 98, .8);
-  // céu, cidade, mapa e gráfico
-  g.save(); rr(g, 40, 166, W - 80, 266, 16); g.clip();
-  const sky = g.createLinearGradient(0, 166, 0, 432); sky.addColorStop(0, '#9fd8ff'); sky.addColorStop(1, '#fff3cf');
-  g.fillStyle = sky; g.fillRect(40, 166, W - 80, 266);
-  [[44, 80], [80, 130], [118, 96], [150, 160], [190, 118], [226, 176], [266, 104], [300, 150], [338, 122], [372, 168], [408, 92]].forEach(([x, h]) => {
-    g.fillStyle = '#7f95bb'; g.fillRect(x, 432 - h, 34, h);
-    g.fillStyle = '#fff3b0'; for (let yy = 432 - h + 10; yy < 420; yy += 18) for (let xx = x + 6; xx < x + 30; xx += 12) g.fillRect(xx, yy, 6, 9);
+  g.fillStyle = '#f0c533'; rr(g, 0, 0, W, H, 34); g.fill();
+  const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#fdf7ea'); bg.addColorStop(1, '#f3e4c4');
+  g.fillStyle = bg; rr(g, 16, 16, W - 32, H - 32, 24); g.fill();
+  g.lineWidth = 3; g.strokeStyle = '#e2c98f'; rr(g, 16, 16, W - 32, H - 32, 24); g.stroke();
+  // faixa verde com o logo e o friso amarelo
+  const lg = g.createLinearGradient(0, 36, 0, 156); lg.addColorStop(0, '#2a9a4a'); lg.addColorStop(1, '#16722f');
+  g.fillStyle = lg; rr(g, 36, 36, W - 72, 120, 18); g.fill();
+  g.fillStyle = '#ffd21f'; g.fillRect(36, 140, W - 72, 7);
+  g.save(); rr(g, 36, 36, W - 72, 120, 18); g.clip(); g.fillStyle = '#0e5a24'; g.fillRect(36, 147, W - 72, 12); g.restore();
+  cardLogo(g, W / 2, 92, .78);
+  // cena: céu, prédios, arbustos, chão e o ícone da carta bem grande
+  const sx = 36, sy = 170, sw = W - 72, sh = 268;
+  g.save(); rr(g, sx, sy, sw, sh, 16); g.clip();
+  const sky = g.createLinearGradient(0, sy, 0, sy + sh); sky.addColorStop(0, '#a9dcff'); sky.addColorStop(1, '#e9f6ff');
+  g.fillStyle = sky; g.fillRect(sx, sy, sw, sh);
+  g.fillStyle = '#ffffffd0'; [[110, 214, 30], [140, 206, 24], [330, 226, 26], [356, 218, 20]].forEach(([x, y, r]) => { g.beginPath(); g.arc(x, y, r, 0, 6.29); g.fill(); });
+  [[30, 120, '#8fa6c9'], [70, 170, '#7e97c0'], [112, 132, '#9db2d3'], [300, 150, '#8fa6c9'], [342, 196, '#7e97c0'], [392, 136, '#9db2d3']].forEach(([x, h, col]) => {
+    const by = sy + sh - 34;
+    g.fillStyle = col; g.fillRect(x, by - h, 46, h);
+    g.fillStyle = '#ffe9a6'; for (let yy = by - h + 12; yy < by - 10; yy += 20) for (let xx = x + 8; xx < x + 40; xx += 14) g.fillRect(xx, yy, 7, 10);
   });
-  g.beginPath(); BR_PTS.forEach(([x, y], k) => { const X = 104 + x * 250, Y = 178 + y * 232; if (k) g.lineTo(X, Y); else g.moveTo(X, Y); }); g.closePath();
-  g.fillStyle = '#0a9a48'; g.fill(); g.lineJoin = 'round'; g.lineWidth = 7; g.strokeStyle = '#ffdf00'; g.stroke();
-  const gx = 104 + .6 * 250, gy = 178 + .42 * 232;
-  g.beginPath(); g.arc(gx, gy, 34, 0, 6.29); g.fillStyle = '#002776'; g.fill();
-  g.save(); g.beginPath(); g.arc(gx, gy, 34, 0, 6.29); g.clip(); g.strokeStyle = '#ffffff'; g.lineWidth = 5; g.beginPath(); g.arc(gx, gy + 44, 46, -2.4, -.75); g.stroke(); g.restore();
-  [[372, 40], [394, 62], [416, 88]].forEach(([x, h]) => { g.fillStyle = '#ffffffcc'; g.fillRect(x, 300 - h, 18, h); g.fillStyle = '#2e9e4f'; g.fillRect(x + 2, 302 - h, 14, h - 2); });
-  g.strokeStyle = '#e53935'; g.lineWidth = 6; g.lineCap = 'round'; g.beginPath(); g.moveTo(362, 270); g.lineTo(386, 246); g.lineTo(404, 256); g.lineTo(428, 204); g.stroke();
-  g.fillStyle = '#e53935'; g.beginPath(); g.moveTo(436, 186); g.lineTo(434, 216); g.lineTo(414, 204); g.closePath(); g.fill();
+  g.fillStyle = '#5fb85a'; g.fillRect(sx, sy + sh - 34, sw, 34);
+  g.fillStyle = '#3f9a43'; [[60, 24], [96, 30], [132, 20], [340, 22], [378, 30], [418, 24]].forEach(([x, r]) => { g.beginPath(); g.arc(x, sy + sh - 34, r, Math.PI, 0); g.fill(); });
+  const glow = g.createRadialGradient(W / 2, sy + sh / 2 - 6, 10, W / 2, sy + sh / 2 - 6, 120);
+  glow.addColorStop(0, '#ffffffee'); glow.addColorStop(.6, '#fff8dc99'); glow.addColorStop(1, '#fff8dc00');
+  g.fillStyle = glow; g.beginPath(); g.arc(W / 2, sy + sh / 2 - 6, 120, 0, 6.29); g.fill();
+  g.fillStyle = '#00000026'; g.beginPath(); g.ellipse(W / 2, sy + sh - 30, 78, 12, 0, 0, 6.29); g.fill();
+  g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '150px Segoe UI Emoji, Apple Color Emoji, Noto Color Emoji, sans-serif';
+  g.fillStyle = '#000'; g.fillText(ico, W / 2, sy + sh / 2 - 4);
   g.restore();
-  // maleta
-  g.fillStyle = '#6d4c41'; rr(g, 58, 364, 104, 70, 10); g.fill(); g.strokeStyle = '#3e2723'; g.lineWidth = 4; g.stroke();
-  g.lineWidth = 7; g.beginPath(); g.moveTo(92, 364); g.lineTo(92, 350); g.lineTo(128, 350); g.lineTo(128, 364); g.stroke();
-  g.fillStyle = '#d4a72c'; g.fillRect(58, 394, 104, 4); g.fillRect(102, 388, 16, 14);
-  // moedas
-  for (let k = 0; k < 5; k++) {
-    g.fillStyle = '#b8861b'; g.beginPath(); g.ellipse(380, 424 - k * 12, 40, 13, 0, 0, 6.29); g.fill();
-    g.fillStyle = k === 4 ? '#ffd54f' : '#f2c037'; g.beginPath(); g.ellipse(380, 420 - k * 12, 40, 13, 0, 0, 6.29); g.fill();
-  }
-  g.fillStyle = '#b8861b'; g.font = '900 20px Segoe UI, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('R$', 380, 372);
-  // categoria e título
-  g.fillStyle = cat.color; rr(g, 40, 448, W - 80, 46, 12); g.fill();
-  g.fillStyle = '#ffffff'; g.font = '800 24px Segoe UI, sans-serif'; g.fillText(cat.label.toUpperCase(), W / 2, 472);
-  g.fillStyle = '#13265c'; g.font = '800 31px Segoe UI, Segoe UI Emoji, sans-serif';
-  const lines = wrap(g, c.t, W - 100).slice(0, 3);
-  lines.forEach((l, k) => g.fillText(l, W / 2, 562 + (k - (lines.length - 1) / 2) * 40));
+  g.lineWidth = 4; g.strokeStyle = '#e2c98f'; rr(g, sx, sy, sw, sh, 16); g.stroke();
+  // categoria
+  g.fillStyle = cat.color; rr(g, 36, 454, W - 72, 50, 14); g.fill();
+  g.fillStyle = '#00000030'; g.fillRect(50, 498, W - 100, 4);
+  g.fillStyle = '#ffffff'; g.font = '900 26px Nunito, Segoe UI, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillText(cat.label.toUpperCase(), W / 2, 480);
+  // título
+  g.fillStyle = '#13285a'; g.font = '900 34px Nunito, Segoe UI, sans-serif';
+  const lines = wrap(g, title, W - 96).slice(0, 3);
+  lines.forEach((l, k) => g.fillText(l, W / 2, 582 + (k - (lines.length - 1) / 2) * 42));
 }
 const cardBackTex = canvasTex(CARD_W, CARD_H, drawCardBack);
 
@@ -3076,7 +3135,9 @@ function moneyBadges() {
 }
 function renderPanel() {  const p = players[turn];
   const mine = isLocal(p) && !p.out && !over;
-  $('#turnInfo').textContent = over ? 'Fim de jogo' : mine ? `Sua vez, ${p.name}` : `Vez de ${p.name}${p.cpu ? ' 🤖' : ''}`;
+  $('#turnInfo').textContent = over ? 'Fim de jogo' : mine ? `Sua vez, ${p.name}` : `Vez de ${p.name}`;
+  $('#turnAva').style.backgroundImage = !over && avatars[p.piece] ? `url(${avatars[p.piece]})` : '';
+  $('#prompt').dataset.wait = p.cpu ? 'Computador está jogando…' : mine ? 'Aguarde…' : 'Aguardando a jogada…';
   $('#roundTxt').textContent = round;
   $('#potTxt').textContent = fmt(pot);
   $('#players').innerHTML = players.map(q => {
@@ -3117,14 +3178,23 @@ function toast(title, sub = '', pic = '📣') {
   if (String(pic).startsWith('data:')) { el.textContent = ''; el.style.backgroundImage = `url(${pic})`; }
   else { el.textContent = pic; el.style.backgroundImage = ''; }
   $('#toastT').innerHTML = title; $('#toastS').innerHTML = sub;
-  const t = $('#toast'); t.classList.add('show');
-  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 4200);
+  const t = $('#toast'); t.classList.add('show'); placeBanner();
+  clearTimeout(toastT); toastT = setTimeout(() => { t.classList.remove('show'); placeBanner(); }, 4200);
 }
-$('#toastX').onclick = () => { clearTimeout(toastT); $('#toast').classList.remove('show'); };
+// a faixa branca (Dupla! etc.) fica sempre logo embaixo do aviso de compra, sem sobrepor
+function placeBanner() {
+  const t = $('#toast'), b = $('#banner');
+  if (!t.classList.contains('show')) { b.style.top = ''; return; }
+  const low = t.offsetTop > innerHeight / 2;   // em telas menores o aviso fica embaixo: a faixa vai logo acima dele
+  b.style.top = `${low ? t.offsetTop - 10 - b.offsetHeight / 2 : t.offsetTop + t.offsetHeight + 10 + b.offsetHeight / 2}px`;
+}
+$('#toastX').onclick = () => { clearTimeout(toastT); $('#toast').classList.remove('show'); placeBanner(); };
 $('#logBtn').onclick = e => { const f = $('#hudLog').classList.toggle('full'); e.currentTarget.textContent = f ? 'Fechar histórico' : 'Ver histórico'; };
 let bannerT;
 function banner(text, color = '#17324d') {
-  const b = $('#banner'); b.textContent = text; b.style.color = color;
+  const b = $('#banner'), d = /^🎲 Dupla! (.*)$/.exec(text);
+  if (d) b.innerHTML = `<span class="bn-dice">🎲</span><span class="bn-big">Dupla!</span><span class="bn-pill">${esc(d[1])}</span>`; else b.textContent = text;
+  b.style.color = color; placeBanner();
   b.classList.add('show'); clearTimeout(bannerT);
   bannerT = setTimeout(() => b.classList.remove('show'), 1500);
 }
@@ -4168,7 +4238,7 @@ async function showCard(p, c, note) {
   $('#cardCat').textContent = 'MUDA BRASIL · ' + cat.label.toUpperCase();
   $('#cardCat').style.background = cat.color;
   $('#cardWho').innerHTML = `${avatars[p.piece] ? `<img src="${avatars[p.piece]}" alt="">` : dotHTML(p)} ${esc(p.name)} tirou uma carta`;
-  $('#cardTitle').textContent = c.t; $('#cardText').textContent = c.d; $('#cardNote').textContent = note || '';
+  $('#cardTitle').textContent = c.t.replace(/^\p{Extended_Pictographic}[️‍\p{Extended_Pictographic}\p{Emoji_Modifier}]*\s*/u, ''); $('#cardText').textContent = c.d; $('#cardNote').textContent = note || '';
   const vertical = innerWidth < 760 || innerWidth < innerHeight * .9;
   cardPanel.classList.remove('show'); cardPanel.classList.toggle('v', vertical);
   cardStage.style.display = 'block'; cardResize(); cardActive = true; cardIdle = false;
