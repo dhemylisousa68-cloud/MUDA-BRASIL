@@ -789,7 +789,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 window.__mbOK = true;
 
 // ================== REGRAS ==================
-const MAX_PLAYERS = 6;   // até 6 por partida (são 9 personagens para escolher)
+const MAX_PLAYERS = 6;   // até 6 por partida (são 10 personagens para escolher)
 const START_MONEY = 5000, PASS_BONUS = 800, RECOVERY_MONEY = 800;
 const STAR_BONUS = .5, STAR_COST = .4, MAX_STARS = 3;
 const STAR_MIN_PROPS = 4, STAR_MIN_CASH = 10000;   // comprar estrela: só com 4 imóveis e pelo menos R$ 10.000 na conta (por estrela)
@@ -880,6 +880,8 @@ const PIECES = [
     glbChamp: 'assets/foxlin-campeao.glb',   // no ranking: campeão com troféu (se vencer)
     glbLose: 'assets/foxlin-derrota.glb',   // no ranking: derrota (se perder)
     glbAngry: 'assets/foxlin-raiva.glb' },   // pegadinha: quando perde para um adversário, faz a raiva no canto da tela
+  // Lumiy: modelo 3D com esqueleto (ossos com nomes em português); por enquanto só com a animação de andar
+  { color: '#e0559e', name: 'Lumiy', build: 'lumiy', glb: 'assets/lumiy.glb', glbH: 1.8, glbClips: { walk: /andar/i } },
 ];
 
 const $ = s => document.querySelector(s);
@@ -2528,7 +2530,7 @@ function loadGlb(src) {
       c.idleT = 0; c.idleClip = c.clips.cheer || walk;
       if (walk && !c.clips.cheer) {
         const tmp = SkeletonUtils.clone(gltf.scene), mx = new THREE.AnimationMixer(tmp), act = mx.clipAction(walk); act.play();
-        let lf, rf; tmp.traverse(o => { if (/left_?foot$/i.test(o.name)) lf = o; if (/right_?foot$/i.test(o.name)) rf = o; });
+        let lf, rf; tmp.traverse(o => { if (/(left_?foot|pé[._]?l)$/i.test(o.name)) lf = o; if (/(right_?foot|pé[._]?r)$/i.test(o.name)) rf = o; });
         if (lf && rf) {
           let best = 1e9; const a = new THREE.Vector3(), b = new THREE.Vector3();
           for (let k = 0; k < 40; k++) {
@@ -4954,7 +4956,7 @@ function reactTick(dt, t) {
   // fecha o quadro quando o gesto (e o que vier emendado) termina
   if (!u.emo && u.emoW < .05 && performance.now() - rx.since > 900) { el.classList.remove('show'); return; }
   // a câmera acompanha a cabeça (nos pulinhos ela sobe), enquadrando dos ombros para cima
-  if (!rx.head) ch.traverse(o => { if (!rx.head && o.isBone && /^head$/i.test(o.name)) rx.head = o; });
+  if (!rx.head) ch.traverse(o => { if (!rx.head && o.isBone && /^(head|cabeça)$/i.test(o.name)) rx.head = o; });
   const H = (PIECES[rx.k].glbH || GLB_H) * CHAR_S;
   const y = rx.head ? rx.head.getWorldPosition(rx.tgt).y + H * .18 : H * .8;
   rx.cam.position.set(0, y + H * .04, H * 2.4); rx.cam.lookAt(0, y, 0);   // longe o bastante para as orelhas caberem
@@ -5040,7 +5042,7 @@ function duelTick(dt, t) {
   du.slots.forEach((s, i) => {
     if (s.tick) s.tick(dt, t);
     // a câmera acompanha a cabeça, enquadrando a cabeça e os ombros
-    if (!s.head) s.root.traverse(o => { if (!s.head && o.isBone && /^head$/i.test(o.name)) s.head = o; });
+    if (!s.head) s.root.traverse(o => { if (!s.head && o.isBone && /^(head|cabeça)$/i.test(o.name)) s.head = o; });
     // sem esqueleto (personagens de bloquinhos e de massinha): pelo tamanho do corpo, uma vez só
     if (!s.head && !s.box) { const b = new THREE.Box3().setFromObject(s.root); if (!b.isEmpty()) { const hh = b.max.y - b.min.y; s.box = { y: b.max.y - hh * .21, H: hh * .8 }; } }
     const y = s.head ? s.head.getWorldPosition(du.tmp).y + s.H * .17 : s.box ? s.box.y : s.H * .8, D = s.head || !s.box ? s.H : s.box.H;
@@ -5195,6 +5197,7 @@ const CHAR_INFO = [
   ['Gato pirata', 'Pirata de massinha, caçador de tesouros e de bons aluguéis.'],
   ['Urso Noel', 'Papai Noel de massinha: distribui sorrisos, mas cobra o aluguel em dia.'],
   ['Raposa feiticeira', 'De massinha e cheia de magia: com um toque de varinha, transforma terreno em tesouro.'],
+  ['Fofura mágica', 'Fofura de massinha com brilho próprio: onde passa, o bairro valoriza.'],
 ];
 var cmReady = false;   // var: pode ser lida antes desta linha (os cartões ficam prontos a qualquer momento)
 const cm = { on: false, r: null, sc: null, cam: null, chars: {}, ch: null, k: -1, spin: 0, vel: .5, drag: null, pop: 1 };
