@@ -1309,7 +1309,7 @@ let renderer;
 function makeRenderer() {
   const r = new THREE.WebGLRenderer({ antialias: true });
   r.setPixelRatio(Math.min(devicePixelRatio, 1.5));   // menos pesado para a placa de vídeo
-  r.shadowMap.enabled = true;
+  r.shadowMap.enabled = true; r.localClippingEnabled = true;   // corta a ponta dos prédios 3D que entraria na casa do tabuleiro
   r.shadowMap.type = THREE.PCFSoftShadowMap;
   r.outputColorSpace = THREE.SRGBColorSpace;
   stage.appendChild(r.domElement);
@@ -2385,19 +2385,25 @@ function boardMat(text, color, gold) {
   }));
   return new THREE.MeshStandardMaterial({ map, emissiveMap: map, emissive: '#ffffff', emissiveIntensity: .35 });
 }
-function evolveDeco(g, i, lvl, bb, s, top, color, tk) {
+// foot: medidas do prédio 3D próprio ({ hw, hd, cz }: meia largura, meia profundidade e meio no eixo z); sem foot, o prédio feito no código
+// Tudo fica num grupo próprio, para ser refeito em volta do prédio 3D quando ele carrega
+function evolveDeco(g0, i, lvl, bb, s, top, color, tk0, foot = null) {
+  const g = new THREE.Group(); g0.add(g); g0.userData.deco = g;
+  const tk = []; tk0.push(t => { if (g.parent) tk.forEach(f => f(t)); });
   if (lvl < 1) return null;
   const sp = SPACES[i];
   // ★ dois postes de luz na frente e jardineiras atrás
-  [-1.2, 1.2].forEach(x => {
-    cyl(.03, .04, 1, lvl >= 3 ? goldMat : '#37474f', 6, x, .5, 1.2, g);
+  // (com prédio 3D, os postes ficam do lado de fora, nas quinas da frente, e as jardineiras saem: o modelo já tem as dele)
+  const lx = foot ? foot.hw + .3 : 1.2, lz = foot ? Math.min(foot.cz + foot.hd * .55, 1.3) : 1.2;
+  [-lx, lx].forEach(x => {
+    cyl(.03, .04, 1, lvl >= 3 ? goldMat : '#37474f', 6, x, .5, lz, g);
     const lamp = new THREE.Mesh(new THREE.IcosahedronGeometry(.09, 1), bizLampMat);
-    lamp.position.set(x, 1.04, 1.2); g.add(lamp);
+    lamp.position.set(x, 1.04, lz); g.add(lamp);
   });
-  [-1.15, -.65].forEach(x => { box(.36, .2, .22, '#8d6e63', x, .1, -1.32, g); const b = new THREE.Mesh(new THREE.IcosahedronGeometry(.17, 0), mat('#43a047')); b.position.set(x, .3, -1.32); b.castShadow = true; g.add(b); });
+  if (!foot) [-1.15, -.65].forEach(x => { box(.36, .2, .22, '#8d6e63', x, .1, -1.32, g); const b = new THREE.Mesh(new THREE.IcosahedronGeometry(.17, 0), mat('#43a047')); b.position.set(x, .3, -1.32); b.castShadow = true; g.add(b); });
   if (lvl < 2) return null;
   // ★★ letreiro luminoso com a marca, atrás do telhado, com a moldura acendendo na cor do dono
-  const bz = Math.max(-1.3, bb.min.z * s - .12), by = top + .2;
+  const bz = foot ? foot.cz - foot.hd - .15 : Math.max(-1.3, bb.min.z * s - .12), by = top + .2;
   [-.7, .7].forEach(x => box(.05, by + .05, .05, '#455a64', x, (by + .05) / 2, bz, g));
   const board = box(1.7, .52, .06, boardMat(sp.brand || sp.n, color, lvl >= 3), 0, by + .3, bz, g);
   const neon = new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 1 });
@@ -2405,12 +2411,16 @@ function evolveDeco(g, i, lvl, bb, s, top, color, tk) {
   tk.push(t => { const f = 1 + nightK * .9 + stormK * .3; neon.emissiveIntensity = (.7 + Math.sin(t * 4 + i) * .5) * f; board.material.emissiveIntensity = (.3 + Math.sin(t * 2 + i) * .08) * f; });   // acendem mais à noite
   if (lvl < 3) return { y: by + .95, z: bz + .06 };
   // ★★★ luxo: tapete vermelho com cordões dourados, holofotes girando e brilhos dourados em volta
-  box(.6, .02, .9, '#c62828', 0, .07, 1.05, g).castShadow = false;
-  [-.42, .42].forEach(x => [.75, 1.35].forEach(z => { cyl(.025, .03, .36, goldMat, 6, x, .18, z, g); const k = new THREE.Mesh(new THREE.SphereGeometry(.045, 8, 6), goldMat); k.position.set(x, .38, z); g.add(k); }));
-  [-.42, .42].forEach(x => { const r = cyl(.012, .012, .6, '#b71c1c', 4, x, .33, 1.05, g); r.rotation.x = Math.PI / 2; });
+  if (!foot) {   // o prédio 3D já vem com tapete e cordões
+    box(.6, .02, .9, '#c62828', 0, .07, 1.05, g).castShadow = false;
+    [-.42, .42].forEach(x => [.75, 1.35].forEach(z => { cyl(.025, .03, .36, goldMat, 6, x, .18, z, g); const k = new THREE.Mesh(new THREE.SphereGeometry(.045, 8, 6), goldMat); k.position.set(x, .38, z); g.add(k); }));
+    [-.42, .42].forEach(x => { const r = cyl(.012, .012, .6, '#b71c1c', 4, x, .33, 1.05, g); r.rotation.x = Math.PI / 2; });
+  }
   const beamMat = new THREE.MeshBasicMaterial({ color: '#fff3c4', transparent: true, opacity: .22, depthWrite: false, side: THREE.DoubleSide });
-  const beams = [-1.1, 1.1].map((x, k) => {
-    const piv = new THREE.Group(); piv.position.set(x, .12, -1.05 + k * .15); g.add(piv);
+  // holofotes nas laterais, do lado de fora do prédio; os brilhos dourados giram em volta dele
+  const bx = foot ? foot.hw + .4 : 1.1, sr = foot ? Math.max(foot.hw, foot.hd) + .5 : 1.25, sz0 = foot ? foot.cz : -.2;
+  const beams = [-bx, bx].map((x, k) => {
+    const piv = new THREE.Group(); piv.position.set(x, .12, foot ? foot.cz + (k - .5) * .3 : -1.05 + k * .15); g.add(piv);
     cyl(.1, .12, .14, '#263238', 10, 0, 0, 0, piv);
     const b = new THREE.Mesh(new THREE.ConeGeometry(.35, 3.2, 16, 1, true), beamMat); b.geometry.translate(0, -1.6, 0); b.rotation.x = Math.PI; b.position.y = .05; piv.add(b);
     return piv;
@@ -2419,7 +2429,7 @@ function evolveDeco(g, i, lvl, bb, s, top, color, tk) {
   tk.push(t => {
     beamMat.opacity = .22 * (1 + nightK * 1.4 + stormK * .5);
     beams.forEach((p, k) => { p.rotation.z = Math.sin(t * .9 + k * 2) * .45; p.rotation.x = Math.cos(t * .7 + k) * .25; });
-    sparks.forEach((m, k) => { const a = t * .8 + k / sparks.length * Math.PI * 2; m.position.set(Math.cos(a) * 1.25, .4 + ((t * .35 + k / 8) % 1) * (top + .6), Math.sin(a) * 1.25 - .2); m.rotation.y = t * 3 + k; });
+    sparks.forEach((m, k) => { const a = t * .8 + k / sparks.length * Math.PI * 2; m.position.set(Math.cos(a) * sr, .4 + ((t * .35 + k / 8) % 1) * (top + .6), Math.sin(a) * sr + sz0); m.rotation.y = t * 3 + k; });
   });
   return { y: by + .95, z: bz + .06 };
 }
@@ -2433,7 +2443,7 @@ function fitGLB(src, W = 2.8) {
   m.scale.setScalar(k);
   m.position.set(-(bb.min.x + bb.max.x) / 2 * k, -bb.min.y * k, -(bb.min.z + bb.max.z) / 2 * k - .1);
   m.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
-  return { m, h: sz.y * k };
+  return { m, h: sz.y * k, foot: { hw: sz.x * k / 2, hd: sz.z * k / 2, cz: -.1 } };   // foot: medidas no terreno (o meio fica em z = -0,1)
 }
 function makeBusiness(i, lvl, color) {
   const g = new THREE.Group(), tk = [];
@@ -2449,7 +2459,7 @@ function makeBusiness(i, lvl, color) {
   cyl(.03, .03, 1.6, '#eceff1', 6, 0, .8, 0, fp);
   const flag = box(.5, .3, .02, color, -.26, 1.42, 0, fp);
   tk.push(t => { flag.rotation.y = Math.sin(t * 3 + i) * .35; });
-  const sign = evolveDeco(g, i, lvl, bb, s, h * s, color, tk);   // com letreiro, as estrelas ficam logo acima dele
+  let sign = evolveDeco(g, i, lvl, bb, s, h * s, color, tk);   // com letreiro, as estrelas ficam logo acima dele
   g.userData.tick = tk; g.userData.stars = [];
   const placeStars = top => g.userData.stars.forEach(st => { st.userData.y = sign ? Math.max(sign.y, top + .5) : top + .5; });
   for (let k = 0; k < lvl; k++) {
@@ -2461,8 +2471,21 @@ function makeBusiness(i, lvl, color) {
   // modelo 3D próprio do imóvel, se houver: troca o prédio feito no código assim que carregar
   const [base, ...lvs] = MODELS3D[SPACES[i].n] || [];
   if (base) loadGLB(`${base}-${modelLvl(lvs, lvl)}.glb`).then(src => {
-    const { m, h: gh } = fitGLB(src, GLB_W[Math.min(lvl, 3)]);
+    const { m, h: gh, foot } = fitGLB(src, GLB_W[Math.min(lvl, 3)]);
+    // empurra o prédio para trás até a frente só encostar na casa do tabuleiro
+    const over = foot.cz + foot.hd - (LOT - D / 2);
+    if (over > 0) { m.position.z -= over; foot.cz -= over; }
+    // e, por garantia, corta o que ainda passar dessa borda (a casa fica certinha)
+    const out = outward(i).setY(0).normalize(), edge = lotPos(i).sub(out.clone().multiplyScalar(LOT - D / 2));
+    const cut = new THREE.Plane(out, -out.dot(edge));
+    const clip = mt => { const c = mt.clone(); c.clippingPlanes = [cut]; c.clipShadows = true; return c; };
+    m.traverse(o => { if (o.isMesh) o.material = Array.isArray(o.material) ? o.material.map(clip) : clip(o.material); });
     model.clear(); model.scale.setScalar(1); model.add(m);
+    // postes, letreiro, holofotes e brilhos refeitos em volta do prédio 3D (do lado de fora dele)
+    if (g.userData.deco) g.remove(g.userData.deco);
+    sign = evolveDeco(g, i, lvl, bb, 1, gh, color, tk, foot);
+    fp.position.set(foot.hw + .3, 0, foot.cz - foot.hd * .5);   // a bandeira também sai de dentro do prédio
+    g.userData.stars.forEach(st => { st.position.z = sign ? sign.z : foot.cz; });
     placeStars(gh);
   }).catch(e => console.warn('modelo 3D', base, lvl, e));
   return g;
