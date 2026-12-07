@@ -220,6 +220,53 @@
   #inaug i { position: absolute; left: 48%; top: 54%; font-size: 2rem; font-style: normal; opacity: 0; filter: drop-shadow(0 2px 2px #0006); }
   #inaug.show i { animation: inaCut 1.9s ease-out both; }
   @keyframes inaCut { 0%, 30% { opacity: 0; transform: translate(60%, -50%) rotate(-90deg) scale(.8); } 55% { opacity: 1; transform: translate(-50%, -50%) rotate(-90deg) scale(1.1); } 66% { transform: translate(-50%, -50%) rotate(-90deg) scale(.85); } 74% { opacity: 1; transform: translate(-50%, -50%) rotate(-90deg) scale(1.15); } 100% { opacity: 0; transform: translate(-50%, -20%) rotate(-90deg) scale(1); } }
+  /* cartão de informação da casa: abre ao clicar numa casa, no canto de cima à direita */
+  #tileCard { position: absolute; right: 14px; top: 104px; z-index: 11; zoom: .85; width: min(268px, calc(100% - 28px)); padding: 9px 10px 10px; border-radius: 16px; background: #fbf3e2; border: 3px solid #eab63a; box-shadow: inset 0 0 0 2px #fff6, 0 10px 26px #0006; color: #13285a; font-family: Nunito, "Segoe UI", system-ui, sans-serif; animation: tcIn .25s cubic-bezier(.3, 1.5, .5, 1); }
+  #tileCard[hidden] { display: none; }
+  @keyframes tcIn { from { opacity: 0; transform: translateY(-10px) scale(.92); } to { opacity: 1; transform: none; } }
+  #tileCard .tc-hd { display: flex; align-items: center; gap: 8px; padding-right: 24px; }
+  #tileCard .tc-ic { flex: none; width: 54px; height: 44px; display: grid; place-items: center; font-size: 30px; }
+  #tileCard .tc-ic img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 3px 3px #0003); }
+  #tileCard h3 { margin: 0; font-size: 1.05rem; font-weight: 900; line-height: 1.05; color: #0f1e45; }
+  #tileCard .tc-br { font-size: .68rem; font-weight: 800; color: #6b5a3a; margin-top: 2px; }
+  #tileCard .tc-sub { margin-top: 1px; font-size: .74rem; font-weight: 900; font-style: italic; color: #2c7a1c; }
+  #tileCard .tc-sub.own { color: #b7561a; }
+  #tileCard .tc-x { position: absolute; right: 7px; top: 7px; width: 24px; height: 24px; padding: 0; border-radius: 50%; border: 0; background: #fff3d6; color: #0f1e45; font-size: .8rem; font-weight: 900; line-height: 1; box-shadow: 0 0 0 2px #e6cf9a, 0 2px 4px #0003; cursor: pointer; }
+  #tileCard .tc-buy { display: flex; align-items: center; margin-top: 7px; padding: 4px 4px; border-top: 2px solid #e2bd5c; border-bottom: 2px solid #e2bd5c; font-weight: 900; }
+  #tileCard .tc-buy span { flex: 1; text-align: center; font-size: .85rem; }
+  #tileCard .tc-buy i { width: 2px; height: 18px; background: #3a8f22; border-radius: 2px; }
+  #tileCard .tc-buy b { flex: 1; text-align: center; font-size: 1.1rem; color: #0f1e45; }
+  #tileCard .tc-rt { display: flex; align-items: center; gap: 7px; margin: 6px 0 6px; font-weight: 900; font-size: .74rem; }
+  #tileCard .tc-rt::before, #tileCard .tc-rt::after { content: ''; flex: 1; height: 3px; border-radius: 2px; background: #3a8f22; }
+  #tileCard .tc-st { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+  #tileCard .tc-st div { border-radius: 8px; overflow: hidden; background: #fffaf0; box-shadow: 0 0 0 2px #ecd08a, 0 2px 3px #0002; text-align: center; font-weight: 900; }
+  #tileCard .tc-st div em { display: block; font-style: normal; padding: 1px 0; background: #2f7d1f; color: #fff; font-size: .68rem; }
+  #tileCard .tc-st div b { display: block; padding: 3px 0; font-size: .74rem; color: #0f1e45; }
+  #tileCard .tc-st div.on { box-shadow: 0 0 0 3px #f5b800, 0 0 12px #ffcf3a; }
+  #tileCard .tc-txt { margin-top: 6px; font-size: .75rem; font-weight: 700; line-height: 1.35; color: #3b3a4a; white-space: pre-line; }
+  #tileCard.trick { border-color: var(--tc); }
+  /* modo edição (?editar): painel à esquerda, acima dos botões de zoom */
+  #editPanel { position: absolute; left: 14px; bottom: 140px; z-index: 11; width: 250px; padding: 10px; border-radius: 16px; background: #fbf3e2; border: 3px solid #eab63a; box-shadow: 0 8px 20px #0005; font: 800 .8rem Nunito, "Segoe UI", system-ui, sans-serif; color: #0f1e45; display: grid; gap: 7px; }
+  #editPanel select { width: 100%; padding: 5px 6px; border-radius: 9px; border: 2px solid #e2bd5c; background: #fffaf0; font: inherit; color: inherit; }
+  #editPanel .ep-lv { display: flex; gap: 4px; }
+  #editPanel button { flex: 1; padding: 5px 0; border-radius: 9px; border: 0; background: #fff3d6; color: #0f1e45; font: inherit; font-size: .74rem; box-shadow: inset 0 -2px 0 #e4cf9e; cursor: pointer; }
+  #editPanel button.on { background: linear-gradient(#ffe24d, #f5c000); box-shadow: inset 0 -2px 0 #c99700; }
+  #editPanel .ep-inf { font-size: .72rem; font-weight: 700; color: #5a4a2a; }
+  #tileCard .tc-desc { margin-top: 2px; font-size: .82rem; font-weight: 800; line-height: 1.25; color: #0f1e45; white-space: pre-line; }
+  #tileCard .tc-dot { flex: none; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; font-size: 24px; background: var(--tc); box-shadow: inset 0 -3px 0 #0003, inset 0 2px 0 #fff5, 0 2px 4px #0003; }
+  #tileCard .tc-kind { font-size: .66rem; font-weight: 900; letter-spacing: .06em; color: #0f1e45; }
+  #tileCard .tc-theme { font-size: .8rem; font-weight: 700; color: #0f1e45; }
+  /* casas especiais e pegadinhas: faixa larga e baixinha, ícone grande, título forte e frase embaixo (modelo de massinha) */
+  #tileCard.wide { width: min(360px, calc(100% - 28px)); padding: 14px 16px; border-radius: 28px; border-width: 4px; box-shadow: inset 0 3px 0 #fffb, inset 0 -4px 0 #e9d6ae, 0 3px 0 #c99a1e, 0 10px 24px #0005; }
+  #tileCard.wide .tc-hd { gap: 14px; padding-right: 30px; min-height: 66px; }
+  #tileCard.wide .tc-ic { width: 66px; height: 62px; font-size: 48px; filter: drop-shadow(0 3px 2px #0003); }
+  #tileCard.wide h3 { font-size: 1.5rem; line-height: 1.05; }
+  #tileCard.wide .tc-desc { margin-top: 3px; font-size: 1rem; font-weight: 700; line-height: 1.2; }
+  #tileCard.wide .tc-dot { width: 64px; height: 64px; font-size: 34px; }
+  #tileCard.wide .tc-kind { font-size: .78rem; letter-spacing: .08em; }
+  #tileCard.wide .tc-theme { margin-top: 2px; font-size: 1.02rem; font-weight: 600; }
+  #tileCard.wide .tc-x { right: 12px; top: 12px; width: 32px; height: 32px; font-size: .95rem; background: #fdf3d8; box-shadow: inset 0 2px 0 #fff, inset 0 -2px 0 #e4cf9e, 0 2px 4px #0003; }
+  @media (max-width: 760px) { #tileCard { top: 150px; } }
   #tip { position: absolute; display: none; pointer-events: none; z-index: 8; background: #fff; color: var(--text); border-radius: 10px; padding: .5rem .7rem; font-size: .8rem; box-shadow: 0 6px 18px #0003; white-space: pre-line; max-width: 240px; }
   .float { position: absolute; z-index: 7; font-weight: 900; pointer-events: none; white-space: nowrap; font-size: 1.15rem; transform: translate(-50%, -50%); text-shadow: 0 2px 0 #fff, 0 0 6px #fff; animation: floatUp 1.5s ease-out forwards; }
   @keyframes floatUp { to { transform: translate(-50%, -260%); opacity: 0; } }
@@ -943,6 +990,7 @@
     <div id="boxFx"></div>
     <div id="stage"></div>
     <div id="tip"></div>
+    <div id="tileCard" hidden></div>
     <div id="react"><b></b></div>
     <div id="duel"><b></b><b></b></div>
     <div id="inaug"><i>✂️</i><b></b></div>
@@ -1231,7 +1279,27 @@ const sfx = {
   samba: () => { for (let k = 0; k < 20; k++) setTimeout(() => { if (k % 2 === 0) beep(k % 4 ? 95 : 65, .18, 'sine', .09); beep(k % 2 ? 1500 : 1900, .035, 'square', .012); if (k % 4 === 3) beep(660 + (k % 8) * 20, .1, 'triangle', .03); }, k * 210); },
   thunder: () => { beep(70, 1.3, 'sawtooth', .05, -30); beep(45, 1.6, 'sine', .08, -10); },
   win: () => [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => beep(f, .25, 'triangle', .06), i * 150)),
+  // 🎀 inauguração: fanfarra quando a loja abre · "tchic-tchic" da tesoura e aplausos quando a fita é cortada
+  fanfare: () => [[392, 0, .14], [523, 140, .14], [659, 280, .14], [784, 420, .5]].forEach(([f, d, l]) => setTimeout(() => { beep(f, l, 'sawtooth', .022); beep(f * 2, l, 'triangle', .02); if (l > .3) { beep(f * 1.25, l, 'sawtooth', .015); beep(f * 1.5, l, 'triangle', .015); } }, d)),
+  snip: () => [0, 130].forEach(d => setTimeout(() => { noise(.05, .12, 3500); beep(2600, .04, 'square', .02, -900); }, d)),
+  cheer: () => {
+    for (let k = 0; k < 34; k++) setTimeout(() => noise(.03 + Math.random() * .03, .05 + Math.random() * .05, 900 + Math.random() * 1500), k * 45 + Math.random() * 40);   // palmas
+    [0, 220].forEach(d => setTimeout(() => beep(700, .35, 'square', .02, 500), 150 + d));   // cornetinhas de festa
+    setTimeout(() => sfx.star(), 500);
+  },
 };
+// chiado curto (tesoura, palmas)
+function noise(dur = .05, vol = .08, hp = 1000) {
+  if (muted) return;
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    const n = Math.ceil(actx.sampleRate * dur), buf = actx.createBuffer(1, n, actx.sampleRate), d = buf.getChannelData(0);
+    for (let k = 0; k < n; k++) d[k] = (Math.random() * 2 - 1) * (1 - k / n) ** 2;
+    const s = actx.createBufferSource(), f = actx.createBiquadFilter(), g = actx.createGain();
+    s.buffer = buf; f.type = 'highpass'; f.frequency.value = hp; g.gain.value = vol;
+    s.connect(f).connect(g).connect(actx.destination); s.start();
+  } catch (e) {}
+}
 
 // ================== CENA 3D ==================
 const stage = $('#stage');
@@ -1265,11 +1333,14 @@ renderer = makeRenderer();
 const scene = new THREE.Scene();
 scene.background = new THREE.Color('#d8e6f0');
 scene.fog = new THREE.Fog('#d8e6f0', 130, 260);
-const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 400);
+const camera = new THREE.PerspectiveCamera(38, 1, 0.5, 400);
 const CAM_HOME = new THREE.Vector3(0, 52, 60);
 camera.position.copy(CAM_HOME);
 const controls = new OrbitControls(camera, stage);   // no contêiner, para continuar valendo se o renderizador for recriado
-Object.assign(controls, { enableDamping: true, maxPolarAngle: 1.25, minDistance: 10, maxDistance: 120, enablePan: false });
+Object.assign(controls, { enableDamping: true, maxPolarAngle: 1.25, minDistance: 10, maxDistance: 95, enablePan: true, screenSpacePanning: false, panSpeed: 1.2 });
+// botão esquerdo gira a visão; botão direito arrasta a câmera pelo mapa
+controls.mouseButtons = { LEFT: THREE.MOUSE.ROTATE, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.PAN };
+stage.addEventListener('contextmenu', e => e.preventDefault());
 
 const hemi = new THREE.HemisphereLight('#ffffff', '#9fb3c4', 1.6); scene.add(hemi);
 const sun = new THREE.DirectionalLight('#fff3df', 2.4);
@@ -1352,6 +1423,48 @@ const faceIn = i => { const o = outward(i); return Math.atan2(-o.x, -o.z); };
 
 const ground = new THREE.Mesh(new THREE.PlaneGeometry(600, 600), new THREE.ShadowMaterial({ opacity: .18 }));
 ground.rotation.x = -Math.PI / 2; ground.position.y = -0.9; ground.receiveShadow = true; scene.add(ground);
+// 🏞️ paisagem em volta da cidade: um paredão de serras, morros com mata e uma cidade ao longe (desenhado aqui, emenda sem costura)
+// e um campo verde no chão até lá. Escurece à noite junto com o céu (envTick).
+const PANO_R = 175, PANO_H = 62;
+const panoTex = (() => {
+  const W = 4096, H = 1024, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d');
+  const wave = (x, fs) => fs.reduce((a, [f, amp, ph]) => a + amp * Math.sin(x / W * Math.PI * 2 * f + ph), 0);   // f inteiro = sem emenda
+  const ridge = (base, fs, col, top) => {
+    g.beginPath(); g.moveTo(0, H);
+    for (let x = 0; x <= W; x += 8) g.lineTo(x, base - wave(x, fs));
+    g.lineTo(W, H); g.closePath();
+    const gr = g.createLinearGradient(0, base - 220, 0, H); gr.addColorStop(0, top || col); gr.addColorStop(1, col); g.fillStyle = gr; g.fill();
+  };
+  ridge(560, [[3, 120, 0], [7, 60, 1.3], [13, 22, .4], [29, 8, 2]], '#9fb8c8', '#c3d3de');                  // serras distantes, azuladas
+  ridge(640, [[4, 70, 2.1], [9, 40, .7], [17, 16, 3.1], [37, 6, 1]], '#7fa58e', '#9dbcaa');                    // morros
+  // cidade ao longe: prédios baixinhos e claros em alguns trechos
+  let x = 0, k = 0;
+  while (x < W) {
+    const w = 18 + ((k * 37) % 23), h = 30 + ((k * 53) % 90) * (Math.sin(x / W * Math.PI * 6) > -.2 ? 1 : .25);
+    g.fillStyle = ['#b7c6d3', '#a9bccb', '#c2cfd9', '#9fb3c3'][k % 4]; g.fillRect(x, 700 - h, w, h + 80);
+    g.fillStyle = '#ffffff55'; for (let yy = 700 - h + 6; yy < 690; yy += 10) for (let xx = x + 4; xx < x + w - 4; xx += 7) g.fillRect(xx, yy, 3, 4);
+    x += w + 2 + ((k * 13) % 9); k++;
+  }
+  ridge(735, [[5, 26, .3], [11, 18, 2.4], [23, 10, 1.1], [47, 5, 0]], '#4f8a4a', '#6aa35a');                   // mata perto
+  // copas de árvores na linha da mata
+  for (let i = 0; i < 520; i++) {
+    const tx = (i * 7.879 * W / 520 * 1.0) % W, ty = 735 - wave(tx, [[5, 26, .3], [11, 18, 2.4], [23, 10, 1.1], [47, 5, 0]]) + 6, r = 10 + (i * 31 % 14);
+    g.fillStyle = ['#3f7a3c', '#4d8b45', '#5c9a4f', '#376d35'][i % 4];
+    for (const dx of [0, W, -W]) { g.beginPath(); g.arc(tx + dx, ty, r, 0, 6.28); g.fill(); }
+  }
+  g.fillStyle = '#5d9450'; g.fillRect(0, 790, W, H - 790);                                                       // campo
+  // em cima: some aos poucos no céu (o fundo da cena aparece por trás)
+  g.globalCompositeOperation = 'destination-in';
+  const fade = g.createLinearGradient(0, 0, 0, 420); fade.addColorStop(0, '#0000'); fade.addColorStop(1, '#000f');
+  g.fillStyle = fade; g.fillRect(0, 0, W, H);
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.RepeatWrapping; t.repeat.x = 2; t.anisotropy = 4; return t;
+})();
+const panoMat = new THREE.MeshBasicMaterial({ map: panoTex, side: THREE.BackSide, transparent: true, fog: false, depthWrite: false });
+const pano = new THREE.Mesh(new THREE.CylinderGeometry(PANO_R, PANO_R, PANO_H, 96, 1, true), panoMat);
+pano.position.y = PANO_H / 2 - 6; pano.renderOrder = -1; scene.add(pano);
+const fieldMat = new THREE.MeshBasicMaterial({ color: '#5d9450', fog: false });
+const field = new THREE.Mesh(new THREE.CircleGeometry(PANO_R + 2, 96), fieldMat);
+field.rotation.x = -Math.PI / 2; field.position.y = -1.2; scene.add(field);
 function roundRect(hw, hh, r) {
   const s = new THREE.Shape();
   s.moveTo(-hw + r, -hh); s.lineTo(hw - r, -hh); s.absarc(hw - r, -hh + r, r, -Math.PI / 2, 0); s.lineTo(hw, hh - r); s.absarc(hw - r, hh - r, r, 0, Math.PI / 2);
@@ -1363,8 +1476,8 @@ function slab(hw, hh, r, depth, color, top) {
   m.rotation.x = -Math.PI / 2; m.position.y = top - depth; m.receiveShadow = true; scene.add(m); return m;
 }
 const EDGE = LOT + 1.9;   // casas + faixa de terrenos em volta
-slab(BA + EDGE + .3, BB + EDGE + .3, BR + EDGE + .3, .8, '#f2cf00', 0);
-slab(BA + EDGE, BB + EDGE, BR + EDGE, .81, '#0d8a47', .005);
+slab(BA + EDGE + .3, BB + EDGE + .3, BR + EDGE + .3, .76, '#f2cf00', -.04);   // borda amarela um pouco abaixo da grama (sem listras piscando)
+const boardGreen = slab(BA + EDGE, BB + EDGE, BR + EDGE, .81, '#0d8a47', .005);   // chão verde do tabuleiro (ganha a grama da praça 3D)
 
 function wrap(g, text, maxW) {
   const words = text.split(' '), lines = []; let line = '';
@@ -1435,6 +1548,7 @@ SPACES.forEach((sp, i) => {
 });
 
 // praça central: bandeira, logo e calçadas de pedra
+let plazaPlane = null, plazaDecor = [], plazaModel = null;   // praça desenhada e enfeites (somem quando a praça 3D carrega)
 const PLAZA_W = (BA - D / 2 - .6) * 2, PLAZA_H = (BB - D / 2 - .6) * 2, PLAZA_R = Math.max(1, BR - D / 2 - .6);
 {
   const W = 2048, H = Math.round(2048 * PLAZA_H / PLAZA_W);
@@ -1453,7 +1567,7 @@ const PLAZA_W = (BA - D / 2 - .6) * 2, PLAZA_H = (BB - D / 2 - .6) * 2, PLAZA_R 
   const geo = new THREE.ShapeGeometry(roundRect(PLAZA_W / 2, PLAZA_H / 2, PLAZA_R), 16), uv = geo.attributes.uv, ps = geo.attributes.position;
   for (let k = 0; k < uv.count; k++) uv.setXY(k, ps.getX(k) / PLAZA_W + .5, ps.getY(k) / PLAZA_H + .5);
   const plane = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: tex, roughness: .95 }));
-  plane.rotation.x = -Math.PI / 2; plane.position.y = 0.012; plane.receiveShadow = true; scene.add(plane);
+  plane.rotation.x = -Math.PI / 2; plane.position.y = 0.012; plane.receiveShadow = true; scene.add(plane); plazaPlane = plane;
 }
 
 // ---------- decoração ----------
@@ -1494,6 +1608,7 @@ function fountain(x, z) {
 }
 // praça: árvores, bancos, postes, guarda-sóis e dois chafarizes
 {
+  const n0 = scene.children.length;
   const ax = PLAZA_W / 2 - 2.2, az = PLAZA_H / 2 - 2.2;
   for (let k = 0; k <= 8; k++) { const x = -ax + k * ax / 4; if (Math.abs(x) < 2) continue; tree(x, -az, .9 + (k % 3) * .2); tree(x, az, .9 + ((k + 1) % 3) * .2); }
   for (const k of [1, 3]) { tree(-ax, -az + k * az / 2, 1.1); tree(ax, -az + k * az / 2, 1.1); }
@@ -1502,6 +1617,7 @@ function fountain(x, z) {
   umbrella(-ax * .3, az * .72, '#ffca28'); umbrella(ax * .3, -az * .72, '#29b6f6');
   bench(-ax * .78, az * .3 + 3, Math.PI); bench(ax * .78, -az * .3 - 3, 0); bench(-ax * .78, az * .3 - 3, 0); bench(ax * .78, -az * .3 + 3, Math.PI);
   [[-ax, 0], [ax, 0], [-ax * .5, -az * .2], [ax * .5, az * .2], [-3, az * .55], [3, -az * .55]].forEach(([x, z]) => lamp(x, z));
+  plazaDecor = scene.children.slice(n0);
 }
 
 // ---------- arte da carta Muda Brasil (frente e verso) ----------
@@ -2246,10 +2362,16 @@ const BIZ = {
 // ---------- 🌟 evolução dos imóveis (0 a 3 estrelas) ----------
 // cada estrela deixa o prédio maior e mais enfeitado:
 // ★ postes de luz e jardineiras · ★★ letreiro luminoso no telhado com a marca · ★★★ luxo: tapete vermelho, holofotes e brilho dourado
-// Modelos 3D próprios: { 'Livraria': 'assets/predios/livraria' } usa livraria-0.glb … livraria-3.glb (o prédio feito no código aparece até carregar)
-const MODELS3D = {};
+// Modelos 3D próprios: { 'Livraria': ['assets/predios/livraria', 0, 1, 2, 3] } usa livraria-0.glb … livraria-3.glb, só com os níveis que existirem
+// (sem o arquivo de um nível, usa o maior nível pronto abaixo dele; o prédio feito no código aparece até carregar)
+const MODELS3D = {
+  'Salão de beleza': ['assets/predios/beleza-natural', 0, 1, 2],
+};
+const modelLvl = (lvs, want) => Math.max(...lvs.filter(x => x <= want), Math.min(...lvs));
 const bizGlb = {};
 const loadGLB = url => bizGlb[url] || (bizGlb[url] = new Promise((res, rej) => new GLTFLoader().load(url, g => res(g.scene), undefined, rej)));
+// os níveis seguintes já vão carregando em segundo plano, para a troca de nível não mostrar o prédio provisório
+setTimeout(() => Object.values(MODELS3D).forEach(([base, ...lvs]) => lvs.forEach(l => loadGLB(`${base}-${l}.glb`).catch(() => {}))), 6000);
 const goldMat = new THREE.MeshStandardMaterial({ color: '#ffc107', emissive: '#ff8f00', emissiveIntensity: .35, metalness: .7, roughness: .3 });
 const boardTex = {};
 function boardMat(text, color, gold) {
@@ -2305,7 +2427,7 @@ function evolveDeco(g, i, lvl, bb, s, top, color, tk) {
 function fitGLB(src) {
   const m = src.clone(true);
   const bb = new THREE.Box3().setFromObject(m), sz = bb.getSize(new THREE.Vector3());
-  const k = 2.4 / Math.max(sz.x, sz.z, .001);
+  const k = 2.8 / Math.max(sz.x, sz.z, .001);   // ocupa o terreno inteiro (a moldura mede 2,8)
   m.scale.setScalar(k);
   m.position.set(-(bb.min.x + bb.max.x) / 2 * k, -bb.min.y * k, -(bb.min.z + bb.max.z) / 2 * k - .1);
   m.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
@@ -2335,8 +2457,8 @@ function makeBusiness(i, lvl, color) {
   }
   placeStars(h * s);
   // modelo 3D próprio do imóvel, se houver: troca o prédio feito no código assim que carregar
-  const base = MODELS3D[SPACES[i].n];
-  if (base) loadGLB(`${base}-${lvl}.glb`).then(src => {
+  const [base, ...lvs] = MODELS3D[SPACES[i].n] || [];
+  if (base) loadGLB(`${base}-${modelLvl(lvs, lvl)}.glb`).then(src => {
     const { m, h: gh } = fitGLB(src);
     model.clear(); model.scale.setScalar(1); model.add(m);
     placeStars(gh);
@@ -2476,6 +2598,20 @@ const ROAD_Y = -.1;
     leaf.position.set(0, 0, 0);
   });
   [trunks, fronds, fronds2, nuts].forEach(im => { im.castShadow = true; im.frustumCulled = false; scene.add(im); });
+  // 🌴 palmeira 3D (modelo próprio) nos mesmos lugares, cada uma girada e de um tamanho; troca as palmeiras feitas no código
+  loadGLB('assets/cidade/palmeira.glb').then(src => {
+    src.updateMatrixWorld(true); let pm; src.traverse(o => { if (o.isMesh && !pm) pm = o; });
+    const geo = pm.geometry.clone().applyMatrix4(pm.matrixWorld); geo.computeBoundingBox();
+    const bb = geo.boundingBox, k = 4.6 / (bb.max.y - bb.min.y);
+    geo.translate(-(bb.min.x + bb.max.x) / 2, -bb.min.y, -(bb.min.z + bb.max.z) / 2); geo.scale(k, k, k);
+    const im = new THREE.InstancedMesh(geo, pm.material, palms.length), o = new THREE.Object3D();
+    palms.forEach(([x, z], i) => {
+      o.position.set(x, -.04, z); o.rotation.set(0, (i * 1.7) % 6.28, 0); o.scale.setScalar(.9 + ((i * 37) % 10) / 25); o.updateMatrix();
+      im.setMatrixAt(i, o.matrix);
+    });
+    im.castShadow = true; im.receiveShadow = true; im.frustumCulled = false; scene.add(im);
+    [trunks, fronds, fronds2, nuts].forEach(m => m.visible = false);
+  }).catch(e => console.warn('palmeira 3D', e));
   // prédios: uma fileira de frente para a avenida e outra, mais alta, atrás (horizonte da cidade)
   const WALLS = ['#f4e1c1', '#cfe3f3', '#f6c9b0', '#e0e0e0', '#d7ecd2', '#fff1a8', '#f3d1e3', '#c5cae9', '#ffe0b2', '#b2dfdb'];
   let bk = 0; const blds = [];
@@ -2494,19 +2630,130 @@ const ROAD_Y = -.1;
       blds.push({ g, h, op: 1 }); bk++; s += w + gap;
     }
   };
-  rowOf(END + 1.2, 4, 7.5, 2.5, 7, 4, 6, 1.4);
-  rowOf(END + 12, 6, 10, 7, 16, 6, 8, 2.5);
   // prédios entre a câmera e o tabuleiro ficam transparentes, para não esconder o jogo
   blds.forEach(b => b.g.traverse(o => { if (o.material) { o.material = (Array.isArray(o.material) ? o.material : [o.material]).map(m => { const c = m.clone(); c.transparent = true; return c; }); if (o.material.length === 1) o.material = o.material[0]; } }));
   const bv = new THREE.Vector3();
   anims.push(() => blds.forEach(b => {
     bv.set(camera.position.x - b.g.position.x, 0, camera.position.z - b.g.position.z);
-    const near = bv.length() < 16 && camera.position.y < b.h + 14 && Math.hypot(camera.position.x, camera.position.z) > Math.hypot(b.g.position.x, b.g.position.z) - 8;
+    const near = b.near ? b.near() : bv.length() < 16 && camera.position.y < b.h + 14 && Math.hypot(camera.position.x, camera.position.z) > Math.hypot(b.g.position.x, b.g.position.z) - 8;
     const want = near ? .15 : 1;
     if (Math.abs(b.op - want) < .01) return;
     b.op += (want - b.op) * .15;
     b.g.traverse(o => { if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => { m.opacity = b.op; m.depthWrite = b.op > .9; }); });
   }));
+  // 🏙️ quarteirões 3D em volta da avenida: blocos retos nas laterais e blocos curvos nos cantos.
+  // A rua que vem no modelo fica escondida embaixo da calçada de fora; aparecem só os prédios, as árvores e a calçada deles.
+  // sy/sz: altura e profundidade dos blocos retos (o comprimento se ajusta para encher cada lateral) · sc: escala dos blocos curvos
+  // zr/rw: meio e meia largura da rua dentro do bloco reto · crw: meia largura da rua do bloco curvo · roadY: altura da rua no modelo
+  const SKY = { sy: 60, sz: 40, sc: 50, minW: .62, zr: .37, rw: .12, crw: .13, roadY: -.32, curveRoadY: -.335 };   // minW: o bloco não fica mais estreito que isso (× altura)
+  const skyGroup = new THREE.Group(); scene.add(skyGroup);
+  const skyBlocks = [];
+  const placeSky = (reto, curvo) => {
+    skyGroup.clear(); skyBlocks.forEach(b => blds.splice(blds.indexOf(b), 1)); skyBlocks.length = 0;
+    // near: os quarteirões grandes ficam transparentes quando a câmera está atrás deles (n: normal para fora, F: frente, c/L: meio e meio comprimento)
+    const add = (src, sx, sy, sz, x, z, ang, mirror, nx, nz, F, c, L) => {
+      const m = src.clone(true);
+      m.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); o.material.transparent = true; o.castShadow = false; o.receiveShadow = true; } });
+      const g = new THREE.Group(); g.add(m); m.scale.set(mirror ? -sx : sx, sy, sz);
+      g.position.set(x, -.12 - (src === curvo ? SKY.curveRoadY : SKY.roadY) * sy, z); g.rotation.y = ang;   // a rua do modelo fica logo abaixo do chão
+      const near = () => { const px = camera.position.x, pz = camera.position.z; return px * nx + pz * nz > F - 4 && Math.abs(px * nz - pz * nx - c) < L + 12; };
+      skyGroup.add(g); const b = { g, h: .8 * sy, op: 1, near }; blds.push(b); skyBlocks.push(b);
+    };
+    const a = BA - BR, b = BB - BR;
+    // laterais: o bloco reto tem a rua na frente (+z) e os prédios atrás; a calçada dele começa onde termina a calçada de fora
+    [[a, BB, 0, 1], [b, BA, -1, 0], [a, BB, 0, -1], [b, BA, 1, 0]].forEach(([half, dist, nx, nz], side) => {
+      const len = 2 * half, n = Math.max(1, Math.round(len / (1.9 * SKY.sy * .8))), step = len / n;
+      const D = dist + END + (SKY.zr - SKY.rw) * SKY.sz;
+      for (let k = 0; k < n; k++) {
+        const t = -half + (k + .5) * step;   // ao longo da lateral (tangente = normal girada 90°)
+        add(reto, Math.max(step / 1.9, SKY.minW * SKY.sy), SKY.sy, SKY.sz, nx * D + nz * t, nz * D - nx * t, Math.atan2(-nx, -nz), (k + side) % 2 === 1, nx, nz, dist + END, t, Math.max(step, SKY.minW * SKY.sy * 1.9) / 2);
+      }
+    });
+    // cantos: o meio da curva do bloco fica na diagonal de cada canto
+    [[1, 1], [-1, 1], [-1, -1], [1, -1]].forEach(([sx, sz]) => {
+      const nx = sx * Math.SQRT1_2, nz = sz * Math.SQRT1_2, r = BR + END - SKY.crw * SKY.sc;
+      add(curvo, SKY.sc, SKY.sc, SKY.sc, sx * a + nx * r, sz * b + nz * r, Math.atan2(nx, nz) - Math.atan2(-1, -1), false, nx, nz, (sx * a) * nx + (sz * b) * nz + BR + END, (sx * a) * nz - (sz * b) * nx, SKY.sc * .9);
+    });
+  };
+  Promise.all([loadGLB('assets/cidade/bloco-reto.glb'), loadGLB('assets/cidade/bloco-curvo.glb')]).then(([reto, curvo]) => {
+    placeSky(reto, curvo);
+    window.__sky = { SKY, again: () => placeSky(reto, curvo) };   // só para ajustar o encaixe
+  }).catch(e => console.warn('quarteirões 3D', e));
+  // 🌳 praça central em 3D (modelo próprio): troca a praça desenhada e os enfeites assim que carrega.
+  // O modelo mede 1,904 × 1,035 e é esticado para 68,25 × 33,8; a grama dele fica rente ao tabuleiro.
+  // Nos dois chafarizes do modelo sobem jatos de água com gotas e ondinhas na bacia.
+  const PRACA = { sy: 22, grass: -.0805, water: -.049, spout: .085, fontes: [[-.72, .005], [.705, -.07]] };
+  loadGLB('assets/cidade/praca.glb').then(src => {
+    const sx = PLAZA_W / 1.904, sz = PLAZA_H / 1.035, sy = PRACA.sy;
+    const m = src.clone(true);
+    m.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+    m.scale.set(sx, sy, sz); m.position.y = .015 - PRACA.grass * sy; scene.add(m); m.updateMatrixWorld(true); plazaModel = m;
+    // os dados parados no começo saem de cima do letreiro e ficam na grama, abaixo dele
+    if (!diceRolling) dice.forEach((d, k) => { const s = new THREE.Vector3(DIE_X[k] * 1.3, 0, 9 + DIE_Z[k]); for (let n = 0; n < 30 && !flatSpot(s); n++) s.z += .6; d.position.set(s.x, DIE / 2, s.z); });
+    plazaPlane.visible = false; plazaDecor.forEach(o => o.visible = false);
+    // 🌱 a mesma grama da praça no chão do tabuleiro inteiro (entre as casas e os terrenos):
+    // mede a cor da grama do modelo em alguns pontos e desenha uma grama com essa cor (com pintinhas, igual ao modelo)
+    m.updateMatrixWorld(true);
+    const rc = new THREE.Raycaster(), cs = [];
+    const probe = document.createElement('canvas').getContext('2d', { willReadFrequently: true }); probe.canvas.width = probe.canvas.height = 6;
+    [[.3, .35], [-.3, -.3], [.5, .25], [-.45, .3], [.25, -.3]].forEach(([u, v]) => {
+      rc.set(new THREE.Vector3(u * sx, 50, v * sz), new THREE.Vector3(0, -1, 0));
+      const h = rc.intersectObject(m, true)[0], img = h && h.uv && h.object.material.map && h.object.material.map.image;
+      if (!img) return;
+      probe.clearRect(0, 0, 6, 6); probe.drawImage(img, h.uv.x * img.width - 3, h.uv.y * img.height - 3, 6, 6, 0, 0, 6, 6);
+      const d = probe.getImageData(0, 0, 6, 6).data; let r = 0, g = 0, bl = 0;
+      for (let k = 0; k < d.length; k += 4) { r += d[k]; g += d[k + 1]; bl += d[k + 2]; }
+      const n = d.length / 4; if (g / n > r / n && g / n > bl / n) cs.push([r / n, g / n, bl / n]);   // só pontos verdes
+    });
+    if (cs.length) {
+      cs.sort((p, q) => p[1] - q[1]); const [r, g, bl] = cs[cs.length >> 1];   // a cor do meio (mediana)
+      const sh = (k, f) => `rgb(${Math.round(r * f)},${Math.round(g * f)},${Math.round(bl * f)})`;
+      const gt = repTex((c, w) => {
+        c.fillStyle = sh(0, 1); c.fillRect(0, 0, w, w);
+        for (let k = 0; k < 1400; k++) { c.fillStyle = sh(k, .82 + Math.random() * .36); c.fillRect(Math.random() * w, Math.random() * w, 2 + Math.random() * 2, 2 + Math.random() * 2); }
+      }, 256, .25);
+      gt.colorSpace = THREE.SRGBColorSpace;
+      boardGreen.material = new THREE.MeshStandardMaterial({ map: gt, roughness: .95 });
+    }
+    const y0 = m.position.y;
+    // gotinha de água (desenhada, sem imagem)
+    const drop = canvasTex(32, 32, (g) => {
+      const gr = g.createRadialGradient(16, 16, 0, 16, 16, 16);
+      gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.3, 'rgba(180,225,255,.85)'); gr.addColorStop(.8, 'rgba(70,165,245,.3)'); gr.addColorStop(1, 'rgba(0,120,255,0)');
+      g.fillStyle = gr; g.beginPath(); g.arc(16, 16, 16, 0, Math.PI * 2); g.fill();
+    });
+    const dropMat = new THREE.PointsMaterial({ size: .45, map: drop, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, color: '#cbeefd' });
+    const N = 260, G = -12, jets = PRACA.fontes.map(([fx, fz]) => {
+      const c = new THREE.Vector3(fx * sx, y0 + PRACA.spout * sy, fz * sz), basin = y0 + PRACA.water * sy + .05;
+      const pos = new Float32Array(N * 3), vel = [];
+      const shoot = k => {
+        const a = Math.random() * Math.PI * 2, s = .9 + Math.random() * .9;
+        pos[k * 3] = c.x + (Math.random() - .5) * .2; pos[k * 3 + 1] = c.y; pos[k * 3 + 2] = c.z + (Math.random() - .5) * .2;
+        vel[k] = [Math.cos(a) * s, 4.5 + Math.random() * 2, Math.sin(a) * s];
+      };
+      for (let k = 0; k < N; k++) { shoot(k); const t = Math.random() * 1.4; pos[k * 3] += vel[k][0] * t; pos[k * 3 + 1] += vel[k][1] * t + G / 2 * t * t; pos[k * 3 + 2] += vel[k][2] * t; vel[k][1] += G * t; }
+      const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+      const pts = new THREE.Points(geo, dropMat); pts.frustumCulled = false; scene.add(pts);
+      const rings = [0, .5].map(ph => {
+        const r = new THREE.Mesh(new THREE.RingGeometry(.9, 1.2, 32), new THREE.MeshBasicMaterial({ color: '#90d5ff', transparent: true, opacity: .6, side: THREE.DoubleSide, depthWrite: false }));
+        r.rotation.x = -Math.PI / 2; r.position.set(c.x, basin + .02, c.z); scene.add(r); return { r, ph };
+      });
+      return { pos, vel, geo, shoot, basin, rings };
+    });
+    let last = performance.now();
+    anims.push(t => {
+      const now = performance.now(), dt = Math.min(.05, (now - last) / 1000); last = now;
+      jets.forEach(j => {
+        for (let k = 0; k < N; k++) {
+          const v = j.vel[k]; v[1] += G * dt;
+          j.pos[k * 3] += v[0] * dt; j.pos[k * 3 + 1] += v[1] * dt; j.pos[k * 3 + 2] += v[2] * dt;
+          if (j.pos[k * 3 + 1] <= j.basin) j.shoot(k);   // caiu na bacia: sai de novo pelo bico
+        }
+        j.geo.attributes.position.needsUpdate = true;
+        j.rings.forEach(({ r, ph }) => { const u = (t * .45 + ph) % 1; r.scale.setScalar(1 + u * 2); r.material.opacity = .6 * (1 - u); });
+      });
+    });
+  }).catch(e => console.warn('praça 3D', e));
   // carros, táxis e ônibus nas duas mãos da avenida
   const CAR_C = ['#e53935', '#1e88e5', '#43a047', '#fafafa', '#212121', '#8e24aa', '#fb8c00', '#00acc1', '#6d4c41'];
   const traffic = [];
@@ -2631,8 +2878,20 @@ const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a
 let dayShift = 0;   // só para teste (__mb.hora)
 function dayPhase() { return players.length && startTime && !over ? ((elapsedMin() + dayShift) / DAY_MIN) % 1 : .2; }
 function nightOf(ph) { return ph < .5 ? 0 : ph < .62 ? smooth(.5, .62, ph) : ph < .88 ? 1 : 1 - smooth(.88, 1, ph); }
-// 🌧️ chuva ou ☀️ sol forte por alguns segundos
+// 📷 a câmera não sai do retângulo dos prédios: o ponto que ela olha fica dentro da cidade,
+// e a câmera só passa por cima dos prédios quando está alta (visão geral)
+const CITY_X = BA + CITY.END - 2, CITY_Z = BB + CITY.END - 2;
+function keepCamInCity() {
+  const t = controls.target, c = camera.position;
+  const tx = THREE.MathUtils.clamp(t.x, -CITY_X + 6, CITY_X - 6) - t.x, tz = THREE.MathUtils.clamp(t.z, -CITY_Z + 6, CITY_Z - 6) - t.z;
+  if (tx || tz) { t.x += tx; t.z += tz; c.x += tx; c.z += tz; }
+  const extra = THREE.MathUtils.clamp((c.y - 15) * .7, 0, 25);
+  c.x = THREE.MathUtils.clamp(c.x, -CITY_X - extra, CITY_X + extra);
+  c.z = THREE.MathUtils.clamp(c.z, -CITY_Z - extra, CITY_Z + extra);
+}
+// ☀️ sol forte por alguns segundos (a chuva foi retirada do jogo)
 function setWeather(kind, sec = 45) {
+  if (kind === 'rain') return;
   weather.kind = kind; weather.until = performance.now() + sec * 1000;
   weather.next = performance.now() + (4 + Math.random() * 4) * 60000;
   if (kind === 'rain') toast('Começou a chover', 'O céu fechou na cidade', '🌧️');
@@ -2650,7 +2909,7 @@ let wxShown = '';
 function envTick(t, dt) {
   const now = performance.now(), live = players.length && startTime && !over;
   if (live && !weather.next) weather.next = now + (3 + Math.random() * 3) * 60000;
-  if (live && now > weather.next && now > weather.until) setWeather(Math.random() < .55 ? 'rain' : 'sun', 35 + Math.random() * 25);
+  if (live && now > weather.next && now > weather.until) setWeather('sun', 35 + Math.random() * 25);
   const on = live && now < weather.until;
   const ease = Math.min(1, dt * 1.2);
   nightK += (nightOf(dayPhase()) - nightK) * Math.min(1, dt * 2);
@@ -2665,6 +2924,7 @@ function envTick(t, dt) {
   sun.intensity = (2.4 + sunnyK * .6) * (1 - nightK * .82) * (1 - stormK * .8);
   sun.color.copy(SUNC.day).lerp(SUNC.dusk, dusk * .8).lerp(SUNC.moon, nightK);
   glowK = .5 + nightK * 1.4 + stormK * .5;
+  panoMat.color.setScalar(1 - nightK * .78).lerp(skyCol, dusk * .25); fieldMat.color.set('#5d9450').multiplyScalar(1 - nightK * .78);
   nightMats.forEach(m => { m.emissiveIntensity = m.userData.base * (.6 + nightK * 1.8 + stormK * .6); });
   // chuva
   rain.visible = stormK > .02;
@@ -2736,6 +2996,17 @@ const dice = [0, 1, 2].map(k => { const d = box(DIE, DIE, DIE, diceMats, DIE_X[k
 let diceRolling = false, diceSpread = 0;
 // área de dentro do tabuleiro onde os dados podem cair (longe das casas e dos terrenos)
 const DICE_AX = BA - EDGE - 5, DICE_AZ = BB - EDGE - 3;
+// o dado só cai onde a praça 3D é chão plano (grama, caminho ou bandeira): nada de letreiro, chafariz, árvore ou banco embaixo
+const diceRay = new THREE.Raycaster(), DOWN = new THREE.Vector3(0, -1, 0);
+function flatSpot(s) {
+  if (!plazaModel) return true;
+  const r = DIE * .85;
+  return [[0, 0], [r, r], [-r, r], [r, -r], [-r, -r], [r, 0], [-r, 0], [0, r], [0, -r]].every(([dx, dz]) => {
+    diceRay.set(new THREE.Vector3(s.x + dx, 40, s.z + dz), DOWN);
+    const h = diceRay.intersectObject(plazaModel, true)[0];
+    return !h || h.point.y < .25;
+  });
+}
 // n = 1 rola só um dado (cartas de risco) · n = 3 para o ladrão
 // cada dado cai num lugar diferente de dentro do tabuleiro, devagar e quicando, para dar suspense
 async function rollDice(n = 2) {
@@ -2746,7 +3017,7 @@ async function rollDice(n = 2) {
   for (let k = 0; k < n; k++) {
     let s, tries = 0;
     do s = new THREE.Vector3((Math.random() * 2 - 1) * DICE_AX, 0, (Math.random() * 2 - 1) * DICE_AZ);
-    while (tries++ < 40 && spots.some(o => o.distanceTo(s) < DIE * 2.4));
+    while (tries++ < 120 && (spots.some(o => o.distanceTo(s) < DIE * 2.4) || (tries < 110 && !flatSpot(s))));
     spots.push(s);
   }
   DICE_C.set(0, 0, 0); spots.forEach(s => DICE_C.add(s)); DICE_C.multiplyScalar(1 / n);
@@ -3449,6 +3720,7 @@ function updateCell(i, animate = true) {
   const old = [...slot.children], prev = cellSeen[i] || {};
   cellSeen[i] = { owner: st.owner, stars: st.stars };
   if (animate && st.owner != null && (prev.owner !== st.owner || st.stars > (prev.stars || 0))) showcaseLot(i);
+  if (animate && st.owner != null && prev.owner == null) setTimeout(() => grandOpening(i), old.length ? 950 : 600);   // 🎀 loja nova: inauguração
   const show = () => {
     slot.clear(); items.forEach(o => slot.add(o));
     if (!animate) return;
@@ -3474,6 +3746,99 @@ function sparkle(i) {
     m.position.set(c.x + m.userData.v.x * e, .5 + m.userData.v.y * x - 2.2 * x * x, c.z + m.userData.v.z * e);
     m.rotation.y = x * 8 + k; m.scale.setScalar(1.4 * (1 - x) + .01);
   }), easeOut).then(() => ps.forEach(m => scene.remove(m)));
+}
+// 🎀 inauguração quando o imóvel é comprado: faixa com tesoura na frente da loja e 5 bonequinhos pulando de alegria
+const MEEPLE_CORES = ['#ffd124', '#228be6', '#fa5252', '#40c057', '#fd7e14'];
+function fitProp(src, size, byHeight) {
+  const m = src.clone(true), bb = new THREE.Box3().setFromObject(m), sz = bb.getSize(new THREE.Vector3());
+  const k = size / Math.max(byHeight ? sz.y : Math.max(sz.x, sz.z), .001);
+  m.scale.setScalar(k);
+  m.position.set(-(bb.min.x + bb.max.x) / 2 * k, -bb.min.y * k, -(bb.min.z + bb.max.z) / 2 * k);
+  m.traverse(o => { if (o.isMesh) o.castShadow = true; });
+  const w = new THREE.Group(); w.add(m); return w;
+}
+// a faixa é feita de duas metades presas nos postes: no corte, cada metade cai balançando para o seu lado
+const ribbonMat = new THREE.MeshStandardMaterial({ color: '#d50000', roughness: .35, metalness: .1, side: THREE.DoubleSide });
+const CONFETE = ['#ffd124', '#228be6', '#fa5252', '#40c057', '#fd7e14', '#ffffff'];
+async function grandOpening(i) {
+  const lot = bldSlots[i] && bldSlots[i].parent;
+  if (!lot || props[i].owner == null) return;
+  let meepleSrc, scissorsSrc;
+  try { [meepleSrc, scissorsSrc] = await Promise.all([loadGLB('assets/inauguracao/meeple.glb'), loadGLB('assets/inauguracao/tesoura.glb')]); }
+  catch (e) { console.warn('inauguração', e); return; }
+  const g = new THREE.Group(); lot.add(g);
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  sfx.fanfare();
+  // postes dourados e as duas metades da fita vermelha, com o laço no meio
+  const Z = 1.55, PX = .82, RY = .62, stand = new THREE.Group(); stand.position.z = Z; stand.scale.setScalar(.01); g.add(stand);
+  const halves = [-1, 1].map(s => {
+    cyl(.035, .05, RY + .08, goldMat, 8, s * PX, (RY + .08) / 2, 0, stand);
+    cyl(.12, .14, .05, goldMat, 12, s * PX, .025, 0, stand);
+    const top = new THREE.Mesh(new THREE.SphereGeometry(.06, 10, 8), goldMat); top.position.set(s * PX, RY + .1, 0); stand.add(top);
+    const piv = new THREE.Group(); piv.position.set(s * PX, RY, 0); stand.add(piv);
+    const band = box(PX, .11, .015, ribbonMat, -s * PX / 2, 0, 0, piv);
+    band.castShadow = true; return piv;
+  });
+  const bow = new THREE.Group(); bow.position.set(0, RY, .02); stand.add(bow);
+  [-1, 1].forEach(s => { const c = new THREE.Mesh(new THREE.ConeGeometry(.09, .2, 4), ribbonMat); c.rotation.z = s * Math.PI / 2; c.position.x = s * .1; c.scale.z = .35; bow.add(c); });
+  bow.add(new THREE.Mesh(new THREE.SphereGeometry(.05, 10, 8), goldMat));
+  tween(400, e => stand.scale.setScalar(Math.max(.01, e)), easeOutBack);
+  // 5 bonequinhos coloridos pulando cada um no seu ritmo
+  const xs = [-1.05, -.55, 0, .55, 1.05], zs = [1.85, 2.15, 2.25, 2.15, 1.85];
+  const meeples = MEEPLE_CORES.map((c, k) => {
+    const m = fitProp(meepleSrc, .5, true);
+    m.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); o.material.color.set(c); } });
+    m.position.set(xs[k], 0, zs[k]); m.rotation.y = -xs[k] * .35; m.scale.setScalar(.01);
+    m.userData = { ph: Math.random() * Math.PI * 2, sp: 8 + Math.random() * 3, hj: .32 + Math.random() * .18, d: k * 80 };
+    g.add(m); return m;
+  });
+  const t0 = performance.now();
+  let cut = false, done = false;
+  const jump = () => {
+    if (done) return;
+    const t = (performance.now() - t0) / 1000;
+    meeples.forEach(m => {
+      const u = m.userData, a = Math.max(0, t - u.d / 1000);
+      m.scale.setScalar(Math.max(.01, Math.min(1, a * 4)));
+      m.position.y = Math.abs(Math.sin(a * u.sp * .5 + u.ph)) * u.hj * (cut ? 1.4 : 1);
+      m.rotation.z = Math.sin(a * u.sp * .5 + u.ph) * .2;
+    });
+    requestAnimationFrame(jump);
+  };
+  jump();
+  // ✂️ a tesoura dourada chega voando até o meio da fita
+  const sc = new THREE.Group(); sc.add(fitProp(scissorsSrc, .55)); sc.children[0].position.y -= .22;
+  sc.position.set(.9, 1.6, Z + .9); sc.rotation.set(0, 0, .5); sc.scale.setScalar(.01); g.add(sc);
+  await wait(550);
+  const from = sc.position.clone(), to = new THREE.Vector3(0, RY + .02, Z + .1);
+  await tween(500, e => { sc.position.lerpVectors(from, to, e); sc.rotation.z = .5 * (1 - e); sc.scale.setScalar(Math.max(.01, Math.min(1, e * 1.6))); }, easeOut);
+  // tchic-tchic: fecha e abre as lâminas duas vezes
+  sfx.snip();
+  await tween(480, e => { sc.rotation.z = Math.sin(e * Math.PI * 2) * .35; sc.scale.y = 1 - Math.abs(Math.sin(e * Math.PI * 2)) * .15; });
+  // cortou! as metades caem balançando, o laço cai e sobe confete
+  cut = true; sc.scale.setScalar(1);
+  sfx.cheer(); sparkle(i);
+  tween(1100, e => halves.forEach((p, k) => { p.rotation.z = (k ? 1 : -1) * 1.45 * easeOutElastic(e); }));
+  const bowY = bow.position.y;
+  tween(600, e => { bow.position.y = Math.max(.05, bowY - bowY * e * e); bow.rotation.z = e * 2.5; bow.position.z = .02 + e * .35; });
+  const confete = Array.from({ length: 40 }, (_, k) => {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(.06, .1), new THREE.MeshBasicMaterial({ color: CONFETE[k % CONFETE.length], side: THREE.DoubleSide }));
+    m.position.set(0, RY + .05, Z + .1); m.userData.v = new THREE.Vector3((Math.random() - .5) * 2.6, 1.6 + Math.random() * 1.6, (Math.random() - .2) * 1.8);
+    m.userData.r = new THREE.Vector3(Math.random() * 9, Math.random() * 9, Math.random() * 9); g.add(m); return m;
+  });
+  tween(1600, x => confete.forEach(m => {
+    const v = m.userData.v, r = m.userData.r;
+    m.position.set(v.x * x * .9, Math.max(.03, RY + .05 + v.y * x - 3.2 * x * x), Z + .1 + v.z * x * .9);
+    m.rotation.set(r.x * x, r.y * x, r.z * x);
+  }));
+  // a tesoura sobe comemorando e some
+  const sy = sc.position.y;
+  tween(400, e => { sc.position.y = sy + .7 * e; sc.rotation.y = e * Math.PI * 2; }, easeOutBack)
+    .then(() => wait(200)).then(() => tween(300, e => sc.scale.setScalar(Math.max(.001, 1 - e)), easeInBack));
+  // a festa acaba e tudo some
+  await wait(2600);
+  await tween(400, e => g.scale.setScalar(Math.max(.001, 1 - e)), easeInBack);
+  done = true; lot.remove(g);
 }
 function tileInfo(i) {
   const sp = SPACES[i], st = props[i];
@@ -3593,6 +3958,7 @@ function moneyBadges() {
   });
 }
 function renderPanel() {  const p = players[turn];
+  if (tileCardK >= 0) renderTileCard();   // cartão aberto acompanha dono, estrelas e hipoteca
   const mine = isLocal(p) && !p.out && !over;
   $('#turnInfo').textContent = over ? 'Fim de jogo' : mine ? `Sua vez, ${p.name}` : `Vez de ${p.name}`;
   $('#turnAva').style.backgroundImage = !over && avatars[p.piece] ? `url(${avatars[p.piece]})` : '';
@@ -4126,20 +4492,55 @@ function renderWait() {
 }
 
 const ray = new THREE.Raycaster(), mouse = new THREE.Vector2();
-stage.addEventListener('pointermove', e => {
+const tileAt = e => {
   const r = renderer.domElement.getBoundingClientRect();
   mouse.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
   ray.setFromCamera(mouse, camera);
   const hit = ray.intersectObjects([...tileMeshes, ...lotMeshes])[0];
-  const tip = $('#tip');
-  if (hit && players.length) {
-    tip.textContent = tileInfo(hit.object.userData.i);
-    tip.style.display = 'block';
-    tip.style.left = Math.min(e.clientX - r.left + 14, r.width - 250) + 'px';
-    tip.style.top = Math.min(e.clientY - r.top + 14, r.height - 150) + 'px';
-  } else tip.style.display = 'none';
+  return hit ? hit.object.userData.i : -1;
+};
+// 🪧 cartão de informação: só aparece quando se clica numa casa (girar ou arrastar a câmera não abre)
+var tileCardK = -1, downAt = null;   // var: renderPanel pode chamar antes desta linha
+// ícones de massinha das casas especiais e das pegadinhas (recortados das artes dos cartões)
+const ICON_IMG = { Largada: "assets/icones/largada.png", Parque: "assets/icones/parque.png", Correios: "assets/icones/correios.png", Banco: "assets/icones/banco.png", "pegadinha-amarelo": "assets/icones/pegadinha-amarelo.png", "pegadinha-roxo": "assets/icones/pegadinha-roxo.png" };
+function renderTileCard() {
+  const el = $('#tileCard');
+  if (tileCardK < 0 || !players.length || $('#game').style.display !== 'block') { el.hidden = true; tileCardK = -1; return; }
+  const i = tileCardK, sp = SPACES[i], st = props[i];
+  el.classList.toggle('trick', sp.t === 'trick' && !!sp.c); el.classList.toggle('wide', sp.t !== 'prop'); el.style.removeProperty('--tc');
+  if (sp.t === 'trick' && sp.c) {   // pegadinha: cartão estreito na cor da casa
+    const tk = TRICK[sp.c], cor = sp.c.replace(/o$/, 'a');   // amarelo → amarela, roxo → roxa…
+    el.style.setProperty('--tc', tk.cor);
+    el.innerHTML = `<button class="tc-x" aria-label="Fechar">✕</button><div class="tc-hd">${ICON_IMG["pegadinha-" + sp.c] ? `<div class="tc-ic"><img src="${ICON_IMG["pegadinha-" + sp.c]}" alt=""></div>` : `<div class="tc-dot">${tk.ico}</div>`}<div><div class="tc-kind">PEGADINHA</div><h3>Casa ${cor}</h3><div class="tc-theme">${tk.nome}</div></div></div>`;
+    el.hidden = false; return;
+  }
+  const img = thumbsSq[i] || thumbs[i];
+  const ic = img || ICON_IMG[sp.n] ? `<img src="${img || ICON_IMG[sp.n]}" alt="">` : (sp.n === 'Parque' ? '🌳' : sp.ico || BIZ_ICO[sp.n] || { start: '🏁', card: '✉️', tax: '🧾', toll: '🚧', fair: '🎪', jam: '🚦', pot: '💰', rest: '😴', jail: '🚔', gojail: '👮', trip: '🧳', trick: '🎲' }[sp.t] || '📍');
+  let h = `<button class="tc-x" aria-label="Fechar">✕</button><div class="tc-hd"><div class="tc-ic">${ic}</div><div><h3>${esc(sp.n)}</h3>${sp.brand ? `<div class="tc-br">${esc(sp.brand)}</div>` : ''}`;
+  if (sp.t === 'prop') {
+    const own = st.owner != null ? players[st.owner] : null;
+    h += `<div class="tc-sub${own ? ' own' : ''}">${CATS[sp.g].n} • ${own ? 'de ' + esc(own.name) : 'À venda'}</div></div></div>`;
+    h += `<div class="tc-buy"><span>Compra</span><i></i><b>${fmt(sp.price)}</b></div><div class="tc-rt">Aluguel por estrelas</div><div class="tc-st">`;
+    h += [0, 1, 2, 3].map(k => `<div class="${own && st.stars === k ? 'on' : ''}"><em>${k} ⭐</em><b>${fmt(rentOf(sp, k))}</b></div>`).join('') + '</div>';
+    if (st.mort) h += `<div class="tc-txt">🏦 Hipotecado: não cobra aluguel (recupera por ${fmt(redeemCost(i))})</div>`;
+  } else {
+    h += `<div class="tc-desc">${esc(tileInfo(i).split('\n').slice(1).join('\n'))}</div></div></div>`;   // casas especiais: nome e o que acontece, ao lado do ícone
+  }
+  el.innerHTML = h; el.hidden = false;
+}
+function openTileCard(i) { tileCardK = i; renderTileCard(); sfx.tick && sfx.tick(); }
+$('#tileCard').addEventListener('click', e => { if (e.target.closest('.tc-x')) { tileCardK = -1; renderTileCard(); } });
+stage.addEventListener('pointerdown', e => { downAt = e.button === 0 ? { x: e.clientX, y: e.clientY, t: performance.now() } : null; });
+stage.addEventListener('pointerup', e => {
+  if (!downAt || e.button !== 0) return;
+  const moved = Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y), long = performance.now() - downAt.t; downAt = null;
+  if (moved > 6 || long > 500 || !players.length) return;   // foi giro da câmera, não clique
+  const i = tileAt(e);
+  if (i >= 0) openTileCard(i); else if (tileCardK >= 0) { tileCardK = -1; renderTileCard(); }
 });
-stage.addEventListener('pointerleave', () => { $('#tip').style.display = 'none'; });
+// ao passar o mouse, só a mãozinha indica que dá para clicar
+stage.addEventListener('pointermove', e => { if (e.buttons || !players.length) return; stage.style.cursor = tileAt(e) >= 0 ? 'pointer' : ''; });
+stage.addEventListener('pointerleave', () => { stage.style.cursor = ''; });
 
 // ================== DINHEIRO ==================
 function gain(p, v, why) {
@@ -6311,6 +6712,7 @@ function loop() {
   } else if (focus && now < focus.until) controls.target.lerp(focus.v, .06);
   else focus = null;
   controls.update();
+  keepCamInCity();
   renderer.render(scene, camera);
   reactTick(dt, t); duelTick(dt, t); inaugTick(dt, t);
   if (cardActive && cRen) { cardTick(dt, t); cRen.render(cScene, cCam); }
@@ -6687,9 +7089,12 @@ window.__mb = {
   give: (pi, name, stars = 0) => { const i = propIndex(name); props[i].owner = pi; props[i].stars = stars; updateCell(i); renderPanel(); },
   tile: (i, d = 9) => { follow = false; focus = null; const v = worldPos(i).add(outward(i).multiplyScalar(2.5)), o = outward(i); controls.target.copy(v); camera.position.copy(v).addScaledVector(o.clone().multiplyScalar(-1), d).add(new THREE.Vector3(0, d * .7, 0)); },
   hora: ph => { dayShift = (((ph - (elapsedMin() / DAY_MIN) % 1) % 1 + 1) % 1) * DAY_MIN; return ph; },   // 0 manhã · .55 pôr do sol · .75 noite
-  clima: (k = 'rain', sec = 30) => setWeather(k, sec),
+  clima: (k = 'sun', sec = 30) => setWeather(k, sec),
+  cartao: n => openTileCard(typeof n === 'number' ? n : SPACES.findIndex(s => s.n === n || (s.t === 'trick' && s.c === n))),   // abre o cartão de informação de uma casa (nome, índice ou cor de pegadinha)
   caixinha: (k = turn) => { players[k].box = true; },
+  inauguracao: name => { const i = SPACES.findIndex(s => s.n === name); if (i >= 0) grandOpening(i); return i; },   // só para ver a inauguração de novo
   caixinhaVer: (k, q = 0) => { const el = $('#boxFx'), p = players[q]; if (k < 0) { el.className = ''; el.innerHTML = ''; return; } el.className = 'on'; el.innerHTML = `<div class="bx-card"><div class="bx-who">${avaHTML(p)}<span>${esc(p.name)}</span></div><div class="bx-title"></div><div class="bx-hint"></div></div>`; boxReveal(el.querySelector('.bx-card'), BOX[k], p, true); return BOX.length; },   // só para ver como fica cada surpresa
+  olhar: (x, y, z, tx = 0, tz = 0) => { follow = false; focus = null; controls.target.set(tx, 0, tz); camera.position.set(x, y, z); },   // só para ver a cidade de qualquer ponto
   lote: (name, d = 8) => { follow = false; focus = null; const i = propIndex(name), v = lotPos(i), o = outward(i); controls.target.copy(v).setY(1); camera.position.copy(v).addScaledVector(o, -d * .55).add(new THREE.Vector3(0, d * .6, 0)).addScaledVector(tangent(i), d * .25); return i; },
   out: (i, d = 12, h = .6) => { follow = false; focus = null; const o = outward(i), v = worldPos(i).add(o.clone().multiplyScalar(3)); controls.target.copy(v); camera.position.copy(v).addScaledVector(o, d).add(new THREE.Vector3(0, d * h, 0)); },
   chars: () => players.map(p => ({ name: p.name, ry: +p.ch.rotation.y.toFixed(2), view: Object.entries(p.ch.userData.views || {}).filter(([, m]) => m.visible).map(([v]) => v)[0] || '3d', cam: [+camera.position.x.toFixed(1), +camera.position.z.toFixed(1)], at: [+p.ch.position.x.toFixed(1), +p.ch.position.z.toFixed(1)] })),
@@ -6705,6 +7110,41 @@ window.__mb = {
   play: q => { __mb.nextCard(q); const p = players[turn]; return drawCard(p, 7); },
   pend: (k, o) => { Object.assign(players[k], o); renderPanel(); },
 };
+// 🛠️ modo edição (abra o jogo com ?editar no endereço e comece uma partida): painel para ver cada imóvel em cada nível
+if (new URLSearchParams(location.search).has('editar')) {
+  const ep = document.createElement('div'); ep.id = 'editPanel'; $('#stageWrap').appendChild(ep);
+  const propsList = SPACES.map((s, i) => [s, i]).filter(([s]) => s.t === 'prop');
+  let cur = propsList.find(([s]) => MODELS3D[s.n]) || propsList[0];
+  ep.innerHTML = `<b>🛠️ Modo edição</b><select>${propsList.map(([s, i]) => `<option value="${i}"${i === cur[1] ? ' selected' : ''}>${MODELS3D[s.n] ? '🧊 ' : ''}${esc(s.n)}</option>`).join('')}</select>
+    <div class="ep-lv"><button data-l="-1">À venda</button>${[0, 1, 2, 3].map(l => `<button data-l="${l}">${l} ⭐</button>`).join('')}</div>
+    <div class="ep-inf"></div><div class="ep-lv"><button data-v="6">🔍 Perto</button><button data-v="12">🔭 Longe</button><button data-v="girar">🔄 Girar</button></div>`;
+  const inf = ep.querySelector('.ep-inf');
+  let spin = false, ang = 0, dist = 8;
+  const info = () => {
+    const [s, i] = cur, st = props[i] || {}, m = MODELS3D[s.n], lv = st.owner == null ? -1 : st.stars;   // antes da partida ainda não há imóveis
+    ep.querySelectorAll('[data-l]').forEach(b => b.classList.toggle('on', +b.dataset.l === lv));
+    inf.textContent = !m ? 'Sem modelo 3D: prédio feito no código' : lv < 0 ? `Modelos 3D prontos: nível ${m.slice(1).join(', ')}` : `Mostrando o modelo do nível ${modelLvl(m.slice(1), lv)} (prontos: ${m.slice(1).join(', ')})`;
+  };
+  const look = () => { spin = false; __mb.lote(cur[0].n, dist); };
+  ep.querySelector('select').onchange = e => { cur = propsList.find(([, i]) => i === +e.target.value); look(); info(); };
+  ep.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.l != null) {
+      const l = +b.dataset.l, i = cur[1];
+      if (l < 0) { props[i].owner = null; props[i].stars = 0; } else { if (props[i].owner == null) props[i].owner = turn; props[i].stars = l; }
+      updateCell(i, l >= 0); renderPanel(); look(); info();
+    } else if (b.dataset.v === 'girar') { spin = !spin; follow = false; focus = null; }
+    else { dist = +b.dataset.v; look(); }
+  });
+  anims.push(() => {
+    ep.style.display = $('#game').style.display === 'block' && players.length ? '' : 'none';
+    if (ep.style.display === "" && !ep.dataset.ok) { ep.dataset.ok = 1; info(); }
+    if (!spin) return;
+    ang += .006; const v = lotPos(cur[1]);
+    controls.target.copy(v).setY(1); camera.position.set(v.x + Math.cos(ang) * dist * .7, dist * .6, v.z + Math.sin(ang) * dist * .7);
+  });
+  info();
+}
 </script>
 </body>
 </html>
