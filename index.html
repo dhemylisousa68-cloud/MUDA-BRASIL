@@ -874,7 +874,8 @@ const PIECES = [
     glbIdle: 'assets/foxlin-idle.json',
     glbChamp: 'assets/foxlin-campeao.glb',   // no ranking: campeão com troféu (se vencer)
     glbLose: 'assets/foxlin-derrota.glb',   // no ranking: derrota (se perder)
-    glbAngry: 'assets/foxlin-raiva.glb' },   // pegadinha: quando perde para um adversário, faz a raiva no canto da tela
+    glbAngry: 'assets/foxlin-raiva.glb',   // pegadinha: quando perde para um adversário, faz a raiva no canto da tela
+    glbDuelWin: 'assets/foxlin-duelo.glb' },   // pegadinha: quando ganha do adversário, comemora no canto da tela
 ];
 
 const $ = s => document.querySelector(s);
@@ -4964,18 +4965,35 @@ function duelSlot(q, lost) {
     else if (u.sprite) s.tick = (dt, t) => tickSprite(g, dt, t, 0, false, s.cam);
     s.root = g;
   };
-  const gl = lost && pc.glbAngry && du.angry[pc.glbAngry];
+  const src = lost ? pc.glbAngry : pc.glbDuelWin, gl = src && du.angry[src];   // raiva (perdeu) ou comemoração (ganhou), se já baixou
   if (gl) {
     const { m, mx } = extraModel(gl), g = new THREE.Group(); g.add(m); sc.add(g);
-    g.scale.setScalar(H); g.rotation.y = -.35;
+    g.scale.setScalar(H); g.rotation.y = lost ? -.35 : .35;
     m.traverse(o => { if (o.isMesh && o.material) { o.material = o.material.clone(); o.material.envMap = glbEnvMap(); } });
     s.tick = dt => mx.update(dt); s.root = g;
   } else plain();
   return s;
 }
 du.angry = {};   // modelos de raiva já baixados
+// prepara antes, num momento calmo, o que a placa de vídeo precisa para as cenas do canto (reação, duelo e
+// inauguração usam outra luz que o tabuleiro): assim o primeiro duelo ou a primeira inauguração não travam
+function warmCorners(extra) {
+  try {
+    const sc = new THREE.Scene(), cam = new THREE.PerspectiveCamera(24, 1, .05, 60);
+    sc.add(new THREE.HemisphereLight('#ffffff', '#9fb3c4', 1.9));
+    const l = new THREE.DirectionalLight('#fff3df', 2.3); l.position.set(3, 6, 8); sc.add(l);
+    if (extra) sc.add(extraModel(extra).m);
+    else {
+      players.forEach(p => sc.add(makeChar(PIECES[p.piece])));
+      const i = SPACES.findIndex(s => s.t === 'prop' && BIZ[s.n]); if (i >= 0) sc.add(makeBusiness(i, 0, '#ffffff'));
+    }
+    renderer.compile(sc, cam);
+  } catch (e) { console.warn('Não deu para preparar as cenas do canto', e); }
+}
 function preloadAngry() {
-  players.forEach(p => { const src = PIECES[p.piece] && PIECES[p.piece].glbAngry; if (src && !du.angry[src]) loadExtraGlb(src).then(gl => { du.angry[src] = gl; }).catch(e => console.warn('Sem a animação de raiva', e)); });
+  // texturas já mandadas para a placa de vídeo: o primeiro duelo não trava
+  const warm = gl => gl.scene.traverse(o => { if (o.material) ["map", "normalMap", "roughnessMap", "metalnessMap", "emissiveMap"].forEach(k => o.material[k] && renderer.initTexture(o.material[k])); });
+  players.forEach(p => [PIECES[p.piece] && PIECES[p.piece].glbAngry, PIECES[p.piece] && PIECES[p.piece].glbDuelWin].forEach(src => { if (src && !du.angry[src]) loadExtraGlb(src).then(gl => { du.angry[src] = gl; warm(gl); warmCorners(gl); }).catch(e => console.warn('Sem a animação do duelo', src, e)); }));
 }
 function showDuel(win, lose) {
   if (!win || !lose || win === lose || !PIECES[win.piece] || !PIECES[lose.piece]) return;
@@ -5044,7 +5062,7 @@ function showInaug(p, i) {
   const look = sph.center.clone(); look.y = Math.max(look.y, 1.1);
   cam.position.copy(look).addScaledVector(new THREE.Vector3(.18, .32, 1).normalize(), sph.radius / Math.sin(THREE.MathUtils.degToRad(14)) * .6);
   cam.lookAt(look);
-  Object.assign(ina, { on: true, t0: performance.now(), cut: false, sc, cam, ticks, L, R, name: SPACES[i].n });
+  Object.assign(ina, { on: true, t0: performance.now(), cut: false, sc, cam, ticks, L, R, biz, name: SPACES[i].n });
   du.on = false; $('#duel').classList.remove('show');
   $('#react').classList.remove('show'); rx.cur && rx.sc.remove(rx.cur); rx.cur = null;
   el.querySelectorAll('.op-conf').forEach(c => c.remove());
@@ -5054,7 +5072,11 @@ function showInaug(p, i) {
 function inaugTick(dt, t) {
   if (!ina.on) return;
   const el = $('#inaug'), ms = performance.now() - ina.t0;
-  if (ms > 4600) { ina.on = false; el.classList.remove('show'); return; }
+  if (ms > 4600) {   // acabou: libera da memória o prédio desta cena (o do tabuleiro é outro)
+    ina.on = false; el.classList.remove('show');
+    ina.biz.traverse(o => { if (o.geometry) o.geometry.dispose(); }); ina.sc = ina.biz = null; ina.ticks = [];
+    return;
+  }
   if (!ina.cut && ms > 1400) {   // corta a fita
     ina.cut = true; el.classList.add('cut'); confettiOn(el, 60); sfx.star();
     el.querySelector('b').textContent = `🎉 Inaugurado: ${ina.name}!`;
@@ -5420,7 +5442,7 @@ function startGame(cfg) {
   });
   Object.keys(props).forEach(i => updateCell(+i, false));
   players.forEach(p => { p.ch.position.copy(slotFor(p)); p.ch.rotation.y = -Math.PI / 2; });
-  setTimeout(preloadAngry, 4000);   // a raiva só aparece numa pegadinha: baixa depois que a partida começou
+  setTimeout(() => (window.requestIdleCallback || setTimeout)(() => { warmCorners(); preloadAngry(); }, { timeout: 1500 }), 4000);   // a raiva só aparece numa pegadinha: baixa depois que a partida começou, num momento calmo
   turn = firstTurn = 0; round = 1; pot = 0; busy = true; over = false; focus = null; logicMin = 0; resetDeck();
   durationMin = cfg.duration; startTime = Date.now(); elimAnnounced = false;
   $('#againBtn').disabled = net.on && !net.host;
