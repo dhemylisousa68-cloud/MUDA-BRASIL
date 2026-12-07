@@ -3785,6 +3785,18 @@ async function pay(p, v, to, why, o = {}) {
       if (v <= 0) return;
     }
   }
+  // ☂️ Seguro contra o caos (carta guardada): cancela até R$ 800 da sua parte numa carta
+  if (o.card && !o.noOnca && v >= 150 && heldIdx(p, 'seguro') >= 0) {
+    const c = Math.min(v, 800);
+    const use = p.cpu ? v >= 300 : (await ask(`☂️ ${esc(p.name)}, usar o <b>Seguro contra o caos</b> e cancelar ${fmt(c)} desta despesa?`, ['Usar o seguro', 'Pagar normalmente'], false, p)) === 0;
+    if (use) {
+      useHeld(p, 'seguro'); sfx.card();
+      banner(`☂️ Seguro contra o caos! ${p.name} não paga ${fmt(c)}`, '#1e40af');
+      log(`☂️ ${esc(p.name)} usou o <b>Seguro contra o caos</b>: cancelou ${fmt(c)} da despesa`);
+      v -= c; renderPanel(); await sleep(700);
+      if (v <= 0) return;
+    }
+  }
   // 🎩 Golpe de mestre: o banco paga até R$ 1.500 do próximo aluguel
   if (o.rent && to && to !== 'pot' && heldIdx(p, 'golpe') >= 0) {
     useHeld(p, 'golpe');
@@ -3810,6 +3822,12 @@ async function pay(p, v, to, why, o = {}) {
   if (p.money < v) {
     // 1º) hipoteca imóveis (o jogador escolhe quais) até cobrir a conta
     await raiseFunds(p, v);
+    // 🐷 Segunda chance (carta guardada): antes da falência ou do resgate, R$ 800 do banco e tenta de novo
+    if (p.money < v && heldIdx(p, 'segunda') >= 0) {
+      useHeld(p, 'segunda'); sfx.card();
+      banner(`🐷 Segunda chance! ${p.name} recebe ${fmt(800)}`, '#8e24aa');
+      gain(p, 800, 'segunda chance'); await sleep(700);
+    }
     // 2º) tudo hipotecado e ainda falta: na proteção (primeiros 2/3 da partida, ou carta nos primeiros 60 minutos)
     //     entrega um imóvel e recomeça com R$ 800; depois disso, vai à falência
     if (p.money < v) {
@@ -3824,6 +3842,13 @@ async function pay(p, v, to, why, o = {}) {
   else if (to) { to.money += paid; floatText(to, '+' + fmt(paid), 'var(--money)'); }
   if (inTrick && to && to !== 'pot') { if (p.ch && !p.out) charEmote(p.ch, 'sad'); showDuel(to, p); }   // pegadinha: perdeu para um adversário, fica triste e os dois aparecem no canto
   if (why) log(`💸 ${esc(p.name)} pagou ${fmt(paid)}${to && to !== 'pot' ? ' para ' + esc(to.name) : ' ao Fundo Brasil'} (${why})`);
+  // ⭐ Cliente VIP (carta guardada): no próximo aluguel recebido, o banco paga um bônus igual, até R$ 600
+  if (o.rent && to && to !== 'pot' && !to.out && paid > 0 && heldIdx(to, 'vip') >= 0) {
+    useHeld(to, 'vip');
+    const b = Math.min(paid, 600);
+    banner(`⭐ Cliente VIP! O banco paga ${fmt(b)} de bônus`, '#8e24aa');
+    gain(to, b, 'bônus do Cliente VIP');
+  }
   // 💍 Casou por interesse: metade do próximo aluguel recebido vai para o "cônjuge"
   if (o.rent && to && to !== 'pot' && to.marriedTo != null) {
     const s = players[to.marriedTo]; to.marriedTo = null;
@@ -4006,7 +4031,7 @@ async function goJam(p) {
   log(`🚔 ${esc(p.name)} foi para a Cadeia: fica ${JAIL_TURNS} rodadas sem jogar ou paga ${fmt(JAIL_BAIL)} de fiança`);
 }
 
-// ================== CARTAS MUDA BRASIL: baralho de 76 cartas (20 clássicas, 20 de caos, 20 de estabelecimentos, 8 de risco e 8 raras) ==================
+// ================== CARTAS MUDA BRASIL: baralho de 100 cartas (20 clássicas, 20 de caos, 20 de estabelecimentos, 20 de risco e 20 raras), cada uma com a arte em assets/cartas/NNN.webp ==================
 const CARD_SAFE_MIN = 60;           // nenhuma carta elimina nos primeiros 60 minutos
 const CARD_PAY = { card: true };
 const alive = () => players.filter(q => !q.out);
@@ -4078,12 +4103,29 @@ async function loseStar(owner, i, why) {
   log(`📉 ${SPACES[i].n} (${esc(owner.name)}) perdeu uma estrela: ${why} (${starsTxt(props[i].stars)})`);
   renderPanel(); await sleep(700);
 }
+// dado de carta de Risco: com o 💡 Plano B guardado, dá para repetir uma vez (o novo resultado vale)
+async function riskRoll(p, label) {
+  let v = await rollOne(p, label);
+  if (heldIdx(p, 'planob') >= 0) {
+    const again = p.cpu ? v <= 2 : (await ask(`💡 Saiu ${v}. Usar o <b>Plano B</b> e rolar de novo? O novo resultado é obrigatório.`, ['Usar Plano B', `Ficar com ${v}`], false, p)) === 0;
+    if (again) { useHeld(p, 'planob'); sfx.card(); log(`💡 ${esc(p.name)} usou o <b>Plano B</b>`); v = await rollOne(p, label + ' (Plano B)'); }
+  }
+  return v;
+}
+// "você pode pagar…": pergunta e já paga ao Fundo Brasil
+async function optIn(p, cost, q, yes, why) {
+  if (p.money < cost) { log(`${esc(p.name)} não tinha ${fmt(cost)} (${why})`); return false; }
+  const go = p.cpu ? p.money > cost + 900 : (await ask(q, [yes, 'Não, obrigado'])) === 0;
+  if (!go) { log(`${esc(p.name)} preferiu não arriscar (${why})`); return false; }
+  await pay(p, cost, null, why, CARD_PAY);
+  return !p.out;
+}
 async function investCard(p, cost, label, win, test) {
   if (p.money < cost) return log(`${label}: ${esc(p.name)} não tinha ${fmt(cost)} para investir`);
   const go = p.cpu ? p.money > cost + 900 : (await ask(`${label}: investir ${fmt(cost)}?`, ['Investir', 'Não investir'])) === 0;
   if (!go) return log(`${label}: ${esc(p.name)} preferiu não investir`);
   await pay(p, cost, null, label, CARD_PAY);
-  const v = await rollOne(p, label);
+  const v = await riskRoll(p, label);
   if (test(v)) gain(p, win, `${label} deu certo`); else log(`${label}: ${esc(p.name)} perdeu o investimento`);
 }
 
@@ -4303,17 +4345,17 @@ const CARDS = [
   { ...E('estab', '🍽️ Não olhei o preço do prato', 'Pague R$ 500 ao dono do restaurante.', 'Restaurante', 500, 'não olhou o preço do prato'), img: '046' },
   { ...E('estab', '💐 Esqueceu o aniversário de namoro', 'Pague R$ 200 ao dono da floricultura.', 'Floricultura', 200, 'esqueceu o aniversário de namoro'), img: '047' },
   { ...E('estab', '🏨 Lua de mel solo', 'Pague R$ 700 ao dono do hotel de luxo.', 'Hotel de luxo', 700, 'lua de mel solo'), img: '048' },
-  E('estab', '🛍️ Shopping: só vou olhar', 'Pague R$ 600 ao dono do shopping center.', 'Shopping center', 600, 'era só para olhar'),
-  E('estab', '🤖 A IA ficou com sua cadeira', 'Pague R$ 400 ao dono da empresa de tecnologia.', 'Empresa de tecnologia', 400, 'a IA ficou com sua cadeira'),
+  { ...E('estab', '🛍️ Shopping: só vou olhar', 'Pague R$ 600 ao dono do shopping center.', 'Shopping center', 600, 'era só para olhar'), img: '049' },
+  { ...E('estab', '🤖 A IA ficou com sua cadeira', 'Pague R$ 400 ao dono da empresa de tecnologia.', 'Empresa de tecnologia', 400, 'a IA ficou com sua cadeira'), img: '050' },
   K('estab', '🥖 Pão gourmetizado', 'Cada adversário do dono da padaria paga R$ 100 a ele. Se estiver livre, nada acontece.', async () => {
     const st = props[propIndex('Padaria')];
     if (st.owner == null) return log('🥖 A padaria não tem dono: nada acontece');
     const o = players[st.owner];
     for (const q of opponents(o)) await pay(q, 100, o, 'pão gourmetizado', CARD_PAY);
-  }, { neg: p => props[propIndex('Padaria')].owner != null && !ownerIs('Padaria', p) }),
-  E('estab', '🚘 Carro novo para o ex ver', 'Pague R$ 800 ao dono da concessionária.', 'Concessionária', 800, 'carro novo para o ex ver'),
-  E('estab', '🚗 Reprovou na baliza', 'Pague R$ 250 ao dono da autoescola.', 'Autoescola', 250, 'reprovou na baliza'),
-  E('estab', '📚 Comprou livros para decorar', 'Pague R$ 200 ao dono da livraria.', 'Livraria', 200, 'comprou livros para decorar'),
+  }, { neg: p => props[propIndex('Padaria')].owner != null && !ownerIs('Padaria', p), img: '051' }),
+  { ...E('estab', '🚘 Carro novo para o ex ver', 'Pague R$ 800 ao dono da concessionária.', 'Concessionária', 800, 'carro novo para o ex ver'), img: '052' },
+  { ...E('estab', '🚗 Reprovou na baliza', 'Pague R$ 250 ao dono da autoescola.', 'Autoescola', 250, 'reprovou na baliza'), img: '053' },
+  { ...E('estab', '📚 Comprou livros para decorar', 'Pague R$ 200 ao dono da livraria.', 'Livraria', 200, 'comprou livros para decorar'), img: '054' },
   K('estab', '🐾 Pet influencer', 'O dono do pet shop escolhe: R$ 350 do banco ou uma estrela no pet shop. Se estiver livre, nada acontece.', async () => {
     const i = propIndex('Pet shop'), st = props[i];
     if (st.owner == null) return log('🐾 O pet shop não tem dono: nada acontece');
@@ -4346,31 +4388,34 @@ const CARDS = [
     gain(o, 100 * n, `movimento na Estação Central (${n} transporte${n > 1 ? 's' : ''})`);
   }, { img: '060' }),
 
-  // ---------- 8 de risco ----------
-  K('risco', '🥚 Vendedor de ovo', 'Invista R$ 300 e role um dado: de 1 a 3 você perde o investimento; de 4 a 6 recebe R$ 900.',
-    p => investCard(p, 300, '🥚 Vendedor de ovo', 900, v => v >= 4)),
-  K('risco', '🔮 Vidente', 'Pague R$ 200 e tire outra carta. Se ela for negativa, você a ignora.', async (p, dice, depth) => {
+  // ---------- 20 de risco (061 a 080): os dados dessas cartas podem ser repetidos com o 💡 Plano B ----------
+  K('risco', '🥚 Vendedor de ovo', 'Você pode investir R$ 300. Role um dado: 1–3, perde o investimento; 4–6, recebe R$ 900.',
+    p => investCard(p, 300, '🥚 Vendedor de ovo', 900, v => v >= 4), { img: '061' }),
+  K('risco', '🔮 Consulta com a vidente', 'Você pode pagar R$ 200 e revelar outra carta. Depois de ler, escolha resolvê-la ou descartá-la sem efeito.', async (p, dice, depth) => {
+    if (p.money < 200) return log(`🔮 ${esc(p.name)} não tinha ${fmt(200)} para a consulta`);
+    const go = p.cpu ? p.money > 900 : (await ask('🔮 Pagar R$ 200 para a vidente revelar outra carta?', ['Pagar e revelar', 'Não, obrigado'])) === 0;
+    if (!go) return log(`🔮 ${esc(p.name)} dispensou a vidente`);
     await pay(p, 200, null, 'consulta com a vidente', CARD_PAY);
-    if (!p.out) await playCard(p, drawFromDeck(), dice, { ignoreNeg: true, depth: depth + 1 });
-  }),
-  K('risco', '🧳 Mala misteriosa', 'Role um dado: 1 ou 2, pague R$ 600; 3 ou 4, receba R$ 300; 5 ou 6, receba R$ 1.000.', async p => {
-    const v = await rollOne(p, '🧳 Mala misteriosa');
+    if (!p.out) await playCard(p, drawFromDeck(), dice, { choose: true, depth: depth + 1 });
+  }, { img: '062' }),
+  K('risco', '🧳 Mala misteriosa', 'Role um dado: 1–2, pague R$ 600; 3–4, receba R$ 300; 5–6, receba R$ 1.000. Pagamentos com o banco.', async p => {
+    const v = await riskRoll(p, '🧳 Mala misteriosa');
     if (v <= 2) await pay(p, 600, null, 'a mala misteriosa era uma dívida', CARD_PAY);
     else gain(p, v <= 4 ? 300 : 1000, 'mala misteriosa');
-  }),
-  K('risco', '💰 Dinheiro ou patrimônio?', 'Escolha: receber R$ 500 ou ganhar uma estrela grátis.', async p => {
+  }, { img: '063' }),
+  K('risco', '💰 Dinheiro ou patrimônio?', 'Escolha: receber R$ 500 do banco ou ganhar uma estrela.', async p => {
     const list = starable(p);
     let star = false;
-    if (list.length) star = p.cpu ? SPACES[bestStarTarget(list)].price >= 1100 : (await ask('💰 Dinheiro ou patrimônio?', ['Estrela grátis', 'Receber R$ 500'])) === 0;
+    if (list.length) star = p.cpu ? SPACES[bestStarTarget(list)].price >= 1100 : (await ask('💰 Dinheiro ou patrimônio?', ['Ganhar estrela', 'Receber R$ 500'])) === 0;
     if (star) await giveStar(p, 'escolheu patrimônio'); else gain(p, 500, 'escolheu dinheiro');
-  }),
-  K('risco', '📊 Investimento duvidoso', 'Invista R$ 500 e role um dado: número par, receba R$ 1.500; ímpar, perde tudo.',
-    p => investCard(p, 500, '📊 Investimento duvidoso', 1500, v => v % 2 === 0)),
-  K('risco', '🔴 Botão vermelho', 'Aperte o botão e role um dado: de 1 a 3, pague R$ 500; de 4 a 6, receba R$ 1.000.', async p => {
-    const v = await rollOne(p, '🔴 Botão vermelho');
-    if (v <= 3) await pay(p, 500, null, 'o botão vermelho deu errado', CARD_PAY); else gain(p, 1000, 'botão vermelho');
-  }),
-  K('risco', '😏 Proposta indecente', 'Ofereça R$ 500 por uma estrela de um adversário. Se ele aceitar, a estrela passa para um imóvel seu.', async p => {
+  }, { img: '064' }),
+  K('risco', '📈 Investimento duvidoso', 'Você pode investir R$ 500. Role um dado: par, receba R$ 1.500; ímpar, perde o investimento.',
+    p => investCard(p, 500, '📈 Investimento duvidoso', 1500, v => v % 2 === 0), { img: '065' }),
+  K('risco', '🔴 Não aperte o botão vermelho', 'Role um dado: 1–3, pague R$ 500 ao Fundo Brasil; 4–6, receba R$ 1.000 do banco.', async p => {
+    const v = await riskRoll(p, '🔴 Botão vermelho');
+    if (v <= 3) await pay(p, 500, null, 'apertou o botão vermelho', CARD_PAY); else gain(p, 1000, 'botão vermelho');
+  }, { img: '066' }),
+  K('risco', '😏 Proposta indecente', 'Ofereça R$ 500 por uma estrela de um adversário. Se ele aceitar e você tiver imóvel elegível, pague a ele e transfira a estrela para um imóvel seu.', async p => {
     const list = opponents(p).flatMap(o => starredOf(o));
     if (!starable(p).length || !list.length || p.money < 500) return log('😏 Não deu para fazer a proposta (faltam estrelas, imóvel ou dinheiro)');
     let i;
@@ -4379,30 +4424,114 @@ const CARDS = [
     const o = players[props[i].owner];
     const ok = o.cpu ? 500 > starCost(SPACES[i]) : (await ask(`😏 ${esc(o.name)}, ${esc(p.name)} oferece R$ 500 por uma estrela de <b>${SPACES[i].n}</b>. Aceita?`, ['Aceitar', 'Recusar'], false, o)) === 0;
     if (!ok) return log(`😏 ${esc(o.name)} recusou a proposta indecente`);
-    await pay(p, 500, o, 'proposta indecente aceita');
+    await pay(p, 500, o, 'proposta indecente aceita', { noReverse: true, noOnca: true });
     await loseStar(o, i, 'vendida na proposta indecente');
     const mine = starable(p); if (!mine.length) return;
     const j = p.cpu ? bestStarTarget(mine) : await chooseProp('😏 Qual imóvel seu recebe a estrela?', mine, propLabel, 'Colocar estrela');
     await addStar(p, j, 'estrela comprada na proposta indecente');
-  }),
-  K('risco', '🕵️ Informação privilegiada', 'Veja as próximas 3 cartas, escolha uma para usar agora e devolva as outras para o fundo do baralho.', async (p, dice, depth) => {
+  }, { img: '067' }),
+  K('risco', '🕵️ Informação privilegiada', 'Veja as próximas três cartas. Resolva uma agora e coloque as outras no fundo, na ordem que quiser.', async (p, dice, depth) => {
     if (deck.length < 3) { deck.push(...shuffle(discard)); discard = []; }
     const peek = deck.splice(0, 3);
     if (!peek.length) return;
     let k;
     if (p.cpu) { k = peek.findIndex(id => !isNeg(CARDS[id], p)); if (k < 0) k = 0; }
-    else k = await ask('🕵️ Você espiou as próximas cartas. Qual vai usar agora?', peek.map(id => esc(CARDS[id].t)), true);
+    else k = await ask('🕵️ Você espiou as próximas cartas. Qual vai resolver agora?', peek.map(id => esc(CARDS[id].t)), true);
     const chosen = peek.splice(k, 1)[0];
+    if (peek.length === 2 && !p.cpu && (await ask('🕵️ Em que ordem as outras vão para o fundo do baralho?', peek.map((id, x) => `${esc(CARDS[id].t)} primeiro`), true)) === 1) peek.reverse();
     deck.push(...peek);
-    log(`🕵️ ${esc(p.name)} espiou 3 cartas e escolheu uma; as outras foram para o fundo do baralho`);
+    log(`🕵️ ${esc(p.name)} espiou 3 cartas, escolheu uma e mandou as outras para o fundo do baralho`);
     await playCard(p, chosen, dice, { depth: depth + 1 });
-  }),
+  }, { img: '068' }),
+  K('risco', '🎟️ Raspadinha da esquina', 'Você pode pagar R$ 100. Role um dado: 1–3, nada recebe; 4–5, receba R$ 200; 6, receba R$ 600.', async p => {
+    if (!await optIn(p, 100, '🎟️ Pagar R$ 100 pela raspadinha?', 'Raspar', 'raspadinha da esquina')) return;
+    const v = await riskRoll(p, '🎟️ Raspadinha');
+    if (v >= 4) gain(p, v === 6 ? 600 : 200, 'raspadinha premiada'); else log(`🎟️ A raspadinha de ${esc(p.name)} não deu nada`);
+  }, { img: '069' }),
+  K('risco', '🎲 Duzentos ou surpresa?', 'Escolha receber R$ 200 ou rolar um dado: 1–3, nada recebe; 4–6, receba R$ 500.', async p => {
+    const roll = p.cpu ? rng() < .5 : (await ask('🎲 Duzentos ou surpresa?', ['Receber R$ 200', 'Rolar o dado'])) === 1;
+    if (!roll) return gain(p, 200, 'preferiu os duzentos');
+    const v = await riskRoll(p, '🎲 Surpresa');
+    if (v >= 4) gain(p, 500, 'a surpresa deu certo'); else log(`🎲 A surpresa de ${esc(p.name)} não deu nada`);
+  }, { img: '070' }),
+  K('risco', '✉️ Caramelo escolhe o envelope', 'Escolha um dos três envelopes embaralhados: receba R$ 500, receba R$ 200 ou pague R$ 250 ao banco.', async p => {
+    const env = shuffle([500, 200, -250]);
+    const k = p.cpu ? Math.floor(rng() * 3) : await ask('✉️ O Caramelo embaralhou três envelopes. Qual você abre?', ['🔴 Envelope vermelho', '🔵 Envelope azul', '🟢 Envelope verde'], true);
+    const v = env[k];
+    log(`✉️ ${esc(p.name)} abriu o envelope: ${v > 0 ? 'R$ ' + v : 'uma conta de R$ 250'}`);
+    if (v > 0) gain(p, v, 'envelope do Caramelo'); else await pay(p, 250, null, 'o envelope era uma conta', CARD_PAY);
+  }, { img: '071' }),
+  K('risco', '🏗️ Obra sem orçamento', 'Você pode investir R$ 200. Role um dado: 1–2, perde o investimento; 3–5, ganhe uma estrela; 6, ganhe uma estrela e R$ 300.', async p => {
+    if (!starable(p).length) return log(`🏗️ ${esc(p.name)} não tem imóvel para reformar`);
+    if (!await optIn(p, 200, '🏗️ Investir R$ 200 na obra?', 'Investir', 'obra sem orçamento')) return;
+    const v = await riskRoll(p, '🏗️ Obra sem orçamento');
+    if (v <= 2) return log(`🏗️ A obra de ${esc(p.name)} não saiu do papel`);
+    await giveStar(p, 'obra terminada');
+    if (v === 6) gain(p, 300, 'a obra saiu mais barata');
+  }, { img: '072' }),
+  K('risco', '🏃 Corrida contra o boleto', 'Escolha pagar R$ 200 ao Fundo Brasil ou rolar um dado: 1–3, pague R$ 400; 4–6, não pague nada.', async p => {
+    const roll = p.cpu ? p.money > 1500 : (await ask('🏃 Pagar o boleto ou correr contra ele?', ['Pagar R$ 200', 'Rolar o dado'])) === 1;
+    if (!roll) return pay(p, 200, null, 'pagou o boleto', CARD_PAY);
+    const v = await riskRoll(p, '🏃 Corrida contra o boleto');
+    if (v <= 3) await pay(p, 400, null, 'o boleto venceu a corrida', CARD_PAY); else log(`🏃 ${esc(p.name)} venceu o boleto e não pagou nada`);
+  }, { neg: true, img: '073' }),
+  K('risco', '✊ Duelo de patinhas', 'Convide um adversário para pedra, papel e tesoura. Se aceitar, o perdedor paga R$ 250 ao vencedor. Empate repete.', async p => {
+    const o = await pickPlayer(p, '✊ Desafiar quem para o duelo?', opponents(p), l => l[Math.floor(rng() * l.length)]);
+    if (!o) return;
+    const ok = o.cpu ? o.money >= 600 && rng() < .75 : (await ask(`✊ ${esc(o.name)}, ${esc(p.name)} desafiou você para pedra, papel e tesoura (R$ 250). Aceita?`, ['Aceitar', 'Recusar'], false, o)) === 0;
+    if (!ok) return log(`✊ ${esc(o.name)} recusou o duelo de patinhas`);
+    const JOGO = ['✊ Pedra', '✋ Papel', '✌️ Tesoura'];
+    const play = async q => q.cpu ? Math.floor(rng() * 3) : ask(`✊ ${esc(q.name)}, escolha em segredo:`, JOGO, false, q);
+    for (; ;) {
+      const a = await play(p), b = await play(o);
+      log(`✊ ${esc(p.name)}: ${JOGO[a]} × ${esc(o.name)}: ${JOGO[b]}`);
+      if (a === b) { log('✊ Empate! De novo…'); continue; }
+      const win = (a - b + 3) % 3 === 1 ? p : o, lose = win === p ? o : p;
+      banner(`✊ ${win.name} venceu o duelo!`, '#ef6c00');
+      await pay(lose, 250, win, 'perdeu o duelo de patinhas', { card: true, noReverse: true, noOnca: true });
+      return;
+    }
+  }, { img: '074' }),
+  K('risco', '⛲ Moeda no chafariz', 'Você pode pagar R$ 50 ao Fundo Brasil. Role um dado: 5 ou 6, receba R$ 350 do banco; nos demais, nada recebe.', async p => {
+    if (!await optIn(p, 50, '⛲ Jogar R$ 50 no chafariz?', 'Jogar a moeda', 'moeda no chafariz')) return;
+    const v = await riskRoll(p, '⛲ Moeda no chafariz');
+    if (v >= 5) gain(p, 350, 'o chafariz realizou o desejo'); else log(`⛲ O desejo de ${esc(p.name)} não se realizou`);
+  }, { img: '075' }),
+  K('risco', '📦 Frete surpresa', 'Role um dado: pague R$ 50 por ponto ao dono de um transporte sorteado. Livre: pague ao banco. Seu: não pague.', async p => {
+    const trans = SPACES.map((s, k) => s.g === 4 ? k : -1).filter(k => k >= 0), i = trans[Math.floor(rng() * trans.length)];
+    log(`📦 O frete saiu pela ${SPACES[i].n}`);
+    const v = await riskRoll(p, '📦 Frete surpresa'), st = props[i];
+    if (st.owner === p.idx) return log(`📦 A ${SPACES[i].n} é de ${esc(p.name)}: o frete saiu de graça`);
+    await pay(p, 50 * v, st.owner == null ? null : players[st.owner], `frete surpresa (${v} × R$ 50)`, CARD_PAY);
+  }, { neg: true, img: '076' }),
+  K('risco', '💡 Plano B', 'Carta guardada. Após rolar um dado de uma carta de Risco, você pode repetir uma vez. O novo resultado é obrigatório.', null, { hold: 'planob', ico: '💡', img: '077' }),
+  K('risco', '📦 Lote de devoluções', 'Você pode investir R$ 250. Role um dado: 1–2, receba R$ 100; 3–4, receba R$ 350; 5–6, receba R$ 700.', async p => {
+    if (!await optIn(p, 250, '📦 Investir R$ 250 no lote de devoluções?', 'Investir', 'lote de devoluções')) return;
+    const v = await riskRoll(p, '📦 Lote de devoluções');
+    gain(p, v <= 2 ? 100 : v <= 4 ? 350 : 700, 'lote de devoluções');
+  }, { img: '078' }),
+  K('risco', '🕳️ Atalho suspeito', 'Fique onde está ou role um dado: 1–3, volte duas casas; 4–6, avance três. Ative o destino, sem receber pela Largada.', async (p, dice) => {
+    const go = p.cpu ? rng() < .5 : (await ask('🕳️ Pegar o atalho suspeito?', ['Rolar o dado', 'Ficar onde estou'])) === 0;
+    if (!go) return log(`🕳️ ${esc(p.name)} preferiu ficar onde estava`);
+    const v = await riskRoll(p, '🕳️ Atalho suspeito'), d = v <= 3 ? -2 : 3;
+    p.pos = (p.pos + d + N) % N; sfx.hop();
+    await walkTo(p, slotFor(p), 900, 3, 0); settleOthers(p);
+    log(`🕳️ ${esc(p.name)} ${d < 0 ? 'voltou duas casas' : 'avançou três casas'} pelo atalho e foi parar em ${SPACES[p.pos].n || 'uma casa'}`);
+    await resolve(p, dice);
+  }, { img: '079' }),
+  K('risco', '💰 Vai que é sua!', 'Receba R$ 300 do banco. Você pode devolvê-los e rolar: 1–4, nada recebe; 5–6, receba R$ 1.000.', async p => {
+    const roll = p.cpu ? rng() < .35 : (await ask('💰 Ficar com os R$ 300 ou arriscar?', ['Ficar com R$ 300', 'Devolver e rolar'])) === 1;
+    if (!roll) return gain(p, 300, 'vai que é sua');
+    log(`💰 ${esc(p.name)} devolveu os R$ 300 e arriscou`);
+    const v = await riskRoll(p, '💰 Vai que é sua!');
+    if (v >= 5) gain(p, 1000, 'era sua mesmo!'); else log(`💰 Não era de ${esc(p.name)}: ficou sem nada`);
+  }, { img: '080' }),
 
-  // ---------- 8 raras (uma de cada no baralho) ----------
-  K('rara', '🌍 O mundo girou', 'Troque um imóvel seu por um de um adversário, com as estrelas. A diferença de valor deve ser de até R$ 800.', async p => {
-    const mine = owned(p), theirs = opponents(p).flatMap(o => owned(o)), pairs = [];
-    mine.forEach(a => theirs.forEach(b => { if (Math.abs(propValue(a) - propValue(b)) <= 800) pairs.push([a, b]); }));
-    if (!pairs.length) return log('🌍 Nenhuma troca possível (faltam imóveis ou a diferença passa de R$ 800)');
+  // ---------- 20 raras (081 a 100) ----------
+  K('rara', '🌍 O mundo girou', 'Troque um imóvel seu por um de um adversário, com as estrelas. Ambos sem hipoteca e com diferença de preço de até R$ 800.', async p => {
+    const mine = owned(p).filter(i => !props[i].mort), theirs = opponents(p).flatMap(o => owned(o)).filter(i => !props[i].mort), pairs = [];
+    mine.forEach(a => theirs.forEach(b => { if (Math.abs(SPACES[a].price - SPACES[b].price) <= 800) pairs.push([a, b]); }));
+    if (!pairs.length) return log('🌍 Nenhuma troca possível (faltam imóveis sem hipoteca ou a diferença passa de R$ 800)');
     let a, b;
     if (p.cpu) {
       [a, b] = [...pairs].sort((x, y) => (propValue(y[1]) - propValue(y[0])) - (propValue(x[1]) - propValue(x[0])))[0];
@@ -4412,30 +4541,95 @@ const CARDS = [
       if (a < 0) return log(`🌍 ${esc(p.name)} preferiu não trocar`);
       b = await chooseProp('🌍 Por qual imóvel de adversário?', pairs.filter(x => x[0] === a).map(x => x[1]), ownerLabel, 'Trocar');
     }
-    const o = players[props[b].owner];
+    const o = players[props[b].owner], r = await target(p, o, 'O mundo girou');
+    if (r) return log(`🌍 ${r === 'cancel' ? 'A troca foi cancelada' : 'A Vingança desfez a troca'}`);
     props[a].owner = o.idx; props[b].owner = p.idx;
     puff(lotPos(a)); puff(lotPos(b)); updateCell(a); updateCell(b); flashCell(a); flashCell(b); focusOn(lotPos(b));
     log(`🌍 ${esc(p.name)} trocou <b>${SPACES[a].n}</b> por <b>${SPACES[b].n}</b> de ${esc(o.name)}`);
     renderPanel(); await sleep(1300);
-  }),
-  K('rara', '🌪️ Crise mundial', 'Todos pagam ao Fundo Brasil 10% do dinheiro que têm (no máximo R$ 800).', async () => {
-    for (const q of alive()) { const v = Math.min(800, Math.round(q.money * .1)); if (v > 0) await pay(q, v, null, 'crise mundial', CARD_PAY); }
-  }, { neg: true }),
-  K('rara', '🎩 Golpe de mestre', 'Guarde esta carta. O banco paga até R$ 1.500 do seu próximo aluguel.', null, { hold: 'golpe', ico: '🎩' }),
-  K('rara', '🚔 Operação Federal', 'O jogador com mais imóveis paga ao Fundo Brasil R$ 150 por imóvel (no máximo R$ 1.200).', async () => {
+  }, { img: '081' }),
+  K('rara', '🌪️ Crise mundial', 'Todos pagam ao Fundo Brasil 10% do dinheiro disponível, arredondado para baixo, limitado a R$ 800 por jogador.', async () => {
+    for (const q of alive()) { const v = Math.min(800, Math.floor(q.money * .1)); if (v > 0) await pay(q, v, null, 'crise mundial', CARD_PAY); }
+  }, { neg: true, img: '082' }),
+  K('rara', '🎩 Golpe de mestre', 'Guarde. O banco paga até R$ 1.500 do seu próximo aluguel. Você paga o excedente.', null, { hold: 'golpe', ico: '🎩', img: '083' }),
+  K('rara', '🚔 Operação Federal', 'Quem tiver mais imóveis paga R$ 150 por imóvel ao Fundo Brasil, limitado a R$ 1.200.', async () => {
     const t = mostProps(), n = owned(t).length;
     if (!n) return log('🚔 Ninguém tem imóveis: a operação não encontrou nada');
     sfx.siren(); log(`🚔 A Operação Federal bateu na porta de ${esc(t.name)} (${n} imóveis)`);
     await pay(t, Math.min(1200, n * 150), null, 'Operação Federal', CARD_PAY);
-  }, { neg: p => owned(mostProps()).length > 0 && mostProps() === p }),
-  K('rara', '📜 Herdeiro secreto', 'Ganhe de graça o imóvel livre mais barato. Se não houver imóvel livre, receba R$ 1.200.', async p => {
+  }, { neg: p => owned(mostProps()).length > 0 && mostProps() === p, img: '084' }),
+  K('rara', '🗝️ Herdeiro secreto', 'Receba o imóvel livre mais barato. Se nenhum estiver livre, receba R$ 1.200 do banco.', async p => {
     const free = freeProps().sort((a, b) => SPACES[a].price - SPACES[b].price);
     if (!free.length) return gain(p, 1200, 'herança do herdeiro secreto');
     await buyProperty(p, free[0], 0, 'herança do herdeiro secreto');
-  }),
-  K('rara', '🗡️ Vingança', 'Guarde esta carta. Quando um adversário usar uma carta diretamente contra você, o efeito volta para ele.', null, { hold: 'vinganca', ico: '🗡️' }),
-  K('rara', '👑 Imperador', 'Ganhe duas estrelas grátis nos seus imóveis.', p => giveStar(p, 'Imperador', 2)),
-  K('rara', '🔁 Carta reversa', 'Guarde esta carta. Quando uma carta mandar você pagar um adversário, é ele quem paga você (até R$ 800). Não vale para aluguel.', null, { hold: 'reversa', ico: '🔁' }),
+  }, { img: '085' }),
+  K('rara', '🗡️ Vingança', 'Guarde. Devolva ao autor o efeito de uma carta contra você ou um imóvel seu. Não vale contra efeitos coletivos.', null, { hold: 'vinganca', ico: '🗡️', img: '086' }),
+  K('rara', '👑 Imperador do bairro', 'Ganhe duas estrelas, distribuídas entre seus imóveis como quiser.', p => giveStar(p, 'Imperador do bairro', 2), { img: '087' }),
+  K('rara', '🔁 Carta reversa', 'Guarde. Se uma carta mandar pagar um adversário, ele paga você, até R$ 800. Cancele a cobrança original. Não vale para aluguel.', null, { hold: 'reversa', ico: '🔁', img: '088' }),
+  K('rara', '🍀 Caramelo da sorte', 'Receba R$ 500 do banco e ganhe uma estrela.', async p => { gain(p, 500, 'Caramelo da sorte'); await giveStar(p, 'Caramelo da sorte'); }, { img: '089' }),
+  K('rara', '☂️ Seguro contra o caos', 'Guarde. Cancele sua parte financeira de uma carta, até R$ 800. Pague o excedente; os demais continuam afetados.', null, { hold: 'seguro', ico: '☂️', img: '090' }),
+  K('rara', '🧱 Mutirão de recuperação', 'O banco paga o resgate de um imóvel hipotecado seu, até R$ 1.000. Você pode completar a diferença. Sem hipotecas, receba R$ 400.', async p => {
+    const list = owned(p).filter(i => props[i].mort);
+    if (!list.length) return gain(p, 400, 'mutirão de recuperação (sem hipotecas)');
+    const ok = list.filter(i => redeemCost(i) - 1000 <= p.money);
+    if (!ok.length) return log(`🧱 ${esc(p.name)} não tinha como completar o resgate de nenhum imóvel`);
+    const i = p.cpu ? [...ok].sort((a, b) => SPACES[b].rent - SPACES[a].rent)[0]
+      : await chooseProp('🧱 Qual imóvel o mutirão vai recuperar?', ok, k => `${SPACES[k].n}: resgate de ${fmt(redeemCost(k))}${redeemCost(k) > 1000 ? ` (você completa ${fmt(redeemCost(k) - 1000)})` : ''}`, 'Recuperar');
+    const extra = Math.max(0, redeemCost(i) - 1000);
+    if (extra) { p.money -= extra; floatText(p, '-' + fmt(extra), 'var(--bad)'); }
+    props[i].mort = 0; updateCell(i); flashCell(i); focusOn(lotPos(i), 1400); sfx.star();
+    log(`🧱 O mutirão recuperou <b>${SPACES[i].n}</b> para ${esc(p.name)}${extra ? ` (completou ${fmt(extra)})` : ''}: volta a cobrar aluguel`);
+    renderPanel(); await sleep(800);
+  }, { img: '091' }),
+  K('rara', '🤝 Patrocínio milionário', 'Receba R$ 200 do banco por imóvel seu, limitado a R$ 1.200.', p => {
+    const n = owned(p).length;
+    if (!n) return log(`🤝 ${esc(p.name)} ainda não tem imóveis para patrocinar`);
+    gain(p, Math.min(1200, 200 * n), `patrocínio milionário (${n} imóve${n > 1 ? 'is' : 'l'})`);
+  }, { img: '092' }),
+  K('rara', '⭐ Cliente VIP', 'Guarde. No próximo aluguel recebido, o banco paga um bônus igual a ele, até R$ 600. O visitante paga o aluguel normal.', null, { hold: 'vip', ico: '⭐', img: '093' }),
+  K('rara', '📜 Alvará relâmpago', 'Você pode comprar qualquer imóvel livre com até R$ 500 de desconto, limitado ao preço. Se não comprar, receba R$ 200 do banco.', async p => {
+    const cost = i => Math.max(0, SPACES[i].price - 500);
+    const list = freeProps().filter(i => cost(i) <= p.money).sort((a, b) => SPACES[b].price - SPACES[a].price);
+    let i = -1;
+    if (list.length) i = p.cpu ? (list.find(k => p.money - cost(k) >= 800) ?? -1)
+      : await chooseProp('📜 Qual imóvel livre você quer comprar com o alvará?', list, k => `${SPACES[k].n}: ${fmt(cost(k))} (tabela ${fmt(SPACES[k].price)})`, 'Comprar', 'Não comprar');
+    if (i < 0) return gain(p, 200, 'não usou o alvará relâmpago');
+    await buyProperty(p, i, cost(i), 'alvará relâmpago');
+  }, { img: '094' }),
+  K('rara', '🐷 Segunda chance', 'Guarde. Antes de uma falência ou resgate de emergência, receba R$ 800 do banco e tente quitar a dívida novamente.', null, { hold: 'segunda', ico: '🐷', img: '095' }),
+  K('rara', '🐱 O pequeno cresceu', 'O jogador de menor patrimônio recebe R$ 800 do banco.', () => { const q = poorest(); gain(q, 800, 'o pequeno cresceu'); }, { img: '096' }),
+  K('rara', '💡 Prêmio de inovação', 'Escolha: receber R$ 700 do banco ou ganhar duas estrelas.', async p => {
+    const list = starable(p);
+    let star = false;
+    if (list.length) star = p.cpu ? SPACES[bestStarTarget(list)].price >= 1500 : (await ask('💡 Qual prêmio você quer?', ['Ganhar duas estrelas', 'Receber R$ 700'])) === 0;
+    if (star) await giveStar(p, 'prêmio de inovação', 2); else gain(p, 700, 'prêmio de inovação');
+  }, { img: '097' }),
+  K('rara', '🚐 Carona do Caramelo', 'Vá para a Largada e receba R$ 800 uma vez. Conta como uma passagem, inclusive para cobranças pendentes.', async p => {
+    p.pos = 0; sfx.hop();
+    await walkTo(p, slotFor(p), 1400, 6, 1); settleOthers(p);
+    log(`🚐 O Caramelo deu carona para ${esc(p.name)} até a Largada`);
+    await passStart(p);
+    if (p.passedStart) { p.passedStart = false; playerEmote(p, 'cheer'); }
+  }, { img: '098' }),
+  K('rara', '🎨 Rebranding nacional', 'Redistribua suas estrelas entre seus imóveis, respeitando três por imóvel. Depois, receba R$ 300 do banco.', async p => {
+    const mine = owned(p), total = mine.reduce((t, i) => t + props[i].stars, 0);
+    if (total && mine.length > 1) {
+      mine.forEach(i => { props[i].stars = 0; updateCell(i); });
+      log(`🎨 ${esc(p.name)} vai redistribuir ${total} estrela${total > 1 ? 's' : ''}`);
+      for (let k = 0; k < total; k++) {
+        const list = mine.filter(i => props[i].stars < MAX_STARS);
+        const i = p.cpu ? [...list].sort((a, b) => SPACES[b].rent - SPACES[a].rent)[0]
+          : await chooseProp(`🎨 Onde vai a estrela ${k + 1} de ${total}?`, list, propLabel, 'Colocar aqui');
+        props[i].stars++; updateCell(i); flashCell(i);
+      }
+      sfx.star(); renderPanel();
+    }
+    gain(p, 300, 'rebranding nacional');
+  }, { img: '099' }),
+  K('rara', '🎉 Final feliz, por enquanto', 'Receba R$ 1.000 do banco. Cada adversário recebe R$ 200.', p => {
+    gain(p, 1000, 'final feliz, por enquanto');
+    opponents(p).forEach(o => gain(o, 200, `final feliz de ${p.name}`));
+  }, { img: '100' }),
 ];
 const isNeg = (c, p) => typeof c.neg === 'function' ? c.neg(p) : !!c.neg;
 
@@ -4458,6 +4652,11 @@ async function playCard(p, id, dice, o = {}) {
   await showCard(p, c, ignored ? '🔮 A vidente avisou: carta negativa! Você ignora o efeito.' : c.hold ? '📥 Esta carta fica guardada com você e vale uma única vez.' : '');
   log(`🔄 ${esc(p.name)}: <b>${c.t}</b>. ${c.d}${ignored ? ' <i>(ignorada graças à vidente)</i>' : ''}`);
   if (ignored) { discard.push(id); return; }
+  // 🔮 Consulta com a vidente: depois de ler a carta revelada, escolhe resolver ou descartar sem efeito
+  if (o.choose) {
+    const keep = p.cpu ? !isNeg(c, p) : (await ask('🔮 A vidente revelou esta carta. O que você faz?', ['Resolver a carta', 'Descartar sem efeito'])) === 0;
+    if (!keep) { discard.push(id); log(`🔮 ${esc(p.name)} descartou “${esc(c.t)}” sem efeito`); return; }
+  }
   if (c.hold) { p.held.push(id); renderPanel(); return; }
   discard.push(id);
   await c.run(p, dice, o.depth || 0);
