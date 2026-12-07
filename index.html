@@ -386,14 +386,15 @@
   #openFx h2 { margin: 0; font: 900 clamp(26px, 4.4vw, 48px) 'Segoe UI', sans-serif; color: #ffd84d; text-shadow: 0 4px 0 #0007; letter-spacing: .02em; }
   #opMsg { min-height: 1.4em; padding: .45rem 1.3rem; border-radius: 999px; background: #0d1f4bcc; border: 3px solid #f4c542; font: 800 clamp(15px, 2vw, 21px) 'Segoe UI', sans-serif; text-align: center; max-width: 92vw; }
   #opGrid { display: flex; flex-wrap: wrap; justify-content: center; gap: 1.4vw; max-width: 96vw; }
-  .op-card { position: relative; width: clamp(130px, 14vw, 190px); padding: .5rem .5rem .7rem; border-radius: 20px; background: linear-gradient(#fffdf4, #f1e6c4); color: #13265c; border: 4px solid var(--c); box-shadow: 0 10px 24px #0008; text-align: center; transition: transform .35s, opacity .4s, filter .4s, box-shadow .35s; }
+  /* sem cartão em volta: só o personagem no pedestal, o nome e o resultado, direto no fundo */
+  .op-card { position: relative; width: clamp(130px, 14vw, 190px); padding: .2rem; color: #fff; text-align: center; transition: transform .35s, opacity .4s, filter .4s; }
   .op-card img, .op-card canvas { width: 100%; aspect-ratio: 340 / 620; max-height: 32vh; object-fit: contain; display: block; }
-  .op-card.turn { transform: translateY(-10px) scale(1.05); box-shadow: 0 0 0 4px #ffd84d, 0 16px 30px #000a; }
+  .op-card.turn { transform: translateY(-10px) scale(1.05); filter: drop-shadow(0 0 14px #ffd84dcc); }
   .op-card.lose { opacity: .45; filter: grayscale(.8); transform: scale(.94); }
   .op-card.win { transform: translateY(-14px) scale(1.12); animation: opWin 1s ease-in-out infinite alternate; }
-  .op-nm { font: 900 18px 'Segoe UI', sans-serif; margin-top: .2rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .op-res { min-height: 58px; display: flex; align-items: center; justify-content: center; gap: .3rem; font: 900 22px 'Segoe UI', sans-serif; }
-  .op-res .die { font-size: 50px; line-height: 1; color: #002776; }
+  .op-nm { display: inline-block; max-width: 100%; font: 900 17px 'Segoe UI', sans-serif; margin-top: .3rem; padding: .12rem .8rem; border-radius: 99px; background: var(--c); box-shadow: 0 3px 0 #0006; text-shadow: 0 1px 0 #0005; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .op-res { min-height: 58px; display: flex; align-items: center; justify-content: center; gap: .3rem; font: 900 22px 'Segoe UI', sans-serif; text-shadow: 0 2px 0 #0007; }
+  .op-res .die { font-size: 50px; line-height: 1; color: #fff; }
   .op-res .die.roll { animation: opShake .12s linear infinite; }
   .op-rps { font-size: 46px; line-height: 1; }
   .op-rps.pop { animation: evPop .4s ease-out; }
@@ -401,9 +402,13 @@
   .op-act button { border: 0; border-radius: 14px; padding: .55rem .8rem; background: #1b8a3a; color: #fff; font: 900 16px 'Segoe UI', sans-serif; cursor: pointer; box-shadow: 0 4px 0 #0d5a24; }
   .op-act button:hover { filter: brightness(1.1); }
   .op-act button.rps { background: #17324d; box-shadow: 0 4px 0 #0a1a2b; font-size: 28px; padding: .3rem .55rem; }
-  .op-wait { font: 800 14px 'Segoe UI', sans-serif; color: #4b6680; }
+  .op-wait { font: 800 14px 'Segoe UI', sans-serif; color: #d7f5e1; text-shadow: 0 1px 0 #0007; }
+  /* confete caindo em cima de quem começa */
+  .op-conf { position: absolute; left: -35%; right: -35%; top: -12%; height: 0; pointer-events: none; z-index: 2; }
+  .op-conf i { position: absolute; top: 0; width: 9px; height: 13px; border-radius: 2px; animation: opFall var(--d) cubic-bezier(.3, .2, .6, 1) var(--w) both; }
+  @keyframes opFall { from { transform: translate(0, -30px) rotate(0); opacity: 1; } 85% { opacity: 1; } to { transform: translate(var(--x), 44vh) rotate(var(--r)); opacity: 0; } }
   @keyframes opShake { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-14deg) translateY(-3px); } 75% { transform: rotate(14deg) translateY(2px); } }
-  @keyframes opWin { from { box-shadow: 0 0 0 5px #ffd84d, 0 0 26px #ffd84d88, 0 18px 34px #000a; } to { box-shadow: 0 0 0 5px #ffd84d, 0 0 54px #ffd84dee, 0 18px 34px #000a; } }
+  @keyframes opWin { from { filter: drop-shadow(0 0 10px #ffd84d88); } to { filter: drop-shadow(0 0 26px #ffd84dee); } }
   /* ---------- menu de escolha de personagens: o escolhido gira em 3D no pedestal ---------- */
   #chars { background: radial-gradient(ellipse at 50% 38%, #1f7a3e 0%, #0e4a26 55%, #072a16 100%); font-family: Nunito, "Segoe UI", system-ui, sans-serif; color: #fff; }
   #chars .blur { background-image: url(assets/painel.webp); opacity: .35; }
@@ -4531,6 +4536,9 @@ async function opening() {
     grid.querySelectorAll('.op-act').forEach(a => { a.innerHTML = ''; });
     card(w).classList.remove('lose'); card(w).classList.add('win');
     if (figs[w.idx]) charEmote(figs[w.idx], 'wave');   // quem começa acena
+    { const cf = document.createElement('div'); cf.className = 'op-conf'; const cols = ['#009c3b', '#ffdf00', '#002776', '#ffffff', '#ff7a1a'];
+      cf.innerHTML = Array.from({ length: 70 }, () => `<i style="left:${Math.random() * 100}%;background:${cols[Math.floor(Math.random() * cols.length)]};--d:${1.6 + Math.random() * 1.2}s;--w:${Math.random() * .9}s;--x:${(Math.random() - .5) * 120}px;--r:${(Math.random() - .5) * 900}deg"></i>`).join('');
+      card(w).appendChild(cf); }   // confete em cima de quem começa
     say(`🏆 <b>${esc(w.name)}</b> começa a partida!`); sfx.win();
     await sleep(2600); chk();
     return w.idx;
