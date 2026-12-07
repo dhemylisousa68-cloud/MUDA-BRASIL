@@ -120,7 +120,7 @@
   #stage { position: absolute; inset: 0; }
   #stage canvas { display: block; touch-action: none; }
   /* ---------- reação do personagem no canto inferior direito (dos ombros para cima) ---------- */
-  #react { position: absolute; right: 0; bottom: 0; z-index: 7; width: clamp(200px, 27vw, 320px); aspect-ratio: 4 / 3; pointer-events: none; opacity: 0; transform: translateY(16px) scale(.85); transition: opacity .25s, transform .3s cubic-bezier(.3, 1.5, .5, 1); }
+  #react { position: absolute; right: 0; bottom: 0; z-index: 7; width: clamp(230px, 31vw, 370px); aspect-ratio: 4 / 3; pointer-events: none; opacity: 0; transform: translateY(16px) scale(.85); transition: opacity .25s, transform .3s cubic-bezier(.3, 1.5, .5, 1); }
   #react.show { opacity: 1; transform: none; }
   #react b { position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); white-space: nowrap; font: 900 .85rem Nunito, "Segoe UI", system-ui, sans-serif; color: #fff; padding: .15rem .7rem; border-radius: 99px; background: var(--rc, #1d7a3a); box-shadow: 0 2px 0 #0004; }
   #tip { position: absolute; display: none; pointer-events: none; z-index: 8; background: #fff; color: var(--text); border-radius: 10px; padding: .5rem .7rem; font-size: .8rem; box-shadow: 0 6px 18px #0003; white-space: pre-line; max-width: 240px; }
@@ -4653,8 +4653,8 @@ function reactTick(dt, t) {
   // a câmera acompanha a cabeça (nos pulinhos ela sobe), enquadrando dos ombros para cima
   if (!rx.head) ch.traverse(o => { if (!rx.head && o.isBone && /^head$/i.test(o.name)) rx.head = o; });
   const H = (PIECES[rx.k].glbH || GLB_H) * CHAR_S;
-  const y = rx.head ? rx.head.getWorldPosition(rx.tgt).y + H * .1 : H * .74;
-  rx.cam.position.set(0, y + H * .04, H * 2); rx.cam.lookAt(0, y, 0);
+  const y = rx.head ? rx.head.getWorldPosition(rx.tgt).y + H * .18 : H * .8;
+  rx.cam.position.set(0, y + H * .04, H * 2.4); rx.cam.lookAt(0, y, 0);   // longe o bastante para as orelhas caberem
   const r = el.getBoundingClientRect(), c = renderer.domElement.getBoundingClientRect(), b = 0;
   const x = r.left - c.left + b, w = r.width - b * 2, h = r.height - b * 2, yy = c.bottom - r.bottom + b;
   if (w < 4 || h < 4) return;
