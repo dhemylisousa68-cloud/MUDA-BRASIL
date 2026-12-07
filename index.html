@@ -123,6 +123,11 @@
   #react { position: absolute; right: 0; bottom: 0; z-index: 7; width: clamp(230px, 31vw, 370px); aspect-ratio: 4 / 3; pointer-events: none; opacity: 0; transform: translateY(16px) scale(.85); transition: opacity .25s, transform .3s cubic-bezier(.3, 1.5, .5, 1); }
   #react.show { opacity: 1; transform: none; }
   #react b { position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); white-space: nowrap; font: 900 .85rem Nunito, "Segoe UI", system-ui, sans-serif; color: #fff; padding: .15rem .7rem; border-radius: 99px; background: var(--rc, #1d7a3a); box-shadow: 0 2px 0 #0004; }
+  #duel { position: absolute; right: 0; bottom: 0; z-index: 7; width: clamp(260px, calc(50vw - 222px), 560px);   /* sem ficar atrás do painel da vez */ aspect-ratio: 8 / 3; pointer-events: none; opacity: 0; transform: translateY(16px) scale(.85); transition: opacity .25s, transform .3s cubic-bezier(.3, 1.5, .5, 1); }
+  #duel.show { opacity: 1; transform: none; }
+  #duel b { position: absolute; bottom: 8px; transform: translateX(-50%); white-space: nowrap; font: 900 .85rem Nunito, "Segoe UI", system-ui, sans-serif; color: #fff; padding: .15rem .7rem; border-radius: 99px; background: var(--rc, #1d7a3a); box-shadow: 0 2px 0 #0004; }
+  #duel b:first-child { left: 25%; } #duel b:last-child { left: 75%; }
+  #duel b:first-child::before { content: "💰 "; } #duel b:last-child::before { content: "😡 "; }
   #tip { position: absolute; display: none; pointer-events: none; z-index: 8; background: #fff; color: var(--text); border-radius: 10px; padding: .5rem .7rem; font-size: .8rem; box-shadow: 0 6px 18px #0003; white-space: pre-line; max-width: 240px; }
   .float { position: absolute; z-index: 7; font-weight: 900; pointer-events: none; white-space: nowrap; font-size: 1.15rem; transform: translate(-50%, -50%); text-shadow: 0 2px 0 #fff, 0 0 6px #fff; animation: floatUp 1.5s ease-out forwards; }
   @keyframes floatUp { to { transform: translate(-50%, -260%); opacity: 0; } }
@@ -600,6 +605,7 @@
     <div id="stage"></div>
     <div id="tip"></div>
     <div id="react"><b></b></div>
+    <div id="duel"><b></b><b></b></div>
   </div>
   <div class="hud" id="hudTL">
     <div class="logo"><span class="lstar">★</span><div class="flagb"><div class="fl"></div><b>MUDA BRASIL</b></div><span class="lstar">★</span></div>
@@ -818,7 +824,8 @@ const PIECES = [
     glbClips: { walk: /andar/i, wave: /aceno/i, cheer: /ganhar/i, sad: /perder/i, dance: /exibi/i, win: /vit/i },
     glbIdle: 'assets/foxlin-idle.json',
     glbChamp: 'assets/foxlin-campeao.glb',   // no ranking: campeão com troféu (se vencer)
-    glbLose: 'assets/foxlin-derrota.glb' },   // no ranking: derrota (se perder)   // animação de espera (parado no tabuleiro), num arquivo pequeno à parte   // 1.8: as orelhas contam na altura; assim fica do tamanho do Jack
+    glbLose: 'assets/foxlin-derrota.glb',   // no ranking: derrota (se perder)
+    glbAngry: 'assets/foxlin-raiva.glb' },   // pegadinha: quando perde para um adversário, faz a raiva no canto da tela
 ];
 
 const $ = s => document.querySelector(s);
@@ -3339,7 +3346,7 @@ async function pay(p, v, to, why, o = {}) {
   floatText(p, '-' + fmt(paid), 'var(--bad)'); sfx.pay();
   if (to === 'pot' || !to) pot += paid;   // o que se paga ao banco também vai para o Fundo Brasil
   else if (to) { to.money += paid; floatText(to, '+' + fmt(paid), 'var(--money)'); }
-  if (inTrick && to && to !== 'pot') playerEmote(p, 'sad');   // pagou a um adversário numa pegadinha: fica triste
+  if (inTrick && to && to !== 'pot') { if (p.ch && !p.out) charEmote(p.ch, 'sad'); showDuel(to, p); }   // pegadinha: perdeu para um adversário, fica triste e os dois aparecem no canto
   if (why) log(`💸 ${esc(p.name)} pagou ${fmt(paid)}${to && to !== 'pot' ? ' para ' + esc(to.name) : ' ao Fundo Brasil'} (${why})`);
   // 💍 Casou por interesse: metade do próximo aluguel recebido vai para o "cônjuge"
   if (o.rent && to && to !== 'pot' && to.marriedTo != null) {
@@ -4660,7 +4667,9 @@ function extraModel(gl) {
   const m = SkeletonUtils.clone(gl.scene); m.updateMatrixWorld(true);
   const box = new THREE.Box3(); m.traverse(o => { if (!o.isMesh) return; if (o.isSkinnedMesh) o.computeBoundingBox(); else if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); box.union((o.isSkinnedMesh ? o.boundingBox : o.geometry.boundingBox).clone().applyMatrix4(o.matrixWorld)); });
   const k = 1 / ((box.max.y - box.min.y) || 1); m.scale.setScalar(k); m.position.y = -box.min.y * k;
-  const mx = new THREE.AnimationMixer(m); gl.animations.forEach(a => mx.clipAction(a).play());
+  // trilhas de deformação só para as malhas que têm deformação (as outras dariam erro no console)
+  const hasMorph = n => { let ok = false; m.traverse(o => { if (o.name === n && o.morphTargetInfluences) ok = true; }); return ok; };
+  const mx = new THREE.AnimationMixer(m); gl.animations.forEach(a => { const c = a.clone(); c.tracks = c.tracks.filter(tr => !tr.name.endsWith(".morphTargetInfluences") || hasMorph(tr.name.split(".")[0])); mx.clipAction(c).play(); });
   return { m, mx };
 }
 // pedestal dourado e câmera das fotos de corpo inteiro (340 × 620), para os personagens 3D animados
@@ -4807,7 +4816,7 @@ function reactChar(k) {
   return rx.chars[k];
 }
 function showReaction(p, name, opt = {}) {
-  if (!PIECES[p.piece] || !PIECES[p.piece].glb) return;
+  if (!PIECES[p.piece] || !PIECES[p.piece].glb || du.on) return;   // durante o duelo, só o duelo aparece no canto
   const ch = reactChar(p.piece);
   if (rx.cur !== ch) { if (rx.cur) rx.sc.remove(rx.cur); rx.sc.add(ch); rx.cur = ch; rx.head = null; }
   charEmote(ch, name, opt);
@@ -4835,6 +4844,72 @@ function reactTick(dt, t) {
   // fundo transparente: só limpa a profundidade, o personagem fica por cima do tabuleiro
   const ac = renderer.autoClear; renderer.autoClear = false; renderer.clearDepth();
   renderer.render(rx.sc, rx.cam);
+  renderer.autoClear = ac; renderer.shadowMap.autoUpdate = sh;
+  renderer.setScissorTest(false); renderer.setViewport(0, 0, c.width, c.height);
+}
+// ---------- duelo no canto inferior direito ----------
+// Quando alguém cai numa pegadinha e paga a um adversário, os dois aparecem lado a lado no canto, sem fundo,
+// dos ombros para cima: quem ganhou à esquerda e quem perdeu à direita. Quem perdeu faz a raiva (glbAngry,
+// um modelo inteiro com boca, caninos e o símbolo na testa), se tiver; senão fica triste. Quem ganhou comemora.
+const du = { on: false, until: 0, slots: [], tmp: new THREE.Vector3() };
+function duelSlot(q, lost) {
+  const pc = PIECES[q.piece], sc = new THREE.Scene(), H = (pc.glbH || GLB_H) * CHAR_S;
+  sc.add(new THREE.HemisphereLight('#ffffff', '#9fb3c4', 1.9));
+  const l = new THREE.DirectionalLight('#fff3df', 2.3); l.position.set(lost ? -3 : 3, 6, 8); sc.add(l);
+  const s = { sc, H, cam: new THREE.PerspectiveCamera(24, 1, .05, 60), head: null, tick: null };
+  const plain = () => {
+    const g = makeChar(pc), u = g.userData; sc.add(g);
+    g.children.forEach(c => { if (c !== u.model) c.visible = false; });   // sem o anel do tabuleiro
+    g.rotation.y = lost ? -.35 : .35;   // um virado para o outro
+    if (u.glb) { charEmote(g, lost ? 'sad' : 'cheer', lost ? { loop: true } : {}); s.tick = (dt, t) => tickGlb(g, dt, t, 0, false); }
+    else if (u.sprite) s.tick = (dt, t) => tickSprite(g, dt, t, 0, false, s.cam);
+    s.root = g;
+  };
+  const gl = lost && pc.glbAngry && du.angry[pc.glbAngry];
+  if (gl) {
+    const { m, mx } = extraModel(gl), g = new THREE.Group(); g.add(m); sc.add(g);
+    g.scale.setScalar(H); g.rotation.y = -.35;
+    m.traverse(o => { if (o.isMesh && o.material) { o.material = o.material.clone(); o.material.envMap = glbEnvMap(); } });
+    s.tick = dt => mx.update(dt); s.root = g;
+  } else plain();
+  return s;
+}
+du.angry = {};   // modelos de raiva já baixados
+function preloadAngry() {
+  players.forEach(p => { const src = PIECES[p.piece] && PIECES[p.piece].glbAngry; if (src && !du.angry[src]) loadExtraGlb(src).then(gl => { du.angry[src] = gl; }).catch(e => console.warn('Sem a animação de raiva', e)); });
+}
+function showDuel(win, lose) {
+  if (!win || !lose || win === lose || !PIECES[win.piece] || !PIECES[lose.piece]) return;
+  du.slots = [duelSlot(win, false), duelSlot(lose, true)];
+  du.on = true; du.until = performance.now() + 4200;
+  $('#react').classList.remove('show'); rx.cur && rx.sc.remove(rx.cur); rx.cur = null;
+  const el = $('#duel'), [a, b] = el.querySelectorAll('b');
+  a.textContent = win.name; a.style.setProperty('--rc', PIECES[win.piece].color);
+  b.textContent = lose.name; b.style.setProperty('--rc', PIECES[lose.piece].color);
+  el.classList.add('show');
+}
+function duelTick(dt, t) {
+  if (!du.on) return;
+  const el = $('#duel');
+  if (performance.now() > du.until) { du.on = false; du.slots = []; el.classList.remove('show'); return; }
+  const r = el.getBoundingClientRect(), c = renderer.domElement.getBoundingClientRect();
+  const w = r.width / 2, h = r.height, yy = c.bottom - r.bottom;
+  if (w < 4 || h < 4) return;
+  const sh = renderer.shadowMap.autoUpdate, ac = renderer.autoClear;
+  renderer.shadowMap.autoUpdate = false; renderer.autoClear = false; renderer.setScissorTest(true);
+  du.slots.forEach((s, i) => {
+    if (s.tick) s.tick(dt, t);
+    // a câmera acompanha a cabeça, enquadrando dos ombros para cima (como na reação de um só)
+    if (!s.head) s.root.traverse(o => { if (!s.head && o.isBone && /^head$/i.test(o.name)) s.head = o; });
+    // sem esqueleto (personagens de bloquinhos e de massinha): pelo tamanho do corpo, uma vez só
+    if (!s.head && !s.box) { const b = new THREE.Box3().setFromObject(s.root); if (!b.isEmpty()) { const hh = b.max.y - b.min.y; s.box = { y: b.max.y - hh * .2, H: hh * .78 }; } }
+    const y = s.head ? s.head.getWorldPosition(du.tmp).y + s.H * .18 : s.box ? s.box.y : s.H * .8, D = s.head || !s.box ? s.H : s.box.H;
+    s.cam.position.set(0, y + D * .04, D * 2.4); s.cam.lookAt(0, y, 0);
+    s.cam.aspect = w / h; s.cam.updateProjectionMatrix();
+    const x = r.left - c.left + w * i;
+    renderer.setViewport(x, yy, w, h); renderer.setScissor(x, yy, w, h);
+    renderer.clearDepth(); renderer.render(s.sc, s.cam);
+  });
   renderer.autoClear = ac; renderer.shadowMap.autoUpdate = sh;
   renderer.setScissorTest(false); renderer.setViewport(0, 0, c.width, c.height);
 }
@@ -4881,7 +4956,7 @@ function loop() {
   else focus = null;
   controls.update();
   renderer.render(scene, camera);
-  reactTick(dt, t);
+  reactTick(dt, t); duelTick(dt, t);
   if (cardActive && cRen) { cardTick(dt, t); cRen.render(cScene, cCam); }
   charMenuTick(dt, t);
 }
@@ -5183,6 +5258,7 @@ function startGame(cfg) {
   });
   Object.keys(props).forEach(i => updateCell(+i, false));
   players.forEach(p => { p.ch.position.copy(slotFor(p)); p.ch.rotation.y = -Math.PI / 2; });
+  setTimeout(preloadAngry, 4000);   // a raiva só aparece numa pegadinha: baixa depois que a partida começou
   turn = firstTurn = 0; round = 1; pot = 0; busy = true; over = false; focus = null; logicMin = 0; resetDeck();
   durationMin = cfg.duration; startTime = Date.now(); elimAnnounced = false;
   $('#againBtn').disabled = net.on && !net.host;
@@ -5215,6 +5291,7 @@ window.addEventListener('resize', () => { if (cardActive) cardResize(); });
 window.__mb = {
   skipMinutes: m => { startTime -= m * 60000; updateClock(); },
   nextCard: q => { const id = typeof q === 'number' ? q : CARDS.findIndex(c => c.t.toLowerCase().includes(String(q).toLowerCase())); forcedCard = id >= 0 ? id : null; return id >= 0 ? CARDS[id].t : 'não encontrada'; },
+  duel: (a, b) => showDuel(players[a], players[b]),
   hold: (q, k = turn) => { const id = CARDS.findIndex(c => c.hold && c.t.toLowerCase().includes(String(q).toLowerCase())); if (id >= 0) { players[k].held.push(id); renderPanel(); } return id >= 0 ? CARDS[id].t : 'não encontrada'; },
   cards: () => CARDS.map((c, k) => `${k}: [${c.cat}] ${c.t}`),
   state: () => ({ players: players.map(p => ({ name: p.name, money: p.money, pos: p.pos, out: p.out, held: p.held.map(id => CARDS[id].t), dues: p.dues, onca: p.onca, marriedTo: p.marriedTo, props: owned(p).map(i => SPACES[i].n + ' ' + props[i].stars + '⭐') })), deck: deck.length, discard: discard.length, pot, round }),
