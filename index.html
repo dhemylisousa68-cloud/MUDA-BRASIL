@@ -776,6 +776,13 @@
     #win .wn-btns button { font-size: 4cqw; padding: 2.4cqw 1cqw; }
     #podium .pd-nm { font-size: 3cqw; } #podium .pd-n { font-size: 6cqw; }
   }
+  /* carta no meio da tela: embaixo só quem tirou e o botão Continuar (o texto já está na carta) */
+  #effectPanel, #effectPanel.v { left: 50%; top: auto; bottom: 3.5vh; width: auto; max-width: 94vw; transform: translate(-50%, 30px); border-radius: 99px; }
+  #effectPanel.show, #effectPanel.v.show { transform: translate(-50%, 0); }
+  #effectPanel .hd, #effectPanel h3, #effectPanel p, #effectPanel .note { display: none; }
+  #effectPanel .bd { display: flex; align-items: center; gap: 1rem; padding: .45rem .5rem .45rem 1rem; }
+  #effectPanel .who { margin: 0; font-size: 1.02rem; white-space: nowrap; }
+  #effectPanel #cardOk { width: auto; min-width: 190px; padding: .6rem 1.6rem; font-size: 1.15rem; }
 </style>
 <script type="importmap">
 { "imports": {
@@ -1492,52 +1499,75 @@ function drawCardBack(g) {
 }
 // contorno simplificado do mapa do Brasil (0 a 1)
 const BR_PTS = [[.30, .04], [.42, .09], [.52, .02], [.60, .10], [.70, .12], [.80, .20], [.95, .27], [1, .36], [.92, .47], [.86, .60], [.80, .70], [.70, .78], [.60, .86], [.52, .98], [.46, .92], [.48, .82], [.40, .72], [.36, .60], [.24, .55], [.14, .50], [.04, .42], [0, .32], [.08, .22], [.18, .20], [.22, .10]];
+// ilustrações das cartas (assets/cartas/*.jpg): carregam no começo da partida; sem a imagem, entra a cena com o ícone
+const CARD_IMGS = {};
+function cardImg(k) { if (!CARD_IMGS[k]) { const im = new Image(); im.src = `assets/cartas/${k}.webp`; CARD_IMGS[k] = im; } return CARD_IMGS[k]; }
+const cardTitle = t => t.replace(/^\p{Extended_Pictographic}[️‍\p{Extended_Pictographic}\p{Emoji_Modifier}]*\s*/u, '');
 function drawCardFront(g, c) {
-  // frente no novo visual: moldura dourada, faixa verde com o logo, cena com o ícone da carta, categoria e título
+  // com a arte pronta (assets/cartas), a frente é a carta inteira, do jeito que foi desenhada (com texto e número),
+  // em WebP com fundo transparente (setCardFace dá à face 3D o formato da imagem). Sem a arte, desenha no mesmo estilo.
   const W = CARD_W, H = CARD_H, cat = CARD_CATS[c.cat];
-  const m = /^(\p{Extended_Pictographic}[️‍\p{Extended_Pictographic}\p{Emoji_Modifier}]*)\s*(.*)$/u.exec(c.t);
-  const ico = m ? m[1] : '🃏', title = m ? m[2] : c.t;
+  const art = c.img && CARD_IMGS[c.img];
+  if (art && art.complete && art.naturalWidth) {
+    g.clearRect(0, 0, W, H); g.drawImage(art, 0, 0, W, H);   // carta inteira, fundo transparente: a face 3D toma o formato da própria carta
+    return;
+  }
+  const m = /^(\p{Extended_Pictographic}[️‍\p{Extended_Pictographic}\p{Emoji_Modifier}]*)/u.exec(c.t);
+  const ico = m ? m[1] : '🃏', title = cardTitle(c.t);
   g.clearRect(0, 0, W, H);
   g.fillStyle = '#f0c533'; rr(g, 0, 0, W, H, 34); g.fill();
-  const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#fdf7ea'); bg.addColorStop(1, '#f3e4c4');
-  g.fillStyle = bg; rr(g, 16, 16, W - 32, H - 32, 24); g.fill();
-  g.lineWidth = 3; g.strokeStyle = '#e2c98f'; rr(g, 16, 16, W - 32, H - 32, 24); g.stroke();
-  // faixa verde com o logo e o friso amarelo
-  const lg = g.createLinearGradient(0, 36, 0, 156); lg.addColorStop(0, '#2a9a4a'); lg.addColorStop(1, '#16722f');
-  g.fillStyle = lg; rr(g, 36, 36, W - 72, 120, 18); g.fill();
-  g.fillStyle = '#ffd21f'; g.fillRect(36, 140, W - 72, 7);
-  g.save(); rr(g, 36, 36, W - 72, 120, 18); g.clip(); g.fillStyle = '#0e5a24'; g.fillRect(36, 147, W - 72, 12); g.restore();
-  cardLogo(g, W / 2, 92, .78);
-  // cena: céu, prédios, arbustos, chão e o ícone da carta bem grande
-  const sx = 36, sy = 170, sw = W - 72, sh = 268;
-  g.save(); rr(g, sx, sy, sw, sh, 16); g.clip();
-  const sky = g.createLinearGradient(0, sy, 0, sy + sh); sky.addColorStop(0, '#a9dcff'); sky.addColorStop(1, '#e9f6ff');
-  g.fillStyle = sky; g.fillRect(sx, sy, sw, sh);
-  g.fillStyle = '#ffffffd0'; [[110, 214, 30], [140, 206, 24], [330, 226, 26], [356, 218, 20]].forEach(([x, y, r]) => { g.beginPath(); g.arc(x, y, r, 0, 6.29); g.fill(); });
-  [[30, 120, '#8fa6c9'], [70, 170, '#7e97c0'], [112, 132, '#9db2d3'], [300, 150, '#8fa6c9'], [342, 196, '#7e97c0'], [392, 136, '#9db2d3']].forEach(([x, h, col]) => {
-    const by = sy + sh - 34;
-    g.fillStyle = col; g.fillRect(x, by - h, 46, h);
-    g.fillStyle = '#ffe9a6'; for (let yy = by - h + 12; yy < by - 10; yy += 20) for (let xx = x + 8; xx < x + 40; xx += 14) g.fillRect(xx, yy, 7, 10);
-  });
-  g.fillStyle = '#5fb85a'; g.fillRect(sx, sy + sh - 34, sw, 34);
-  g.fillStyle = '#3f9a43'; [[60, 24], [96, 30], [132, 20], [340, 22], [378, 30], [418, 24]].forEach(([x, r]) => { g.beginPath(); g.arc(x, sy + sh - 34, r, Math.PI, 0); g.fill(); });
-  const glow = g.createRadialGradient(W / 2, sy + sh / 2 - 6, 10, W / 2, sy + sh / 2 - 6, 120);
-  glow.addColorStop(0, '#ffffffee'); glow.addColorStop(.6, '#fff8dc99'); glow.addColorStop(1, '#fff8dc00');
-  g.fillStyle = glow; g.beginPath(); g.arc(W / 2, sy + sh / 2 - 6, 120, 0, 6.29); g.fill();
-  g.fillStyle = '#00000026'; g.beginPath(); g.ellipse(W / 2, sy + sh - 30, 78, 12, 0, 0, 6.29); g.fill();
-  g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '150px Segoe UI Emoji, Apple Color Emoji, Noto Color Emoji, sans-serif';
-  g.fillStyle = '#000'; g.fillText(ico, W / 2, sy + sh / 2 - 4);
+  const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#fdf8ec'); bg.addColorStop(1, '#f4e7c9');
+  g.fillStyle = bg; rr(g, 12, 12, W - 24, H - 24, 26); g.fill();
+  g.lineWidth = 3; g.strokeStyle = '#e8d6a8'; rr(g, 12, 12, W - 24, H - 24, 26); g.stroke();
+  // logo em duas linhas e a categoria
+  g.textBaseline = 'middle'; g.textAlign = 'left'; g.fillStyle = '#13285a';
+  g.font = '900 34px Nunito, Segoe UI, sans-serif'; g.fillText('MUDA', 38, 48); g.fillText('BRASIL', 38, 80);
+  g.font = '900 25px Nunito, Segoe UI, sans-serif';
+  const lbl = cat.label.toUpperCase(), pw = Math.max(150, g.measureText(lbl).width + 44), px = W - 36 - pw;
+  g.fillStyle = cat.color; rr(g, px, 38, pw, 50, 25); g.fill();
+  g.fillStyle = '#00000026'; rr(g, px + 6, 80, pw - 12, 6, 3); g.fill();
+  g.fillStyle = '#ffffff'; g.textAlign = 'center'; g.fillText(lbl, px + pw / 2, 64);
+  // ilustração
+  const sx = 28, sy = 102, sw = W - 56, sh = 236, im = c.img && CARD_IMGS[c.img];
+  g.save(); rr(g, sx, sy, sw, sh, 22); g.clip();
+  if (im && im.complete && im.naturalWidth) {
+    const s = Math.max(sw / im.naturalWidth, sh / im.naturalHeight), w = im.naturalWidth * s, h = im.naturalHeight * s;
+    g.drawImage(im, sx + (sw - w) / 2, sy + (sh - h) / 2, w, h);
+  } else {
+    // cena: céu, prédios, arbustos, chão e o ícone da carta bem grande
+    const sky = g.createLinearGradient(0, sy, 0, sy + sh); sky.addColorStop(0, '#a9dcff'); sky.addColorStop(1, '#e9f6ff');
+    g.fillStyle = sky; g.fillRect(sx, sy, sw, sh);
+    [[30, 120, '#8fa6c9'], [70, 170, '#7e97c0'], [112, 132, '#9db2d3'], [300, 150, '#8fa6c9'], [342, 196, '#7e97c0'], [392, 136, '#9db2d3']].forEach(([x, h, col]) => {
+      const by = sy + sh - 34;
+      g.fillStyle = col; g.fillRect(x, by - h, 46, h);
+      g.fillStyle = '#ffe9a6'; for (let yy = by - h + 12; yy < by - 10; yy += 20) for (let xx = x + 8; xx < x + 40; xx += 14) g.fillRect(xx, yy, 7, 10);
+    });
+    g.fillStyle = '#5fb85a'; g.fillRect(sx, sy + sh - 34, sw, 34);
+    g.fillStyle = '#3f9a43'; [[60, 24], [96, 30], [132, 20], [340, 22], [378, 30], [418, 24]].forEach(([x, r]) => { g.beginPath(); g.arc(x, sy + sh - 34, r, Math.PI, 0); g.fill(); });
+    const glow = g.createRadialGradient(W / 2, sy + sh / 2 - 6, 10, W / 2, sy + sh / 2 - 6, 120);
+    glow.addColorStop(0, '#ffffffee'); glow.addColorStop(.6, '#fff8dc99'); glow.addColorStop(1, '#fff8dc00');
+    g.fillStyle = glow; g.beginPath(); g.arc(W / 2, sy + sh / 2 - 6, 120, 0, 6.29); g.fill();
+    g.textAlign = 'center'; g.font = '150px Segoe UI Emoji, Apple Color Emoji, Noto Color Emoji, sans-serif';
+    g.fillStyle = '#000'; g.fillText(ico, W / 2, sy + sh / 2 - 4);
+  }
   g.restore();
-  g.lineWidth = 4; g.strokeStyle = '#e2c98f'; rr(g, sx, sy, sw, sh, 16); g.stroke();
-  // categoria
-  g.fillStyle = cat.color; rr(g, 36, 454, W - 72, 50, 14); g.fill();
-  g.fillStyle = '#00000030'; g.fillRect(50, 498, W - 100, 4);
-  g.fillStyle = '#ffffff'; g.font = '900 26px Nunito, Segoe UI, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
-  g.fillText(cat.label.toUpperCase(), W / 2, 480);
-  // título
-  g.fillStyle = '#13285a'; g.font = '900 34px Nunito, Segoe UI, sans-serif';
-  const lines = wrap(g, title, W - 96).slice(0, 3);
-  lines.forEach((l, k) => g.fillText(l, W / 2, 582 + (k - (lines.length - 1) / 2) * 42));
+  g.lineWidth = 4; g.strokeStyle = '#e8d6a8'; rr(g, sx, sy, sw, sh, 22); g.stroke();
+  // título (até 2 linhas) e, embaixo, o texto do efeito
+  g.fillStyle = '#13285a'; g.textAlign = 'center';
+  let fs = 42, lines;
+  for (;;) { g.font = `900 ${fs}px Nunito, Segoe UI, sans-serif`; lines = wrap(g, title, W - 64); if (lines.length <= 2 && lines.every(l => g.measureText(l).width <= W - 64) || fs <= 30) break; fs -= 3; }
+  lines = lines.slice(0, 2);
+  let y = sy + sh + 22 + fs * .55;
+  lines.forEach(l => { g.fillText(l, W / 2, y); y += fs * 1.1; });
+  y += 4;
+  if (c.hold) {
+    g.font = '900 22px Nunito, Segoe UI, sans-serif'; const tw = g.measureText('CARTA GUARDADA').width + 36;
+    g.fillStyle = cat.color; rr(g, W / 2 - tw / 2, y - 14, tw, 34, 17); g.fill();
+    g.fillStyle = '#fff'; g.fillText('CARTA GUARDADA', W / 2, y + 3); g.fillStyle = '#13285a'; y += 40;
+  }
+  let ts = 25, tl;
+  for (;;) { g.font = `700 ${ts}px Nunito, Segoe UI, sans-serif`; tl = wrap(g, c.d, W - 70); if (y + tl.length * ts * 1.22 <= H - 30 || ts <= 17) break; ts -= 1; }
+  tl.forEach((l, k) => g.fillText(l, W / 2, y + ts * .5 + k * ts * 1.22));
 }
 const cardBackTex = canvasTex(CARD_W, CARD_H, drawCardBack);
 
@@ -3166,6 +3196,7 @@ function pendingOf(p) {
     if (o.onca === p.idx) out.push({ key: 'onca-' + o.idx, kind: 'debt', ico: '🐆', t: 'Amigo da onça', d: `Você paga a próxima despesa de ${esc(o.name)} (até ${fmt(500)}).` });
     if (o.marriedTo === p.idx) out.push({ key: 'wed-' + o.idx, kind: 'gain', ico: '💍', t: 'Casamento por interesse', d: `Você fica com metade do próximo aluguel que ${esc(o.name)} receber.` });
   });
+  if (p.bico > 0) out.push({ key: 'bico', kind: 'gain', ico: '🍢', t: 'Bico de fim de semana', d: `Recebe ${fmt(p.bico)} na próxima passagem pela Largada.` });
   if (p.onca != null) out.push({ key: 'onca', kind: 'gain', ico: '🐆', t: 'Amigo da onça', d: `${nm(p.onca)} paga a sua próxima despesa (até ${fmt(500)}).` });
   return out;
 }
@@ -3740,6 +3771,20 @@ async function pay(p, v, to, why, o = {}) {
       if (v <= 0) return;
     }
   }
+  // 🐆 Amigo da onça (carta guardada): passa uma despesa de carta de até R$ 500 para um adversário (não vale para aluguel)
+  if (o.card && !o.rent && !o.noOnca && v >= 100 && heldIdx(p, 'onca') >= 0) {
+    const list = opponents(p).filter(q => q !== to), c = Math.min(v, 500);
+    const use = list.length && (p.cpu ? v >= 200 : (await ask(`🐆 ${esc(p.name)}, usar o <b>Amigo da onça</b> e passar ${fmt(c)} desta despesa para um adversário?`, ['Usar Amigo da onça', 'Pagar normalmente'], false, p)) === 0);
+    if (use) {
+      const h = list.length === 1 || p.cpu ? [...list].sort((a, b) => b.money - a.money)[0] : list[await ask('🐆 Quem paga a despesa?', list.map(q => `${dotHTML(q)} ${esc(q.name)}`), false, p)];
+      useHeld(p, 'onca'); sfx.card();
+      banner(`🐆 Amigo da onça! ${h.name} paga ${fmt(c)}`, '#c62828');
+      log(`🐆 ${esc(p.name)} usou o <b>Amigo da onça</b>: ${esc(h.name)} pagou ${fmt(c)} da despesa`);
+      await pay(h, c, to, `amigo da onça de ${p.name}`, { card: true, noReverse: true, noOnca: true });
+      v -= c; renderPanel();
+      if (v <= 0) return;
+    }
+  }
   // 🎩 Golpe de mestre: o banco paga até R$ 1.500 do próximo aluguel
   if (o.rent && to && to !== 'pot' && heldIdx(p, 'golpe') >= 0) {
     useHeld(p, 'golpe');
@@ -3783,7 +3828,7 @@ async function pay(p, v, to, why, o = {}) {
   if (o.rent && to && to !== 'pot' && to.marriedTo != null) {
     const s = players[to.marriedTo]; to.marriedTo = null;
     if (s && !s.out && s !== to) {
-      const half = Math.round(paid / 2);
+      const half = Math.floor(paid / 2);   // arredondada para baixo
       to.money -= half; s.money += half; floatText(s, '💍 +' + fmt(half), 'var(--money)');
       log(`💍 ${esc(s.name)} ficou com ${fmt(half)}, metade do aluguel que ${esc(to.name)} recebeu`);
     }
@@ -3933,6 +3978,7 @@ async function passStart(p) {
   p.laps = (p.laps || 0) + 1;
   p.passedStart = true;   // comemora quando parar de andar (andando, o gesto seria cortado)
   gain(p, PASS_BONUS, 'passou pela Largada');
+  if (p.bico > 0) { const v = p.bico; p.bico = 0; await sleep(400); gain(p, v, 'bico de fim de semana'); }
   if (p.carDebt > 0) {
     p.carDebt--;
     await sleep(400);
@@ -3960,7 +4006,7 @@ async function goJam(p) {
   log(`🚔 ${esc(p.name)} foi para a Cadeia: fica ${JAIL_TURNS} rodadas sem jogar ou paga ${fmt(JAIL_BAIL)} de fiança`);
 }
 
-// ================== CARTAS MUDA BRASIL: baralho de 50 cartas ==================
+// ================== CARTAS MUDA BRASIL: baralho de 76 cartas (20 clássicas, 20 de caos, 20 de estabelecimentos, 8 de risco e 8 raras) ==================
 const CARD_SAFE_MIN = 60;           // nenhuma carta elimina nos primeiros 60 minutos
 const CARD_PAY = { card: true };
 const alive = () => players.filter(q => !q.out);
@@ -4005,6 +4051,19 @@ async function hostile(att, vic, label) {
   log(`🗡️ ${esc(vic.name)} usou <b>Vingança</b>: o efeito de “${esc(label)}” voltou para ${esc(att.name)}`);
   await sleep(900); return true;
 }
+// alvo de uma carta: 🕊️ Paz no grupo cancela ('cancel'); 🗡️ Vingança devolve o efeito ('back'); sem nada, null
+async function target(att, vic, label) {
+  if (heldIdx(vic, 'paz') >= 0) {
+    const use = vic.cpu || (await ask(`🕊️ ${esc(vic.name)}, ${esc(att.name)} usou <b>${esc(label)}</b> contra você. Usar a carta Paz no grupo e cancelar?`, ['Cancelar com Paz no grupo', 'Não usar'], false, vic)) === 0;
+    if (use) {
+      useHeld(vic, 'paz'); sfx.card();
+      banner(`🕊️ Paz no grupo! ${vic.name} cancelou a carta`, '#1d7a3a');
+      log(`🕊️ ${esc(vic.name)} usou <b>Paz no grupo por cinco minutos</b> e cancelou “${esc(label)}”`);
+      await sleep(900); return 'cancel';
+    }
+  }
+  return (await hostile(att, vic, label)) ? 'back' : null;
+}
 async function giveStar(p, why, n = 1) {
   for (let k = 0; k < n; k++) {
     const list = starable(p);
@@ -4028,138 +4087,264 @@ async function investCard(p, cost, label, win, test) {
   if (test(v)) gain(p, win, `${label} deu certo`); else log(`${label}: ${esc(p.name)} perdeu o investimento`);
 }
 
+// 🏷️ Feirão de bairro (carta guardada): R$ 300 de desconto na próxima compra pelo preço da tabela, até o preço do imóvel.
+// Só vale no preço da tabela, então não soma com o leilão nem com outro desconto.
+const feirao = (p, price) => heldIdx(p, 'feirao') >= 0 ? Math.max(0, price - 300) : price;
+async function buyAtTable(p, i, why) {
+  const price = feirao(p, SPACES[i].price);
+  if (price < SPACES[i].price) {
+    useHeld(p, 'feirao');
+    banner(`🏷️ Feirão de bairro! ${fmt(SPACES[i].price - price)} de desconto`, '#1d7a3a');
+    log(`🏷️ ${esc(p.name)} usou o <b>Feirão de bairro</b>: ${SPACES[i].n} saiu por ${fmt(price)} em vez de ${fmt(SPACES[i].price)}`);
+  }
+  await buyProperty(p, i, price, why);
+}
 const K = (cat, t, d, run, x = {}) => ({ cat, t, d, run, ...x });
 const E = (cat, t, d, name, amt, why) => K(cat, t, d, p => payEstablishment(p, name, amt, why), { neg: true });
 const CARDS = [
-  // ---------- 12 clássicas ----------
-  K('classica', '🚗 Comprou um carro por impulso', 'Pague R$ 400 agora e R$ 250 nas próximas duas passagens pela Largada.',
-    async p => { await pay(p, 400, null, 'carro por impulso', CARD_PAY); if (!p.out) { p.carDebt += 2; renderPanel(); } }, { neg: true }),
-  E('classica', '🛒 Compra do mês com fome', 'Pague R$ 300 ao dono do supermercado.', 'Supermercado', 300, 'compra do mês'),
-  E('classica', '🏥 Precisou de atendimento particular', 'Pague R$ 450 ao dono da clínica.', 'Clínica particular', 450, 'atendimento particular'),
-  E('classica', '👟 Foi comprar uma meia…', 'Pague R$ 200 ao dono da loja de sapatos.', 'Loja de sapatos', 200, 'foi comprar uma meia'),
-  E('classica', '🔧 O carro resolveu parar', 'Pague R$ 350 ao dono da oficina.', 'Oficina mecânica', 350, 'carro quebrado'),
-  K('classica', '🏢 Virou empresário sem querer', 'Você pode comprar o imóvel livre mais barato pelo preço da tabela.', async p => {
+  // ---------- 20 clássicas: cotidiano brasileiro (cada uma com a sua ilustração em assets/cartas) ----------
+  K('classica', '💸 O Pix caiu!', 'Receba R$ 300 do banco.', p => gain(p, 300, 'o Pix caiu'), { img: '001' }),
+  K('classica', '🚗 Comprou um carro por impulso', 'Pague R$ 400 ao banco agora e R$ 250 em cada uma das próximas duas passagens pela Largada.',
+    async p => { await pay(p, 400, null, 'carro por impulso', CARD_PAY); if (!p.out) { p.carDebt += 2; renderPanel(); } }, { neg: true, img: '002' }),
+  { ...E('classica', '🛒 Compra do mês com fome', 'Pague R$ 300 ao dono do supermercado.', 'Supermercado', 300, 'compra do mês'), img: '003' },
+  { ...E('classica', '🏥 Era só uma consulta', 'Pague R$ 450 ao dono da clínica.', 'Clínica particular', 450, 'era só uma consulta'), img: '004' },
+  { ...E('classica', '👟 Foi comprar uma meia…', 'Pague R$ 200 ao dono da loja de sapatos.', 'Loja de sapatos', 200, 'foi comprar uma meia'), img: '005' },
+  { ...E('classica', '🔧 O carro escolheu a segunda-feira', 'Pague R$ 350 ao dono da oficina.', 'Oficina mecânica', 350, 'o carro quebrou na segunda-feira'), img: '006' },
+  K('classica', '🏢 Empresário por acidente', 'Você pode comprar o imóvel livre mais barato pelo preço da tabela.', async p => {
     const free = freeProps().sort((a, b) => SPACES[a].price - SPACES[b].price);
     if (!free.length) return log('🏢 Nenhum imóvel livre: nada acontece');
-    const i = free[0];
-    if (p.money < SPACES[i].price) return log(`🏢 ${esc(p.name)} não tinha ${fmt(SPACES[i].price)} para comprar ${SPACES[i].n}`);
-    if (!p.cpu && !(await askBuy(p, i, SPACES[i].price, `🏢 <b>Virou empresário sem querer:</b> você pode comprar <b>${SPACES[i].n}</b> pelo preço da tabela.`))) return log(`🏢 ${esc(p.name)} preferiu não comprar ${SPACES[i].n}`);
-    await buyProperty(p, i, SPACES[i].price, 'virou empresário sem querer');
-  }),
-  K('classica', '🔨 Arrematou sem perceber', 'Você pode comprar um imóvel livre sorteado com 25% de desconto. Você paga no máximo R$ 1.500; o banco cobre o restante.', async p => {
+    const i = free[0], price = feirao(p, SPACES[i].price);
+    if (p.money < price) return log(`🏢 ${esc(p.name)} não tinha ${fmt(price)} para comprar ${SPACES[i].n}`);
+    if (!p.cpu && !(await askBuy(p, i, price, `🏢 <b>Empresário por acidente:</b> você pode comprar <b>${SPACES[i].n}</b> pelo preço da tabela${price < SPACES[i].price ? ` (com o Feirão de bairro, sai por ${fmt(price)})` : ''}.`))) return log(`🏢 ${esc(p.name)} preferiu não comprar ${SPACES[i].n}`);
+    await buyAtTable(p, i, 'empresário por acidente');
+  }, { img: '007' }),
+  K('classica', '🔨 Levantei a mão no leilão', 'Você pode comprar um imóvel livre sorteado com 25% de desconto. Seu pagamento fica limitado a R$ 1.500; o banco cobre o restante.', async p => {
     const free = freeProps();
     if (!free.length) return log('🔨 Nenhum imóvel livre: nada acontece');
     const i = free[Math.floor(rng() * free.length)];
     const price = Math.min(Math.round(SPACES[i].price * .75), 1500);
     if (p.money < price) return log(`🔨 ${esc(p.name)} não tinha ${fmt(price)} para arrematar ${SPACES[i].n}`);
-    if (!p.cpu && !(await askBuy(p, i, price, `🔨 <b>Arrematou sem perceber:</b> <b>${SPACES[i].n}</b> com desconto, por ${fmt(price)}. Deseja comprar?`))) return log(`🔨 ${esc(p.name)} preferiu não arrematar ${SPACES[i].n}`);
-    await buyProperty(p, i, price, 'arrematou com desconto');
-  }),
-  K('classica', '💸 Caiu no golpe do investimento garantido', 'Pague R$ 500 ao Fundo Brasil.', p => pay(p, 500, null, 'golpe do investimento garantido', CARD_PAY), { neg: true }),
-  K('classica', '🎉 Seu negócio viralizou', 'Adicione uma estrela a um imóvel seu.', p => giveStar(p, 'negócio viralizou')),
-  K('classica', '🌟 Prêmio de melhor empresa', 'Escolha entre receber R$ 400 ou ganhar uma estrela.', async p => {
+    if (!p.cpu && !(await askBuy(p, i, price, `🔨 <b>Levantei a mão no leilão:</b> <b>${SPACES[i].n}</b> com desconto, por ${fmt(price)}. Deseja comprar?`))) return log(`🔨 ${esc(p.name)} preferiu não arrematar ${SPACES[i].n}`);
+    await buyProperty(p, i, price, 'arrematou no leilão');
+  }, { img: '008' }),
+  K('classica', '📉 Rendimento garantido, prejuízo também', 'Pague R$ 500 ao Fundo Brasil.', p => pay(p, 500, null, 'rendimento garantido, prejuízo também', CARD_PAY), { neg: true, img: '009' }),
+  K('classica', '📲 Seu negócio virou trend', 'Ganhe uma estrela em um imóvel seu.', p => giveStar(p, 'negócio virou trend'), { img: '010' }),
+  K('classica', '🏆 Melhor empresa do bairro', 'Escolha: receber R$ 400 do banco ou ganhar uma estrela.', async p => {
     const list = starable(p);
     let star = false;
-    if (list.length) star = p.cpu ? SPACES[bestStarTarget(list)].price >= 1000 : (await ask('🌟 Qual prêmio você quer?', ['Ganhar estrela', 'Receber R$ 400'])) === 0;
-    if (star) await giveStar(p, 'prêmio de melhor empresa'); else gain(p, 400, 'prêmio de melhor empresa');
-  }),
-  K('classica', '📉 Péssima avaliação', 'Um imóvel seu perde uma estrela. Se não tiver estrelas, pague R$ 150 ao Fundo Brasil.', async p => {
+    if (list.length) star = p.cpu ? SPACES[bestStarTarget(list)].price >= 1000 : (await ask('🏆 Qual prêmio você quer?', ['Ganhar estrela', 'Receber R$ 400'])) === 0;
+    if (star) await giveStar(p, 'melhor empresa do bairro'); else gain(p, 400, 'melhor empresa do bairro');
+  }, { img: '011' }),
+  K('classica', '⭐ Uma estrela no aplicativo', 'Um imóvel seu perde uma estrela. Se nenhum tiver estrelas, pague R$ 150 ao Fundo Brasil.', async p => {
     const list = starredOf(p);
-    if (!list.length) return pay(p, 150, null, 'péssima avaliação', CARD_PAY);
-    const i = p.cpu ? [...list].sort((a, b) => SPACES[a].rent - SPACES[b].rent)[0] : await chooseProp('📉 Qual imóvel perde uma estrela?', list, propLabel, 'Confirmar');
-    await loseStar(p, i, 'péssima avaliação');
-  }, { neg: true }),
-  K('classica', '🥂 O mais rico banca a festa', 'O jogador com maior patrimônio paga R$ 100 a cada adversário.', async () => {
+    if (!list.length) return pay(p, 150, null, 'uma estrela no aplicativo', CARD_PAY);
+    const i = p.cpu ? [...list].sort((a, b) => SPACES[a].rent - SPACES[b].rent)[0] : await chooseProp('⭐ Qual imóvel perde uma estrela?', list, propLabel, 'Confirmar');
+    await loseStar(p, i, 'uma estrela no aplicativo');
+  }, { neg: true, img: '012' }),
+  K('classica', '💰 Quem ostenta paga', 'O jogador de maior patrimônio paga R$ 100 a cada adversário.', async () => {
     const rich = richest();
-    log(`🥂 ${esc(rich.name)} é o mais rico e banca a festa`);
-    for (const o of opponents(rich)) await pay(rich, 100, o, 'bancou a festa', CARD_PAY);
-  }, { neg: p => richest() === p }),
+    log(`💰 ${esc(rich.name)} tem o maior patrimônio e paga a conta`);
+    for (const o of opponents(rich)) await pay(rich, 100, o, 'quem ostenta paga', CARD_PAY);
+  }, { neg: p => richest() === p, img: '013' }),
+  K('classica', '🩳 Dinheiro no bolso da bermuda', 'Receba R$ 150 do banco.', p => gain(p, 150, 'dinheiro no bolso da bermuda'), { img: '014' }),
+  K('classica', '📧 Boleto esquecido no e-mail', 'Pague R$ 200 ao Fundo Brasil.', p => pay(p, 200, null, 'boleto esquecido no e-mail', CARD_PAY), { neg: true, img: '015' }),
+  K('classica', '🧾 Restituição inesperada', 'Receba R$ 350 do banco.', p => gain(p, 350, 'restituição inesperada'), { img: '016' }),
+  K('classica', '🍢 Bico de fim de semana', 'Escolha: receber R$ 200 agora ou R$ 400 na próxima passagem pela Largada.', async p => {
+    const later = p.cpu ? p.money >= 800 : (await ask('🍢 Como você quer receber o bico?', ['R$ 200 agora', 'R$ 400 na Largada'])) === 1;
+    if (later) { p.bico = (p.bico || 0) + 400; log(`🍢 ${esc(p.name)} vai receber ${fmt(400)} na próxima passagem pela Largada`); renderPanel(); }
+    else gain(p, 200, 'bico de fim de semana');
+  }, { img: '017' }),
+  K('classica', '👛 Caramelo trouxe a carteira', 'Receba R$ 250 do banco por devolver a carteira encontrada pelo cachorro.', p => gain(p, 250, 'devolveu a carteira que o Caramelo achou'), { img: '018' }),
+  K('classica', '🧱 Reforma que nunca termina', 'Pague R$ 250 ao banco. Você pode pagar mais R$ 150 para ganhar uma estrela em um imóvel seu.', async p => {
+    await pay(p, 250, null, 'reforma que nunca termina', CARD_PAY);
+    if (p.out || !starable(p).length || p.money < 150) return;
+    const more = p.cpu ? p.money >= 900 && SPACES[bestStarTarget(starable(p))].price >= 900 : (await ask(`🧱 Pagar mais ${fmt(150)} para ganhar uma estrela em um imóvel seu?`, ['Pagar e ganhar estrela', 'Não, obrigado'])) === 0;
+    if (!more) return;
+    await pay(p, 150, null, 'terminou a reforma', CARD_PAY);
+    if (!p.out) await giveStar(p, 'reforma terminada');
+  }, { neg: true, img: '019' }),
+  K('classica', '🏷️ Feirão de bairro', 'Guarde. Na próxima compra de imóvel pelo preço da tabela, ganhe R$ 300 de desconto, limitado ao preço do imóvel. Não acumula com outro desconto.', null, { hold: 'feirao', ico: '🏷️', img: '020' }),
 
-  // ---------- 10 de caos ----------
-  K('caos', '💍 Casou por interesse', 'Escolha um jogador: você fica com 50% do próximo aluguel que ele receber.', async p => {
+  // ---------- 20 de caos (021 a 040) ----------
+  K('caos', '💍 Casou por interesse', 'Escolha um adversário. Metade do próximo aluguel que ele receber será sua, arredondada para baixo.', async p => {
     const o = await pickPlayer(p, '💍 Casar por interesse com quem?', opponents(p), l => [...l].sort((a, b) => owned(b).length - owned(a).length)[0]);
     if (!o) return;
-    if (await hostile(p, o, 'Casou por interesse')) { p.marriedTo = o.idx; log(`💍 Virou o jogo: ${esc(o.name)} fica com metade do próximo aluguel que ${esc(p.name)} receber`); }
-    else { o.marriedTo = p.idx; log(`💍 ${esc(p.name)} vai ficar com 50% do próximo aluguel que ${esc(o.name)} receber`); }
+    const r = await target(p, o, 'Casou por interesse');
+    if (r === 'cancel') return;
+    if (r === 'back') { p.marriedTo = o.idx; log(`💍 Virou o jogo: ${esc(o.name)} fica com metade do próximo aluguel que ${esc(p.name)} receber`); }
+    else { o.marriedTo = p.idx; log(`💍 ${esc(p.name)} vai ficar com metade do próximo aluguel que ${esc(o.name)} receber`); }
     renderPanel();
-  }),
-  K('caos', '💔 Divórcio milionário', 'Pague R$ 600 a um adversário à sua escolha.', async p => {
-    const o = await pickPlayer(p, '💔 Quem recebe os R$ 600 do divórcio?', opponents(p), l => [...l].sort((a, b) => netWorth(a) - netWorth(b))[0]);
-    if (o) await pay(p, 600, o, 'divórcio milionário', CARD_PAY);
-  }, { neg: true }),
-  K('caos', '👵 Sua sogra veio morar com você', 'Pague R$ 300 agora e mais R$ 200 na próxima passagem pela Largada.', async p => {
-    await pay(p, 300, null, 'a sogra veio morar com você', CARD_PAY);
+  }, { img: '021' }),
+  K('caos', '📊 Divórcio com planilha', 'Pague R$ 600 a um adversário à sua escolha.', async p => {
+    const o = await pickPlayer(p, '📊 Quem recebe os R$ 600 do divórcio?', opponents(p), l => [...l].sort((a, b) => netWorth(a) - netWorth(b))[0]);
+    if (o) await pay(p, 600, o, 'divórcio com planilha', CARD_PAY);
+  }, { neg: true, img: '022' }),
+  K('caos', '🧳 A sogra trouxe as malas', 'Pague R$ 300 ao banco agora e R$ 200 na próxima passagem pela Largada.', async p => {
+    await pay(p, 300, null, 'a sogra trouxe as malas', CARD_PAY);
     if (!p.out) { p.dues = (p.dues || 0) + 200; renderPanel(); }
-  }, { neg: true }),
-  K('caos', '🐆 Amigo da onça', 'Escolha um adversário: ele paga a sua próxima despesa obrigatória, até R$ 500.', async p => {
-    const o = await pickPlayer(p, '🐆 Quem vai pagar a sua próxima despesa?', opponents(p), l => [...l].sort((a, b) => b.money - a.money)[0]);
-    if (!o) return;
-    if (await hostile(p, o, 'Amigo da onça')) { o.onca = p.idx; log(`🐆 Virou o jogo: ${esc(p.name)} vai pagar a próxima despesa de ${esc(o.name)} (até R$ 500)`); }
-    else { p.onca = o.idx; log(`🐆 ${esc(o.name)} vai pagar a próxima despesa de ${esc(p.name)} (até R$ 500)`); }
-    renderPanel();
-  }),
+  }, { neg: true, img: '023' }),
+  K('caos', '🐆 Amigo da onça', 'Carta guardada. Transfira uma despesa de carta de até R$ 500 para um adversário. Não vale para aluguel ou compra voluntária.', null, { hold: 'onca', ico: '🐆', img: '024' }),
   K('caos', '🍾 Rei do camarote', 'Pague R$ 150 a cada adversário.', async p => {
     for (const o of opponents(p)) { if (p.out) break; await pay(p, 150, o, 'rei do camarote', CARD_PAY); }
-  }, { neg: true }),
-  K('caos', '📱 Você virou meme nacional', 'Cada adversário paga R$ 100 para você.', async p => {
+  }, { neg: true, img: '025' }),
+  K('caos', '📱 Você virou meme nacional', 'Receba R$ 100 de cada adversário.', async p => {
     for (const o of opponents(p)) {
       if (p.out) break;
-      if (await hostile(p, o, 'Você virou meme nacional')) await pay(p, 100, o, 'meme devolvido com Vingança', CARD_PAY);
-      else await pay(o, 100, p, `${p.name} virou meme nacional`, CARD_PAY);
+      const r = await target(p, o, 'Você virou meme nacional');
+      if (r === 'back') await pay(p, 100, o, 'meme devolvido com Vingança', CARD_PAY);
+      else if (!r) await pay(o, 100, p, `${p.name} virou meme nacional`, CARD_PAY);
     }
-  }),
-  K('caos', '🗣️ Fofoqueiro profissional', 'Um imóvel de um adversário, à sua escolha, perde uma estrela. Se ninguém tiver estrelas, nada acontece.', async p => {
+  }, { img: '026' }),
+  K('caos', '🦜 Fofoqueiro profissional', 'Escolha um imóvel de um adversário: ele perde uma estrela, se tiver.', async p => {
     const list = opponents(p).flatMap(o => starredOf(o));
-    if (!list.length) return log('🗣️ Nenhum adversário tem estrelas: a fofoca não pegou');
-    const i = p.cpu ? bestStarTarget(list) : await chooseProp('🗣️ Qual imóvel vai perder uma estrela?', list, ownerLabel, 'Espalhar a fofoca');
-    const vic = players[props[i].owner];
-    if (await hostile(p, vic, 'Fofoqueiro profissional')) {
+    if (!list.length) return log('🦜 Nenhum adversário tem estrelas: a fofoca não pegou');
+    const i = p.cpu ? bestStarTarget(list) : await chooseProp('🦜 Qual imóvel vai perder uma estrela?', list, ownerLabel, 'Espalhar a fofoca');
+    const vic = players[props[i].owner], r = await target(p, vic, 'Fofoqueiro profissional');
+    if (r === 'cancel') return;
+    if (r === 'back') {
       const mine = starredOf(p);
-      if (!mine.length) return log(`🗣️ A fofoca voltou, mas ${esc(p.name)} não tinha estrelas para perder`);
+      if (!mine.length) return log(`🦜 A fofoca voltou, mas ${esc(p.name)} não tinha estrelas para perder`);
       return loseStar(p, bestStarTarget(mine), 'a fofoca voltou');
     }
     await loseStar(vic, i, `fofoca de ${p.name}`);
-  }),
-  K('caos', '🪑 Dança das cadeiras', 'Todos trocam de lugar com o próximo jogador, sem ativar as casas.', async () => {
+  }, { img: '027' }),
+  K('caos', '🪑 Dança das cadeiras', 'Cada jogador assume a posição de quem joga depois dele. Não ative as casas nem receba pela Largada.', async () => {
     const l = alive(); if (l.length < 2) return;
     const pos = l.map(q => q.pos);
     l.forEach((q, k) => { q.pos = pos[(k + 1) % l.length]; });
     sfx.hop();
     await Promise.all(l.map(q => walkTo(q, slotFor(q), 1000, 3, 1)));
-    log('🪑 Dança das cadeiras: todo mundo trocou de lugar!');
-  }),
-  K('caos', '✊ Inimigo do capitalismo', 'O jogador mais rico paga R$ 800 ao mais pobre.', async () => {
+    log('🪑 Dança das cadeiras: cada um foi para o lugar de quem joga depois!');
+  }, { img: '028' }),
+  K('caos', '🍖 Redistribuição do churrasco', 'O jogador de maior patrimônio paga R$ 600 ao de menor patrimônio.', async () => {
     const r = richest(), q = poorest();
     if (r === q) return;
-    log(`✊ ${esc(r.name)} é o mais rico e paga ${esc(q.name)}, o mais pobre`);
-    await pay(r, 800, q, 'inimigo do capitalismo', CARD_PAY);
-  }, { neg: p => richest() === p }),
-  K('caos', '🎭 Falso milionário', 'Pague R$ 500 ao Fundo Brasil.', p => pay(p, 500, null, 'falso milionário', CARD_PAY), { neg: true }),
+    log(`🍖 ${esc(r.name)} tem o maior patrimônio e paga ${esc(q.name)}, que tem o menor`);
+    await pay(r, 600, q, 'redistribuição do churrasco', CARD_PAY);
+  }, { neg: p => richest() === p, img: '029' }),
+  K('caos', '🎧 Milionário de internet', 'Pague R$ 400 ao Fundo Brasil.', p => pay(p, 400, null, 'milionário de internet', CARD_PAY), { neg: true, img: '030' }),
+  K('caos', '📲 Pix para a pessoa errada', 'Pague R$ 250 a um adversário sorteado.', async p => {
+    const l = opponents(p); if (!l.length) return;
+    const o = l[Math.floor(rng() * l.length)];
+    log(`📲 O Pix foi parar na conta de ${esc(o.name)}`);
+    await pay(p, 250, o, 'Pix para a pessoa errada', CARD_PAY);
+  }, { neg: true, img: '031' }),
+  K('caos', '🎂 Aniversário no grupo da família', 'Cada adversário paga R$ 80 para você.', async p => {
+    for (const o of opponents(p)) {
+      if (p.out) break;
+      const r = await target(p, o, 'Aniversário no grupo da família');
+      if (r === 'back') await pay(p, 80, o, 'presente devolvido com Vingança', CARD_PAY);
+      else if (!r) await pay(o, 80, p, `aniversário de ${p.name}`, CARD_PAY);
+    }
+  }, { img: '032' }),
+  K('caos', '🔥 Churrasco: ninguém levou nada', 'Pague R$ 300 ao banco. Cada adversário reembolsa você em R$ 50.', async p => {
+    await pay(p, 300, null, 'churrasco em que ninguém levou nada', CARD_PAY);
+    for (const o of opponents(p)) { if (p.out) break; await pay(o, 50, p, `reembolso do churrasco de ${p.name}`, CARD_PAY); }
+  }, { neg: true, img: '033' }),
+  K('caos', '🪩 Festa na sua garagem', 'Escolha: receber R$ 300 do banco ou pagar R$ 100 ao banco para um imóvel de um adversário perder uma estrela.', async p => {
+    const list = opponents(p).flatMap(o => starredOf(o));
+    let hit = false;
+    if (list.length && p.money >= 100) hit = p.cpu ? false : (await ask('🪩 O que fazer com a festa?', ['Receber R$ 300', 'Pagar R$ 100 e tirar uma estrela'])) === 1;
+    if (!hit) return gain(p, 300, 'festa na sua garagem');
+    const i = await chooseProp('🪩 Qual imóvel perde uma estrela?', list, ownerLabel, 'Confirmar');
+    await pay(p, 100, null, 'festa na garagem', CARD_PAY);
+    const vic = players[props[i].owner], r = await target(p, vic, 'Festa na sua garagem');
+    if (r === 'cancel') return;
+    if (r === 'back') { const mine = starredOf(p); return mine.length ? loseStar(p, bestStarTarget(mine), 'a festa voltou') : log(`🪩 A festa voltou, mas ${esc(p.name)} não tinha estrelas`); }
+    await loseStar(vic, i, `festa na garagem de ${p.name}`);
+  }, { img: '034' }),
+  K('caos', '🔄 Troca de endereço', 'Troque de posição com um adversário. Não ative as casas nem receba pela Largada.', async p => {
+    const o = await pickPlayer(p, '🔄 Trocar de lugar com quem?', opponents(p), l => l[Math.floor(rng() * l.length)]);
+    if (!o) return;
+    if (await target(p, o, 'Troca de endereço') === 'cancel') return;
+    [p.pos, o.pos] = [o.pos, p.pos]; sfx.hop();
+    await Promise.all([p, o].map(q => walkTo(q, slotFor(q), 1000, 3, 1)));
+    log(`🔄 ${esc(p.name)} e ${esc(o.name)} trocaram de endereço`);
+  }, { img: '035' }),
+  K('caos', '🔩 Vizinho com furadeira', 'Escolha um adversário. Ele paga R$ 200 ao Fundo Brasil.', async p => {
+    const o = await pickPlayer(p, '🔩 Quem é o vizinho com a furadeira?', opponents(p), l => [...l].sort((a, b) => b.money - a.money)[0]);
+    if (!o) return;
+    const r = await target(p, o, 'Vizinho com furadeira');
+    if (r === 'back') await pay(p, 200, null, 'a furadeira voltou com Vingança', CARD_PAY);
+    else if (!r) await pay(o, 200, null, `vizinho com furadeira (carta de ${p.name})`, CARD_PAY);
+  }, { img: '036' }),
+  K('caos', '🎁 Amigo secreto sem orçamento', 'Cada jogador paga R$ 100 ao próximo na ordem dos turnos. Transferências simultâneas.', async () => {
+    const l = alive(); if (l.length < 2) return;
+    log('🎁 Amigo secreto: cada um dá R$ 100 para quem joga depois');
+    for (let k = 0; k < l.length; k++) if (!l[k].out) await pay(l[k], 100, l[(k + 1) % l.length], 'amigo secreto sem orçamento', { card: true, noReverse: true, noOnca: true });
+  }, { img: '037' }),
+  K('caos', '🔌 Achou o dono do carregador', 'Escolha um adversário: ele paga R$ 150 para você.', async p => {
+    const o = await pickPlayer(p, '🔌 Quem é o dono do carregador?', opponents(p), l => [...l].sort((a, b) => b.money - a.money)[0]);
+    if (!o) return;
+    const r = await target(p, o, 'Achou o dono do carregador');
+    if (r === 'back') await pay(p, 150, o, 'o carregador voltou com Vingança', CARD_PAY);
+    else if (!r) await pay(o, 150, p, 'achou o dono do carregador', CARD_PAY);
+  }, { img: '038' }),
+  K('caos', '🍔 Caramelo roubou o lanche', 'Você e um adversário sorteado pagam R$ 100 cada ao dono da hamburgueria.', async p => {
+    const l = opponents(p), o = l.length ? l[Math.floor(rng() * l.length)] : null;
+    await payEstablishment(p, 'Hamburgueria', 100, 'o Caramelo roubou o lanche');
+    if (o && !o.out) { log(`🍔 O lanche roubado também era de ${esc(o.name)}`); await payEstablishment(o, 'Hamburgueria', 100, 'o Caramelo roubou o lanche'); }
+  }, { neg: p => props[propIndex('Hamburgueria')].owner != null && !ownerIs('Hamburgueria', p), img: '039' }),
+  K('caos', '🕊️ Paz no grupo por cinco minutos', 'Carta guardada. Cancele uma carta contra você ou um imóvel seu. Não cancele efeitos coletivos, aluguel ou cobranças das casas.', null, { hold: 'paz', ico: '🕊️', img: '040' }),
 
-  // ---------- 12 de estabelecimentos ----------
-  K('estab', '🪳 Barata no hambúrguer', 'A hamburgueria perde uma estrela. Se não tiver estrelas, o dono paga R$ 300 ao Fundo Brasil.', async () => {
+  // ---------- 20 de estabelecimentos (041 a 060) ----------
+  K('estab', '🪳 Barata no hambúrguer', 'A hamburgueria perde uma estrela. Sem estrelas, seu dono paga R$ 300 ao Fundo Brasil. Se estiver livre, nada acontece.', async p => {
     const i = propIndex('Hamburgueria'), st = props[i];
-    if (st.owner == null) return log('🪳 A hamburgueria não tem dono: a vigilância só deu uma bronca');
+    if (st.owner == null) return log('🪳 A hamburgueria não tem dono: nada acontece');
     const o = players[st.owner];
+    if (o !== p && await target(p, o, 'Barata no hambúrguer') === 'cancel') return;
     if (st.stars > 0) await loseStar(o, i, 'barata no hambúrguer');
     else await pay(o, 300, null, 'barata no hambúrguer', CARD_PAY);
-  }, { neg: p => ownerIs('Hamburgueria', p) }),
-  E('estab', '🐶 Seu cachorro comeu o sofá', 'Pague R$ 350 ao dono do pet shop.', 'Pet shop', 350, 'o cachorro aprontou'),
-  E('estab', '✂️ Era só para aparar as pontinhas', 'Pague R$ 250 ao dono do salão de beleza.', 'Salão de beleza', 250, 'só as pontinhas'),
-  E('estab', '🏋️ Pagou a academia e nunca foi', 'Pague R$ 300 ao dono da academia.', 'Academia', 300, 'mensalidade da academia'),
-  E('estab', '📱 Comprou celular só para ostentar', 'Pague R$ 600 ao dono da loja de eletrônicos.', 'Loja de eletrônicos', 600, 'celular para ostentar'),
-  E('estab', '🍽️ Pediu o prato mais caro do cardápio', 'Pague R$ 500 ao dono do restaurante.', 'Restaurante', 500, 'prato mais caro'),
-  E('estab', '💐 Esqueceu o aniversário de namoro', 'Pague R$ 200 ao dono da floricultura.', 'Floricultura', 200, 'aniversário de namoro'),
-  E('estab', '🏨 Lua de mel sozinho', 'Pague R$ 700 ao dono do hotel de luxo.', 'Hotel de luxo', 700, 'lua de mel sozinho'),
-  E('estab', '🛍️ Foi ao shopping só para olhar', 'Pague R$ 600 ao dono do shopping center.', 'Shopping center', 600, 'era só para olhar'),
-  E('estab', '🤖 A IA roubou seu emprego', 'Pague R$ 400 ao dono da empresa de tecnologia.', 'Empresa de tecnologia', 400, 'a IA roubou seu emprego'),
-  K('estab', '🥖 Pão virou artigo de luxo', 'O dono da padaria recebe R$ 150 de cada adversário.', async () => {
-    const i = propIndex('Padaria'), st = props[i];
-    if (st.owner == null) return log('🥖 A padaria não tem dono: ninguém lucrou com o pão caro');
+  }, { neg: p => ownerIs('Hamburgueria', p), img: '041' }),
+  { ...E('estab', '🛋️ Seu cachorro comeu o sofá', 'Pague R$ 350 ao dono do pet shop.', 'Pet shop', 350, 'o cachorro comeu o sofá'), img: '042' },
+  { ...E('estab', '✂️ Era só aparar as pontinhas', 'Pague R$ 250 ao dono do salão de beleza.', 'Salão de beleza', 250, 'era só aparar as pontinhas'), img: '043' },
+  { ...E('estab', '🏋️ Academia paga, sofá frequentado', 'Pague R$ 300 ao dono da academia.', 'Academia', 300, 'academia paga, sofá frequentado'), img: '044' },
+  { ...E('estab', '📱 Celular novo, mesmas mensagens', 'Pague R$ 600 ao dono da loja de eletrônicos.', 'Loja de eletrônicos', 600, 'celular novo, mesmas mensagens'), img: '045' },
+  { ...E('estab', '🍽️ Não olhei o preço do prato', 'Pague R$ 500 ao dono do restaurante.', 'Restaurante', 500, 'não olhou o preço do prato'), img: '046' },
+  { ...E('estab', '💐 Esqueceu o aniversário de namoro', 'Pague R$ 200 ao dono da floricultura.', 'Floricultura', 200, 'esqueceu o aniversário de namoro'), img: '047' },
+  { ...E('estab', '🏨 Lua de mel solo', 'Pague R$ 700 ao dono do hotel de luxo.', 'Hotel de luxo', 700, 'lua de mel solo'), img: '048' },
+  E('estab', '🛍️ Shopping: só vou olhar', 'Pague R$ 600 ao dono do shopping center.', 'Shopping center', 600, 'era só para olhar'),
+  E('estab', '🤖 A IA ficou com sua cadeira', 'Pague R$ 400 ao dono da empresa de tecnologia.', 'Empresa de tecnologia', 400, 'a IA ficou com sua cadeira'),
+  K('estab', '🥖 Pão gourmetizado', 'Cada adversário do dono da padaria paga R$ 100 a ele. Se estiver livre, nada acontece.', async () => {
+    const st = props[propIndex('Padaria')];
+    if (st.owner == null) return log('🥖 A padaria não tem dono: nada acontece');
     const o = players[st.owner];
-    for (const q of opponents(o)) await pay(q, 150, o, 'pão virou artigo de luxo', CARD_PAY);
+    for (const q of opponents(o)) await pay(q, 100, o, 'pão gourmetizado', CARD_PAY);
   }, { neg: p => props[propIndex('Padaria')].owner != null && !ownerIs('Padaria', p) }),
-  E('estab', '🚘 Carro novo para impressionar o ex', 'Pague R$ 800 ao dono da concessionária.', 'Concessionária', 800, 'impressionar o ex'),
+  E('estab', '🚘 Carro novo para o ex ver', 'Pague R$ 800 ao dono da concessionária.', 'Concessionária', 800, 'carro novo para o ex ver'),
+  E('estab', '🚗 Reprovou na baliza', 'Pague R$ 250 ao dono da autoescola.', 'Autoescola', 250, 'reprovou na baliza'),
+  E('estab', '📚 Comprou livros para decorar', 'Pague R$ 200 ao dono da livraria.', 'Livraria', 200, 'comprou livros para decorar'),
+  K('estab', '🐾 Pet influencer', 'O dono do pet shop escolhe: R$ 350 do banco ou uma estrela no pet shop. Se estiver livre, nada acontece.', async () => {
+    const i = propIndex('Pet shop'), st = props[i];
+    if (st.owner == null) return log('🐾 O pet shop não tem dono: nada acontece');
+    const o = players[st.owner];
+    let star = false;
+    if (st.stars < MAX_STARS) star = o.cpu ? true : (await ask(`🐾 ${esc(o.name)}, o pet shop virou influencer! O que você prefere?`, ['Estrela no pet shop', 'Receber R$ 350'], false, o)) === 0;
+    if (star) await addStar(o, i, 'pet influencer'); else gain(o, 350, 'pet influencer');
+  }, { img: '055' }),
+  K('estab', '🥩 Rodízio de respeito', 'O dono do restaurante recebe R$ 400 do banco. Se estiver livre, nada acontece.', async () => {
+    const st = props[propIndex('Restaurante')];
+    if (st.owner == null) return log('🥩 O restaurante não tem dono: nada acontece');
+    gain(players[st.owner], 400, 'rodízio de respeito');
+  }, { img: '056' }),
+  K('estab', '✈️ Overbooking premiado', 'O dono do aeroporto paga R$ 300 para você. Se estiver livre, o banco paga; se for seu, nada acontece.', async p => {
+    const st = props[propIndex('Aeroporto')];
+    if (st.owner == null) return gain(p, 300, 'overbooking premiado (pago pelo banco)');
+    if (st.owner === p.idx) return log('✈️ O aeroporto é seu: nada acontece');
+    await pay(players[st.owner], 300, p, 'overbooking premiado', CARD_PAY);
+  }, { img: '057' }),
+  { ...E('estab', '🚌 Excursão da família inteira', 'Pague R$ 250 ao dono da Estação Rodoviária.', 'Estação Rodoviária', 250, 'excursão da família inteira'), img: '058' },
+  K('estab', '🚆 Carga entregue antes do prazo', 'O dono da Ferrovia recebe R$ 400 do banco. Se estiver livre, nada acontece.', async () => {
+    const st = props[propIndex('Ferrovia')];
+    if (st.owner == null) return log('🚆 A Ferrovia não tem dono: nada acontece');
+    gain(players[st.owner], 400, 'carga entregue antes do prazo');
+  }, { img: '059' }),
+  K('estab', '🚉 Movimento na Estação Central', 'O dono da Estação Central recebe R$ 100 do banco por transporte que possui. Se estiver livre, nada acontece.', async () => {
+    const st = props[propIndex('Estação Central')];
+    if (st.owner == null) return log('🚉 A Estação Central não tem dono: nada acontece');
+    const o = players[st.owner], n = owned(o).filter(k => SPACES[k].g === 4).length;
+    gain(o, 100 * n, `movimento na Estação Central (${n} transporte${n > 1 ? 's' : ''})`);
+  }, { img: '060' }),
 
   // ---------- 8 de risco ----------
   K('risco', '🥚 Vendedor de ovo', 'Invista R$ 300 e role um dado: de 1 a 3 você perde o investimento; de 4 a 6 recebe R$ 900.',
@@ -4368,9 +4553,19 @@ function cardTick(dt, t) {
   rays.rotation.z = t * .25; rings[0].rotation.z = t * 1.2; rings[1].rotation.z = -t * .9;
   if (cardIdle) { card3.position.y = cardBase.y + Math.sin(t * 1.6) * .06; card3.rotation.x = Math.sin(t * 1.1) * .05; }
 }
+// carta com arte (WebP transparente): a face vira um retângulo no formato da imagem (os cantos transparentes do PNG fazem o arredondado), sem a borda dourada por trás
+function setCardFace(art) {
+  const a = art ? art.naturalHeight / art.naturalWidth : CH / CW;
+  let w = CW, h = CW * a; if (h > CH) { h = CH; w = CH / a; }
+  const geo = art ? new THREE.PlaneGeometry(w, h) : faceGeo();
+  [cardFront, glare].forEach(m => { m.geometry.dispose(); m.geometry = m === cardFront ? geo : geo.clone(); });
+  cardEdge.visible = !art; frontMat.transparent = !!art; frontMat.alphaTest = art ? .05 : 0; frontMat.needsUpdate = true;
+}
 async function showCard(p, c, note) {
   const cat = CARD_CATS[c.cat];
+  await Promise.race([Promise.all([document.fonts.load('900 54px Nunito'), c.img && !cardImg(c.img).complete ? cardImg(c.img).decode() : 0]).catch(() => {}), sleep(1500)]);   // a ilustração e a letra entram antes de a carta virar
   drawCardFront(frontCanvas.getContext('2d'), c); frontTex.needsUpdate = true;
+  setCardFace(c.img && CARD_IMGS[c.img]?.naturalWidth ? CARD_IMGS[c.img] : null);
   $('#cardCat').textContent = 'MUDA BRASIL · ' + cat.label.toUpperCase();
   $('#cardCat').style.background = cat.color;
   $('#cardWho').innerHTML = `${avatars[p.piece] ? `<img src="${avatars[p.piece]}" alt="">` : dotHTML(p)} ${esc(p.name)} tirou uma carta`;
@@ -4415,13 +4610,13 @@ async function showCard(p, c, note) {
     rays.material.opacity = a * .4; rings.forEach(r => { r.material.opacity = a * .8; });
     rays.scale.setScalar(.6 + e * .6);
   });
-  // 4) a carta vai para o lado e o painel com o efeito aparece
   step.textContent = '4 · O efeito da carta';
-  const to = vertical ? new THREE.Vector3(0, 1.15, 0) : new THREE.Vector3(-1.75, 0, 0), s1 = vertical ? .7 : 1;
+  // 4) a carta fica no meio da tela (sobe um pouco) e embaixo aparece quem tirou e o botão Continuar
+  const to = new THREE.Vector3(0, vertical ? .5 : .34, 0), s1 = vertical ? .92 : 1.08;
   cardPanel.classList.add('show');
   await tween(500, e => {
     card3.position.copy(to).multiplyScalar(e); card3.scale.setScalar(1 + (s1 - 1) * e);
-    card3.rotation.y = 4 * Math.PI + (vertical ? 0 : .25) * e;
+    card3.rotation.y = 4 * Math.PI;
     rays.position.set(to.x * e, to.y * e, -1.5); rings.forEach(r => r.position.copy(to).multiplyScalar(e));
   }, easeOut);
   cardBase.copy(to); cardIdle = true;
@@ -4451,11 +4646,12 @@ async function resolve(p, dice) {
   const i = p.pos, sp = SPACES[i], st = props[i];
   if (sp.t === 'prop') {
     if (st.owner == null) {
-      if (p.money < sp.price) { log(`🏦 ${esc(p.name)} não tem dinheiro para comprar ${sp.n}`); return; }
-      const buy = p.cpu ? p.money - sp.price >= 1000
-        : await askBuy(p, i, sp.price);
+      const price = feirao(p, sp.price);
+      if (p.money < price) { log(`🏦 ${esc(p.name)} não tem dinheiro para comprar ${sp.n}`); return; }
+      const buy = p.cpu ? p.money - price >= 1000
+        : await askBuy(p, i, price, price < sp.price ? `Você caiu na <b>${sp.n}</b>. Com o 🏷️ Feirão de bairro, sai por <b>${fmt(price)}</b>. Deseja comprar?` : '');
       if (p.cpu) await sleep(500);
-      if (buy) await buyProperty(p, i, sp.price);
+      if (buy) await buyAtTable(p, i);
       else log(`🚶 ${esc(p.name)} não comprou ${sp.n}`);
     } else if (st.owner !== p.idx && st.mort) {
       flashCell(i);
@@ -5837,12 +6033,12 @@ function startGame(cfg) {
   show(null); $('#win').style.display = 'none'; stopWinStage();
   $('#log').innerHTML = ''; $('#diceTxt').textContent = ''; $('#prompt').innerHTML = '';
   roster = cfg.roster; propPopK = -1;
-  makeThumbs(); seedRng(cfg.seed); thiefAt = 3; pensionAt = 2; trickCool = {}; decSeq = 0; decVals.clear(); decWait.clear(); net.pending = null;
+  makeThumbs(); CARDS.forEach(c => c.img && cardImg(c.img)); seedRng(cfg.seed); thiefAt = 3; pensionAt = 2; trickCool = {}; decSeq = 0; decVals.clear(); decWait.clear(); net.pending = null;
   players.forEach(p => scene.remove(p.ch));
   props = {}; SPACES.forEach((s, i) => { if (s.t === 'prop') props[i] = { owner: null, stars: 0, mort: 0 }; });
   players = roster.map((s, i) => {
     const pc = PIECES[s.piece], ch = makeChar(pc); scene.add(ch);
-    return { ...pc, idx: i, piece: s.piece, owner: s.owner, name: String(s.name).trim() || pc.name, cpu: s.cpu, pos: 0, money: START_MONEY, skip: 0, carDebt: 0, dues: 0, onca: null, marriedTo: null, held: [], out: false, moving: false, ch };
+    return { ...pc, idx: i, piece: s.piece, owner: s.owner, name: String(s.name).trim() || pc.name, cpu: s.cpu, pos: 0, money: START_MONEY, skip: 0, carDebt: 0, dues: 0, bico: 0, onca: null, marriedTo: null, held: [], out: false, moving: false, ch };
   });
   Object.keys(props).forEach(i => updateCell(+i, false));
   players.forEach(p => { p.ch.position.copy(slotFor(p)); p.ch.rotation.y = -Math.PI / 2; });
@@ -5883,6 +6079,7 @@ window.__mb = {
   duel: (a, b) => showDuel(players[a], players[b]),
   inaug: (k, i) => showInaug(players[k], i),
   hold: (q, k = turn) => { const id = CARDS.findIndex(c => c.hold && c.t.toLowerCase().includes(String(q).toLowerCase())); if (id >= 0) { players[k].held.push(id); renderPanel(); } return id >= 0 ? CARDS[id].t : 'não encontrada'; },
+  fronts: (cat = "classica") => CARDS.filter(c => c.cat === cat).map(c => { if (c.img) cardImg(c.img); const cv = document.createElement("canvas"); cv.width = CARD_W; cv.height = CARD_H; drawCardFront(cv.getContext("2d"), c); return cv.toDataURL("image/jpeg", .8); }),
   cards: () => CARDS.map((c, k) => `${k}: [${c.cat}] ${c.t}`),
   state: () => ({ players: players.map(p => ({ name: p.name, money: p.money, pos: p.pos, out: p.out, held: p.held.map(id => CARDS[id].t), dues: p.dues, onca: p.onca, marriedTo: p.marriedTo, props: owned(p).map(i => SPACES[i].n + ' ' + props[i].stars + '⭐') })), deck: deck.length, discard: discard.length, pot, round }),
   emote: (k, name, loop = false) => playerEmote(players[k], name, { loop }),
