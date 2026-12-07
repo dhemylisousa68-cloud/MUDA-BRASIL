@@ -441,6 +441,7 @@
   #prompt .btns.col button { text-align: left; }
   #banner { position: fixed; left: 50%; top: 14%; transform: translate(-50%, -50%) scale(.6); z-index: 40; padding: .8rem 1.6rem; border-radius: 14px; font-weight: 800; font-size: 1.2rem; background: #fff; box-shadow: 0 10px 30px #0003; opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s; text-align: center; }
   #banner.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  body:has(#toast.show) #banner { top: calc(66px + 64px + 12px + 1.6rem); }   /* com a faixa verde na tela, o aviso branco aparece logo embaixo dela */
   #win { position: fixed; inset: 0; display: none; place-items: center; z-index: 50; background: #0d2a4540; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
   /* pódio do fim de jogo em 3D: sem quadro branco, por cima do jogo desfocado */
   #podium { position: relative; width: min(500px, 90vw, 120vh); margin: -.6rem auto 1.4rem; }
