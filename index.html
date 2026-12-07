@@ -728,6 +728,54 @@
   #mShop.empty .shop-ft { justify-content: center; }
   #mShop.empty .shop-ft .pages { display: none; }
   @media (max-width: 760px) { .shop-hd .sh-logo, .shop-hd .sh-sep { display: none; } .shop-hd h2 { font-size: 1.2rem; } .pcard { flex-direction: column; } .pcard .img { flex: none; aspect-ratio: 2 / 1; min-height: 0; } .pcard .bd { padding: .5rem; } }
+  /* ---------- fim de partida no novo visual: pódio à esquerda, classificação à direita ---------- */
+  #win { background: radial-gradient(ellipse at 50% 40%, #0f4a2655, #04140daa); }
+  #win .box { container-type: inline-size; width: min(96vw, 158vh); max-width: none; max-height: 98vh; padding: 0; overflow: visible; color: #13285a; }
+  #win .wn-top { text-align: center; }
+  #win .wn-top h1 { margin: 0; font: 900 6.2cqw/1 Nunito, "Segoe UI", system-ui, sans-serif; color: #ffd21f; -webkit-text-stroke: .25cqw #8a5a00; paint-order: stroke fill; text-shadow: 0 .45cqw 0 #b07800, 0 .9cqw 1.6cqw #0008; }
+  #win .wn-top p { margin: .5cqw 0 0; font: 900 1.85cqw Nunito, "Segoe UI", system-ui, sans-serif; color: #fff; text-shadow: 0 .2cqw 0 #0b3d1c, 0 .3cqw 1cqw #000a; }
+  #win .wn-grid { display: grid; grid-template-columns: 43% 1fr; gap: 2.4cqw; align-items: center; margin-top: 1.6cqw; }
+  #win .wn-left { display: flex; flex-direction: column; align-items: center; }
+  #win .wn-badge { position: relative; display: flex; align-items: center; gap: .6cqw; margin-top: 2.2cqw; z-index: 1; }
+  #win .wn-badge b { padding: .5cqw 2.2cqw; border-radius: 99px; font: 900 2.3cqw Nunito, "Segoe UI", system-ui, sans-serif; color: #13285a; background: linear-gradient(#ffe57a, #f5c000); box-shadow: inset 0 -.3cqw 0 #c99700, 0 .3cqw .8cqw #0005; white-space: nowrap; max-width: 30cqw; overflow: hidden; text-overflow: ellipsis; }
+  #win .wn-badge .laurel { width: 3cqw; height: 6cqw; color: #ffd21f; filter: drop-shadow(0 .2cqw .3cqw #0006); }
+  #win .wn-badge .crown { position: absolute; left: 50%; top: -3.2cqw; transform: translateX(-50%); font-size: 2.6cqw; filter: drop-shadow(0 .2cqw .3cqw #0006); }
+  #win #podium { width: 100%; margin: -1cqw 0 0; }
+  #win .wn-cap { margin: .4cqw 0 0; padding-bottom: .5cqw; font: 900 1.8cqw Nunito, "Segoe UI", system-ui, sans-serif; color: #fff; text-shadow: 0 .2cqw 0 #0b3d1c, 0 .3cqw 1cqw #000a; background: linear-gradient(#ffd21f, #ffd21f) center bottom / 45% .3cqw no-repeat; }
+  #win .wn-cap:empty { display: none; }
+  #win .wn-right { display: flex; flex-direction: column; }
+  #win .wn-hd { display: flex; justify-content: space-between; padding: 0 2cqw .6cqw 2.2cqw; font: 900 1.6cqw Nunito, "Segoe UI", system-ui, sans-serif; color: #fff; text-shadow: 0 .2cqw 0 #0b3d1c, 0 .3cqw .8cqw #000a; }
+  #win ol { min-width: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .8cqw; color: #13285a; }
+  #win ol li { position: relative; display: flex; align-items: center; gap: 1.2cqw; margin: 0; padding: .7cqw 1.6cqw .7cqw 1.3cqw; border-radius: 1.6cqw; background: linear-gradient(#fdf7ea, #f3e6cc); border: .2cqw solid #eadbb9; box-shadow: inset 0 -.3cqw 0 #dccaa7, 0 .4cqw 1cqw #0004; }
+  #win ol li:first-child { border: .35cqw solid #f0c533; box-shadow: inset 0 -.3cqw 0 #dccaa7, 0 0 0 .3cqw #f0c53344, 0 .5cqw 1.4cqw #0005; }
+  #win ol .md { position: relative; width: 3.2cqw; flex: none; text-align: center; font: 900 2.4cqw Nunito, "Segoe UI", system-ui, sans-serif; color: #13285a; }
+  #win ol li:first-child .md::before { content: '👑'; position: absolute; left: 50%; top: -1.9cqw; transform: translateX(-50%); font-size: 1.6cqw; }
+  #win ol .av { width: 5cqw; height: 5cqw; flex: none; display: grid; place-items: center; border-radius: 1.1cqw; background: #f1e3c4 center 18% / cover no-repeat; box-shadow: inset 0 0 0 .15cqw #e2cf9f; }
+  #win ol .av .dot { width: 4cqw; height: 4cqw; font-size: 2cqw; border-width: .25cqw; }
+  #win ol .nm { flex: 1; min-width: 0; padding-right: 1.2cqw; border-right: .15cqw solid #e2cf9f; font: 900 1.9cqw/1.15 Nunito, "Segoe UI", system-ui, sans-serif; color: #13285a; overflow-wrap: anywhere; }
+  #win ol .nm small { display: block; margin-top: .25cqw; font: 600 1.15cqw "Segoe UI", system-ui, sans-serif; color: #4a5670; }
+  #win ol .vl { flex: none; min-width: 11cqw; text-align: right; font: 900 2.3cqw Nunito, "Segoe UI", system-ui, sans-serif; color: #1d9a3a; white-space: nowrap; }
+  #win ol li.out .vl { color: #9a8f78; }
+  #win ol.many { gap: .5cqw; } #win ol.many li { padding-top: .35cqw; padding-bottom: .35cqw; } #win ol.many .av { width: 3.8cqw; height: 3.8cqw; } #win ol.many .av .dot { width: 3.2cqw; height: 3.2cqw; font-size: 1.6cqw; }
+  #win .wn-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 1.6cqw; margin-top: 2cqw; }
+  #win .wn-btns button { padding: 1cqw 1cqw; border-radius: 1.6cqw; font: 900 2.1cqw Nunito, "Segoe UI", system-ui, sans-serif; }
+  #win #winHome { background: linear-gradient(#fdf7ea, #f1e2c6); color: #13285a; border: .2cqw solid #e2cf9f; box-shadow: inset 0 -.35cqw 0 #dccaa7, 0 .4cqw 1cqw #0004; }
+  #win #againBtn { background: linear-gradient(#3cc15f, #1a7a37); color: #fff; border: 0; box-shadow: inset 0 -.4cqw 0 #0e5424, 0 .4cqw 1cqw #0004; text-shadow: 0 .15cqw 0 #0e5424; }
+  #win #againBtn:disabled { filter: grayscale(.5); opacity: .8; }
+  #podium .pd-nm { transform: translate(-50%, -50%); background: #13285a !important; font-size: 1.5cqw; padding: .2cqw 1.2cqw; max-width: 24%; }
+  #podium .pd-n { font-size: 3.4cqw; text-shadow: 0 .25cqw 0 #0006; }
+  @media (max-aspect-ratio: 4/3) {
+    #win .box { width: 96vw; overflow-y: auto; scrollbar-width: none; }
+    #win .wn-grid { grid-template-columns: 1fr; }
+    #win .wn-top h1 { font-size: 10cqw; } #win .wn-top p { font-size: 3.4cqw; }
+    #win .wn-badge b { font-size: 4.4cqw; max-width: 60cqw; } #win .wn-badge .laurel { width: 4cqw; height: 8cqw; } #win .wn-badge .crown { font-size: 5cqw; top: -5cqw; }
+    #win .wn-cap, #win .wn-hd { font-size: 3.4cqw; }
+    #win ol .md { width: 6cqw; font-size: 4.4cqw; } #win ol .av { width: 9cqw; height: 9cqw; } #win ol .av .dot { width: 7cqw; height: 7cqw; font-size: 3.6cqw; }
+    #win ol .nm { font-size: 3.8cqw; } #win ol .nm small { font-size: 2.6cqw; } #win ol .vl { font-size: 4.2cqw; min-width: 0; }
+    #win ol li:first-child .md::before { font-size: 3cqw; top: -3.4cqw; }
+    #win .wn-btns button { font-size: 4cqw; padding: 2.4cqw 1cqw; }
+    #podium .pd-nm { font-size: 3cqw; } #podium .pd-n { font-size: 6cqw; }
+  }
 </style>
 <script type="importmap">
 { "imports": {
@@ -968,10 +1016,19 @@
   <button class="big" data-close style="margin-top:.5rem;background:#e9eef5;color:#17324d">Continuar jogando</button>
 </div></div>
 <div id="win"><div class="box">
-  <div id="podium"></div>
-  <h2 id="winText"></h2>
-  <ol id="ranking"></ol>
-  <button id="againBtn">Jogar de novo</button>
+  <div class="wn-top"><h1>Fim de partida</h1><p id="winSub"></p></div>
+  <div class="wn-grid">
+    <div class="wn-left">
+      <div class="wn-badge"><span class="crown">👑</span><svg class="laurel"><use href="#iLaurel"/></svg><b id="winText"></b><svg class="laurel" style="transform:scaleX(-1)"><use href="#iLaurel"/></svg></div>
+      <div id="podium"></div>
+      <p class="wn-cap" id="winCap"></p>
+    </div>
+    <div class="wn-right">
+      <div class="wn-hd"><span>Classificação final</span><span>Patrimônio final</span></div>
+      <ol id="ranking"></ol>
+      <div class="wn-btns"><button id="winHome">Voltar ao início</button><button id="againBtn">Jogar novamente</button></div>
+    </div>
+  </div>
 </div></div>
 
 <script>
@@ -5109,9 +5166,9 @@ function confettiOn(el, n = 70) {
 const ws = { stop: null };
 function stopWinStage() { if (ws.stop) { ws.stop(); ws.stop = null; } }
 const POD = [
-  { h: 1.15, x: 0, c: '#d9a520', top: '#f7d24a' },
-  { h: .8, x: -2.15, c: '#9aa8b4', top: '#d6dee5' },
-  { h: .5, x: 2.15, c: '#c27f68', top: '#e8b19b' },
+  { h: 1.55, x: 0, c: '#d9a520', top: '#f7d24a' },
+  { h: 1.15, x: -2.15, c: '#a9b2bc', top: '#e1e6eb' },
+  { h: .9, x: 2.15, c: '#c8794a', top: '#eaa97f' },
 ];
 async function winStage(ranked, winner) {
   stopWinStage();
@@ -5125,7 +5182,7 @@ async function winStage(ranked, winner) {
   }));
   if (id !== gid || !over) return;
   const cv = box.querySelector("canvas"), W = 560, H = 330, tmp = new THREE.Vector3();
-  const cam = new THREE.PerspectiveCamera(28, W / H, .1, 100); cam.position.set(0, 2.5, 11.5); cam.lookAt(0, 1.7, 0);
+  const cam = new THREE.PerspectiveCamera(28, W / H, .1, 100); cam.position.set(0, 2.7, 9.6); cam.lookAt(0, 1.95, 0);
   ws.stop = miniStage(cv, W, H, cam, (sc, r) => {
     const ticks = [];
     top.forEach((q, i) => {
@@ -5151,8 +5208,8 @@ async function winStage(ranked, winner) {
       const rc = cv.getBoundingClientRect(), bc = box.getBoundingClientRect();
       top.forEach((q, i) => {
         const P = POD[i], nm = box.querySelector(`.pd-nm[data-k="${i}"]`), n = box.querySelector(`.pd-n[data-k="${i}"]`);
-        let [x, y] = at(P.x, 0, .96, rc, bc); nm.style.left = x + 'px'; nm.style.top = y + 'px';
-        [x, y] = at(P.x, P.h * .5, .96, rc, bc); n.style.left = x + 'px'; n.style.top = y + 'px';
+        let [x, y] = at(P.x, P.h * .28, .96, rc, bc); nm.style.left = x + 'px'; nm.style.top = y + 'px';
+        [x, y] = at(P.x, P.h * .68, .96, rc, bc); n.style.left = x + 'px'; n.style.top = y + 'px';
       });
       const [cx, cy] = at(0, 3.6, 0, rc, bc), cf = box.querySelector('.pd-cf'); cf.style.left = cx + 'px'; cf.style.top = cy + 'px';
     };
@@ -5163,15 +5220,21 @@ async function winStage(ranked, winner) {
   over = true; busy = false; renderPanel(); sfx.win(); updateClock();
   playerEmote(p, 'win');   // quem venceu faz a dança da vitória
   log(`🏆 <b>${esc(p.name)} ${why}</b>`);
-  $('#winText').textContent = `${p.name} ${why}`;
-  // ranking: 🥇🥈🥉 e depois a posição; mostra patrimônio, dinheiro, imóveis e estrelas
+  // topo: tempo jogado e o motivo da vitória; selo "X venceu!" em cima do pódio
+  const byWorth = /patrimônio/.test(why), mins = Math.max(1, Math.round(Math.min(elapsedMin(), durationMin)));
+  $('#winText').textContent = `${p.name} venceu!`;
+  $('#winSub').textContent = `${mins} minuto${mins === 1 ? '' : 's'} de jogo • ${byWorth ? 'Vitória por patrimônio' : 'Vitória por falência dos adversários'}`;
+  $('#winCap').textContent = byWorth ? 'O maior patrimônio da partida' : 'O último empresário de pé';
+  // classificação: posição, foto, dinheiro / imóveis / estrelas e o patrimônio final
   const ranked = [...players].sort((x, y) => (x.out - y.out) || netWorth(y) - netWorth(x));
   winStage(ranked, p);
+  $('#ranking').classList.toggle('many', ranked.length > 4);
   $('#ranking').innerHTML = ranked
     .map((q, k) => {
       const own = owned(q), st = own.reduce((a, i) => a + props[i].stars, 0);
-      const det = q.out ? 'faliu' : `${fmt(q.money)} em dinheiro · ${own.length} imóve${own.length === 1 ? 'l' : 'is'} · ${st} ⭐${q.carDebt ? ` · dívidas de ${fmt(debtOf(q))} descontadas` : ''}`;
-      return `<li><span class="md">${['🥇', '🥈', '🥉'][k] || k + 1 + 'º'}</span><span class="nm">${dotHTML(q)} ${esc(q.name)}<small>${det}</small></span><span class="vl">${q.out ? '—' : fmt(netWorth(q))}</span></li>`;
+      const det = q.out ? 'Faliu' : `${fmt(q.money)} em dinheiro • ${own.length} imóve${own.length === 1 ? 'l' : 'is'} • ${st} estrela${st === 1 ? '' : 's'}${q.carDebt ? ` • dívidas de ${fmt(debtOf(q))} descontadas` : ''}`;
+      const av = avatars[q.piece] ? `<span class="av" style="background-image:url(${avatars[q.piece]})"></span>` : `<span class="av">${dotHTML(q)}</span>`;
+      return `<li class="${q.out ? 'out' : ''}"><span class="md">${k + 1}º</span>${av}<span class="nm">${esc(q.name)}<small>${det}</small></span><span class="vl">${q.out ? '—' : fmt(netWorth(q))}</span></li>`;
     }).join('');
   celebrate(p, 4);
   setTimeout(() => { $('#win').style.display = 'grid'; confetti(); const cf = $('#podium .pd-cf'); if (cf) confettiOn(cf, 90); }, 1800);
@@ -5787,7 +5850,7 @@ function startGame(cfg) {
   turn = firstTurn = 0; round = 1; pot = 0; busy = true; over = false; focus = null; logicMin = 0; resetDeck();
   durationMin = cfg.duration; startTime = Date.now(); elimAnnounced = false;
   $('#againBtn').disabled = net.on && !net.host;
-  $('#againBtn').textContent = net.on && !net.host ? 'Aguardando o anfitrião…' : 'Jogar de novo';
+  $('#againBtn').textContent = net.on && !net.host ? 'Aguardando o anfitrião…' : 'Jogar novamente';
   requestAnimationFrame(resize);
   renderPanel(); updateClock();
   // antes do tabuleiro: tela com todos os personagens para decidir quem começa
@@ -5804,6 +5867,7 @@ function startGame(cfg) {
 }
 
 $('#againBtn').onclick = () => { if (net.on && !net.host) return; launch(); };
+$('#winHome').onclick = () => location.reload();   // volta para a capa com tudo zerado (online, sai da sala)
 $('#newBtn').onclick = () => { gid++; over = true; $('#openFx').classList.remove('on'); if (net.on) netLeave(); show('panel'); };
 document.addEventListener('keydown', e => {
   if (e.code !== 'Space' && e.code !== 'Enter') return;
