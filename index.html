@@ -291,8 +291,16 @@
   #banner { position: fixed; left: 50%; top: 14%; transform: translate(-50%, -50%) scale(.6); z-index: 40; padding: .8rem 1.6rem; border-radius: 14px; font-weight: 800; font-size: 1.2rem; background: #fff; box-shadow: 0 10px 30px #0003; opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s; text-align: center; }
   #banner.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
   #win { position: fixed; inset: 0; display: none; place-items: center; z-index: 50; background: #0d2a4555; backdrop-filter: blur(3px); }
-  #winFox { display: block; width: 210px; height: 210px; margin: -1rem auto -.6rem; } #winFox[hidden], #winCup[hidden] { display: none; }
-  #win .box { text-align: center; padding: 2rem 2.6rem; border-radius: 22px; background: #fff; border-top: 8px solid var(--gold); animation: pop .5s ease-out; max-width: 92vw; }
+  /* pódio do fim de jogo: 2º, 1º e 3º lado a lado, cada um em cima do seu bloco */
+  #podium { display: flex; align-items: flex-end; justify-content: center; gap: .35rem; margin: -.4rem auto .6rem; }
+  .pd { position: relative; width: clamp(84px, 13vw, 112px); display: flex; flex-direction: column; align-items: center; }
+  .pd-fig { display: block; width: 100%; aspect-ratio: 340 / 620; object-fit: contain; margin-bottom: -16px; }
+  .pd-nm { position: relative; z-index: 1; max-width: 100%; margin-bottom: .25rem; padding: .08rem .6rem; border-radius: 99px; background: var(--c); color: #fff; font: 900 .8rem Nunito, "Segoe UI", system-ui, sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; box-shadow: 0 2px 0 #0004; }
+  .pd-blk { width: 100%; display: grid; place-items: center; border-radius: 10px 10px 0 0; color: #fff; font: 900 1.5rem Nunito, "Segoe UI", system-ui, sans-serif; text-shadow: 0 2px 0 #0005; box-shadow: inset 0 -6px 0 #0002; }
+  .pd1 .pd-blk { height: 84px; background: linear-gradient(#ffe066, #d9a520); }
+  .pd2 .pd-blk { height: 58px; background: linear-gradient(#e6edf3, #9aa9b6); }
+  .pd3 .pd-blk { height: 40px; background: linear-gradient(#f0b27a, #b9692c); }
+  #win .box { max-height: 96vh; overflow-y: auto; text-align: center; padding: 2rem 2.6rem; border-radius: 22px; background: #fff; border-top: 8px solid var(--gold); animation: pop .5s ease-out; max-width: 92vw; }
   #win ol { text-align: left; color: var(--muted); list-style: none; padding: 0; margin: 1rem 0; min-width: min(80vw, 420px); }
   #win ol li { display: flex; align-items: center; gap: .6rem; padding: .45rem .7rem; margin: .3rem 0; border-radius: 12px; background: #f3f6fa; }
   #win ol li:first-child { background: #fff6d6; border: 2px solid var(--gold); }
@@ -690,7 +698,7 @@
   <button class="big" data-close style="margin-top:.5rem;background:#e9eef5;color:#17324d">Continuar jogando</button>
 </div></div>
 <div id="win"><div class="box">
-  <div id="winCup" style="font-size:3.5rem">🏆</div><canvas id="winFox" hidden></canvas>
+  <div id="podium"></div>
   <h2 id="winText"></h2>
   <ol id="ranking"></ol>
   <button id="againBtn">Jogar de novo</button>
@@ -2575,7 +2583,7 @@ function glbThumbs(pc) {
   cyl(.78, .84, .2, '#d9a520', 28, 0, .1, 0, ped); cyl(.84, .84, .04, '#f4cf55', 28, 0, .2, 0, ped); cyl(.7, .7, .05, '#2f8a3e', 28, 0, .23, 0, ped);
   ped.scale.setScalar(CHAR_S); g.position.y = .25 * CHAR_S; g.rotation.y = .28; ped.rotation.y = .28;
   r.setSize(340, 620); cam.aspect = 340 / 620; cam.fov = 26; cam.updateProjectionMatrix();
-  cam.position.set(0, 1.42, 0).addScaledVector(new THREE.Vector3(.05, .16, 1).normalize(), 6.3); cam.lookAt(0, 1.42, 0);
+  cam.position.set(0, 1.28, 0).addScaledVector(new THREE.Vector3(.05, .16, 1).normalize(), 6.3); cam.lookAt(0, 1.28, 0);   // 1.28: o pedestal cabe inteiro embaixo
   r.render(sc, cam); fulls[k] = r.domElement.toDataURL('image/png');
   glbEnv.delete(r); r.dispose(); r.forceContextLoss();
   fillPicks(); if (players.length) renderPanel();
@@ -2675,7 +2683,7 @@ function spriteThumbs(pc, img, m) {
     const ped = pedestalShots.img;
     if (ped) g.drawImage(ped, 0, 0, 340, 620);
     const hh = Math.min(500, 326 * bh / bw), ww = hh * bw / bh, foot = (m.foot - m.x0) / bw * ww;
-    g.drawImage(img, m.x0, m.y0, bw, bh, 170 - foot, 562 - hh, ww, hh);
+    g.drawImage(img, m.x0, m.y0, bw, bh, 170 - foot, 532 - hh, ww, hh);   // 532: onde fica o topo do pedestal na foto
     fulls[k] = c.toDataURL('image/png');
     fillPicks(); if (players.length) renderPanel();
   };
@@ -2966,7 +2974,7 @@ function makeThumbs() {
   PIECES.forEach((pc, k) => {
     if (pc.glb && !pc.sprite) { glbThumbs(pc); return; }   // 3D sem imagens próprias: foto do próprio modelo
     if (pc.sprite) {   // massinha: pedestal dourado vazio; a imagem original do personagem é desenhada por cima (spriteThumbs)
-      if (!pedestalShots.url) { const e = new THREE.Group(); cyl(.78, .84, .2, "#d9a520", 28, 0, .1, 0, e); cyl(.84, .84, .04, "#f4cf55", 28, 0, .2, 0, e); cyl(.7, .7, .05, "#2f8a3e", 28, 0, .23, 0, e); e.scale.setScalar(CHAR_S); e.rotation.y = .28; pedestalShots.url = shot(e, new THREE.Vector3(.05, .16, 1), new THREE.Vector3(0, 1.42, 0), 6.3); }
+      if (!pedestalShots.url) { const e = new THREE.Group(); cyl(.78, .84, .2, "#d9a520", 28, 0, .1, 0, e); cyl(.84, .84, .04, "#f4cf55", 28, 0, .2, 0, e); cyl(.7, .7, .05, "#2f8a3e", 28, 0, .23, 0, e); e.scale.setScalar(CHAR_S); e.rotation.y = .28; pedestalShots.url = shot(e, new THREE.Vector3(.05, .16, 1), new THREE.Vector3(0, 1.28, 0), 6.3); }
       fulls[k] = pc.sprite.views.frente; spriteSet(pc); return;
     }
     const g = makeChar(pc), u = g.userData; g.children[0].visible = false;
@@ -2978,7 +2986,7 @@ function makeThumbs() {
     const a = u.arms[0]; a.piv.rotation.set(-.5, 0, -1.9); a.elbow.rotation.x = -1.3;
     u.head.rotation.set(.04, .12, 0);
     g.rotation.y = .28;
-    fulls[k] = shot(g, new THREE.Vector3(.05, .16, 1), new THREE.Vector3(0, 1.42, 0), 6.3);
+    fulls[k] = shot(g, new THREE.Vector3(.05, .16, 1), new THREE.Vector3(0, 1.28, 0), 6.3);
   });
   fillPicks();
   r.dispose(); r.forceContextLoss();
@@ -4465,7 +4473,7 @@ async function opening() {
   group.forEach(p => {
     const cv = p.glbClips && card(p).querySelector('canvas'); if (!cv) return;
     const cam = new THREE.PerspectiveCamera(26, 340 / 620, .1, 200);
-    cam.position.set(0, 1.42, 0).addScaledVector(new THREE.Vector3(.05, .16, 1).normalize(), 6.3); cam.lookAt(0, 1.42, 0);
+    cam.position.set(0, 1.28, 0).addScaledVector(new THREE.Vector3(.05, .16, 1).normalize(), 6.3); cam.lookAt(0, 1.28, 0);   // 1.28: o pedestal cabe inteiro embaixo
     stops.push(miniStage(cv, 340, 620, cam, (sc, r) => {
       const ped = new THREE.Group(); sc.add(ped);
       cyl(.78, .84, .2, '#d9a520', 28, 0, .1, 0, ped); cyl(.84, .84, .04, '#f4cf55', 28, 0, .2, 0, ped); cyl(.7, .7, .05, '#2f8a3e', 28, 0, .23, 0, ped);
@@ -4536,9 +4544,7 @@ async function opening() {
     grid.querySelectorAll('.op-act').forEach(a => { a.innerHTML = ''; });
     card(w).classList.remove('lose'); card(w).classList.add('win');
     if (figs[w.idx]) charEmote(figs[w.idx], 'wave');   // quem começa acena
-    { const cf = document.createElement('div'); cf.className = 'op-conf'; const cols = ['#009c3b', '#ffdf00', '#002776', '#ffffff', '#ff7a1a'];
-      cf.innerHTML = Array.from({ length: 70 }, () => `<i style="left:${Math.random() * 100}%;background:${cols[Math.floor(Math.random() * cols.length)]};--d:${1.6 + Math.random() * 1.2}s;--w:${Math.random() * .9}s;--x:${(Math.random() - .5) * 120}px;--r:${(Math.random() - .5) * 900}deg"></i>`).join('');
-      card(w).appendChild(cf); }   // confete em cima de quem começa
+    confettiOn(card(w));   // confete em cima de quem começa
     say(`🏆 <b>${esc(w.name)}</b> começa a partida!`); sfx.win();
     await sleep(2600); chk();
     return w.idx;
@@ -4630,34 +4636,61 @@ function extraModel(gl) {
   const mx = new THREE.AnimationMixer(m); gl.animations.forEach(a => mx.clipAction(a).play());
   return { m, mx };
 }
-// ---------- fim de jogo: o Foxlin em 3D no quadro do ranking ----------
-// Venceu: ergue o troféu (glbChamp); perdeu: a animação de derrota (glbLose). Os dois arquivos só baixam no fim.
+// pedestal dourado e câmera das fotos de corpo inteiro (340 × 620), para os personagens 3D animados
+function addPedestal(parent) {
+  const ped = new THREE.Group(); parent.add(ped);
+  cyl(.78, .84, .2, '#d9a520', 28, 0, .1, 0, ped); cyl(.84, .84, .04, '#f4cf55', 28, 0, .2, 0, ped); cyl(.7, .7, .05, '#2f8a3e', 28, 0, .23, 0, ped);
+  ped.scale.setScalar(CHAR_S); ped.rotation.y = .28;
+  return ped;
+}
+function pedCam() {
+  const cam = new THREE.PerspectiveCamera(26, 340 / 620, .1, 200);
+  cam.position.set(0, 1.28, 0).addScaledVector(new THREE.Vector3(.05, .16, 1).normalize(), 6.3); cam.lookAt(0, 1.28, 0);
+  return cam;
+}
+// confete caindo (pedacinhos verdes, amarelos, azuis, brancos e laranja) em cima de um elemento
+function confettiOn(el, n = 70) {
+  const cf = document.createElement('div'); cf.className = 'op-conf'; const cols = ['#009c3b', '#ffdf00', '#002776', '#ffffff', '#ff7a1a'];
+  cf.innerHTML = Array.from({ length: n }, () => `<i style="left:${Math.random() * 100}%;background:${cols[Math.floor(Math.random() * cols.length)]};--d:${1.6 + Math.random() * 1.2}s;--w:${Math.random() * .9}s;--x:${(Math.random() - .5) * 120}px;--r:${(Math.random() - .5) * 900}deg"></i>`).join('');
+  el.appendChild(cf);
+}
+// ---------- fim de jogo: pódio com os três primeiros e confete no vencedor ----------
+// O Foxlin no pódio fica em 3D: ergue o troféu se venceu (glbChamp) ou faz a derrota (glbLose).
+// Esses dois arquivos só baixam no fim; até lá aparece a foto dele.
 const ws = { stop: null };
-function stopWinStage() {
-  if (ws.stop) { ws.stop(); ws.stop = null; }
-  $('#winFox').hidden = true; $('#winCup').hidden = false;
+function stopWinStage() { if (ws.stop) { ws.stop(); ws.stop = null; } }
+function renderPodium(ranked) {
+  const top = ranked.slice(0, 3), order = [1, 0, 2].filter(i => top[i]);
+  $('#podium').innerHTML = order.map(i => {
+    const q = top[i];
+    return `<div class="pd pd${i + 1}" data-i="${q.idx}" style="--c:${q.color}"><img class="pd-fig" src="${fulls[q.piece] || ''}" alt="">
+      <div class="pd-nm">${esc(q.name)}</div><div class="pd-blk">${i + 1}º</div></div>`;
+  }).join('');
 }
 async function winStage(ranked, winner) {
   stopWinStage();
-  const fox = ranked.find(q => q.glbChamp || q.glbLose); if (!fox) return;
+  const fox = ranked.slice(0, 3).find(q => q.glbChamp || q.glbLose); if (!fox) return;
   const src = fox === winner ? fox.glbChamp : fox.glbLose, id = gid; if (!src) return;
   const gl = await loadExtraGlb(src).catch(() => null);
-  if (!gl || id !== gid || !over) return;
-  const cam = new THREE.PerspectiveCamera(30, 1, .05, 50); cam.position.set(0, .62, 2.7); cam.lookAt(0, .5, 0);
-  const cv = $('#winFox'); cv.hidden = false; $('#winCup').hidden = true;
-  ws.stop = miniStage(cv, 210, 210, cam, (sc, r) => {
-    const { m, mx } = extraModel(gl); m.rotation.y = -.15; sc.add(m);
+  const img = $(`#podium [data-i="${fox.idx}"] .pd-fig`);
+  if (!gl || !img || id !== gid || !over) return;
+  const cv = document.createElement('canvas'); cv.className = 'pd-fig'; img.replaceWith(cv);
+  ws.stop = miniStage(cv, 340, 620, pedCam(), (sc, r) => {
+    addPedestal(sc);
+    const { m, mx } = extraModel(gl), g = new THREE.Group(); g.add(m); sc.add(g);
+    g.scale.setScalar((fox.glbH || GLB_H) * CHAR_S); g.position.y = .25 * CHAR_S; g.rotation.y = .28;
     m.traverse(o => { if (o.isMesh && o.material) o.material.envMap = glbEnvMap(r); });
     return dt => mx.update(dt);
   });
-}function finish(p, why) {  $('#openFx').classList.remove('on');
+}function finish(p, why) {
+  $('#openFx').classList.remove('on');
   over = true; busy = false; renderPanel(); sfx.win(); updateClock();
   playerEmote(p, 'win');   // quem venceu faz a dança da vitória
   log(`🏆 <b>${esc(p.name)} ${why}</b>`);
   $('#winText').textContent = `${p.name} ${why}`;
   // ranking: 🥇🥈🥉 e depois a posição; mostra patrimônio, dinheiro, imóveis e estrelas
   const ranked = [...players].sort((x, y) => (x.out - y.out) || netWorth(y) - netWorth(x));
-  winStage(ranked, p);
+  renderPodium(ranked); winStage(ranked, p);
   $('#ranking').innerHTML = ranked
     .map((q, k) => {
       const own = owned(q), st = own.reduce((a, i) => a + props[i].stars, 0);
@@ -4665,7 +4698,7 @@ async function winStage(ranked, winner) {
       return `<li><span class="md">${['🥇', '🥈', '🥉'][k] || k + 1 + 'º'}</span><span class="nm">${dotHTML(q)} ${esc(q.name)}<small>${det}</small></span><span class="vl">${q.out ? '—' : fmt(netWorth(q))}</span></li>`;
     }).join('');
   celebrate(p, 4);
-  setTimeout(() => { $('#win').style.display = 'grid'; confetti(); }, 1800);
+  setTimeout(() => { $('#win').style.display = 'grid'; confetti(); const w1 = $('#podium .pd1'); if (w1) confettiOn(w1, 90); }, 1800);
 }
 // 🏁 encerrar quando quiser: vence o maior patrimônio. Online, só o anfitrião encerra, e a partida acaba para todos.
 function endGameNow(by) {
