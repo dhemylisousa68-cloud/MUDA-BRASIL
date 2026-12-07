@@ -119,6 +119,10 @@
   #stageWrap { position: absolute; inset: 0; }
   #stage { position: absolute; inset: 0; }
   #stage canvas { display: block; touch-action: none; }
+  /* ---------- reação do personagem no canto inferior direito (dos ombros para cima) ---------- */
+  #react { position: absolute; right: 0; bottom: 0; z-index: 7; width: clamp(200px, 27vw, 320px); aspect-ratio: 4 / 3; pointer-events: none; opacity: 0; transform: translateY(16px) scale(.85); transition: opacity .25s, transform .3s cubic-bezier(.3, 1.5, .5, 1); }
+  #react.show { opacity: 1; transform: none; }
+  #react b { position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); white-space: nowrap; font: 900 .85rem Nunito, "Segoe UI", system-ui, sans-serif; color: #fff; padding: .15rem .7rem; border-radius: 99px; background: var(--rc, #1d7a3a); box-shadow: 0 2px 0 #0004; }
   #tip { position: absolute; display: none; pointer-events: none; z-index: 8; background: #fff; color: var(--text); border-radius: 10px; padding: .5rem .7rem; font-size: .8rem; box-shadow: 0 6px 18px #0003; white-space: pre-line; max-width: 240px; }
   .float { position: absolute; z-index: 7; font-weight: 900; pointer-events: none; white-space: nowrap; font-size: 1.15rem; transform: translate(-50%, -50%); text-shadow: 0 2px 0 #fff, 0 0 6px #fff; animation: floatUp 1.5s ease-out forwards; }
   @keyframes floatUp { to { transform: translate(-50%, -260%); opacity: 0; } }
@@ -571,6 +575,7 @@
   <div id="stageWrap">
     <div id="stage"></div>
     <div id="tip"></div>
+    <div id="react"><b></b></div>
   </div>
   <div class="hud" id="hudTL">
     <div class="logo"><span class="lstar">★</span><div class="flagb"><div class="fl"></div><b>MUDA BRASIL</b></div><span class="lstar">★</span></div>
@@ -2504,7 +2509,7 @@ function charEmote(ch, name, opt = {}) {
   return true;
 }
 function stopEmote(ch) { const u = ch && ch.userData; if (u && u.emo) { u.emo.a.fadeOut(.3); u.emo = null; } }
-const playerEmote = (p, name, opt) => { if (p && p.ch && !p.out) charEmote(p.ch, name, opt); };
+const playerEmote = (p, name, opt) => { if (p && p.ch && !p.out && charEmote(p.ch, name, opt)) showReaction(p, name, opt); };
 function tickGlb(ch, dt, t, k, moving, r = renderer) {
   const u = ch.userData;
   if (!u.mixer) return;
@@ -2843,8 +2848,8 @@ function banner(text, color = '#17324d') {
   bannerT = setTimeout(() => b.classList.remove('show'), 1500);
 }
 function floatText(p, text, color) {
-  // recebeu dinheiro: comemora (pulinhos); perdeu dinheiro: fica triste (se o modelo 3D tiver esses gestos)
-  if (color === 'var(--money)') playerEmote(p, 'cheer'); else if (color === 'var(--bad)') playerEmote(p, 'sad');
+  // recebeu dinheiro: comemora com pulinhos (se o modelo 3D tiver o gesto)
+  if (color === 'var(--money)') playerEmote(p, 'cheer');
   const v = p.ch.position.clone(); v.y += 2.2; v.project(camera);
   const d = document.createElement('div');
   d.className = 'float'; d.textContent = text; d.style.color = color;
@@ -3284,6 +3289,7 @@ async function pay(p, v, to, why, o = {}) {
   floatText(p, '-' + fmt(paid), 'var(--bad)'); sfx.pay();
   if (to === 'pot' || !to) pot += paid;   // o que se paga ao banco também vai para o Fundo Brasil
   else if (to) { to.money += paid; floatText(to, '+' + fmt(paid), 'var(--money)'); }
+  if (inTrick && to && to !== 'pot') playerEmote(p, 'sad');   // pagou a um adversário numa pegadinha: fica triste
   if (why) log(`💸 ${esc(p.name)} pagou ${fmt(paid)}${to && to !== 'pot' ? ' para ' + esc(to.name) : ' ao Fundo Brasil'} (${why})`);
   // 💍 Casou por interesse: metade do próximo aluguel recebido vai para o "cônjuge"
   if (o.rent && to && to !== 'pot' && to.marriedTo != null) {
@@ -3368,7 +3374,6 @@ async function offerRedeem(p) {
   }
 }
 async function bankrupt(p) {
-  charEmote(p.ch, 'sad');   // falência: mãos na cabeça (antes de sair do jogo)
   p.out = true; sfx.bust();
   banner(`💥 ${p.name} faliu e foi eliminado!`, 'var(--bad)');
   log(`💥 <b>${esc(p.name)} foi à falência e saiu do jogo!</b>`);
@@ -3417,6 +3422,7 @@ async function buyProperty(p, i, price, why) {
   p.money -= price; st.owner = p.idx; st.stars = 0; st.mort = 0;
   // o estabelecimento aparece no terreno, com poeira, e a câmera vai até ele
   focusOn(lotPos(i)); puff(lotPos(i)); updateCell(i); flashCell(i);
+  playerEmote(p, 'cheer');   // comprou um imóvel: pulinhos
   if (price > 0) floatText(p, '-' + fmt(price), 'var(--bad)');
   sfx.coin(); setTimeout(sfx.star, 250);
   banner(`🏪 ${p.name} abriu: ${SPACES[i].n}!`, CATS[SPACES[i].g].color);
@@ -3461,7 +3467,6 @@ async function goJam(p) {
   banner(`🚓 ${p.name} vai direto para a Cadeia!`, "#1e40af"); sfx.siren();
   p.pos = JAIL; p.jail = JAIL_TURNS;
   await walkTo(p, slotFor(p), 1400, 7, 2);
-  playerEmote(p, 'sad');   // preso: mãos na cabeça
   settleOthers(p);
   log(`🚔 ${esc(p.name)} foi para a Cadeia: fica ${JAIL_TURNS} rodadas sem jogar ou paga ${fmt(JAIL_BAIL)} de fiança`);
 }
@@ -4402,7 +4407,7 @@ async function commonTrick(p, c) {
 // Cada cor tem um evento especial. Ladrão (verde) e pensão (laranja) dependem das voltas; os outros, depois de
 // acontecer, descansam até o jogador mais adiantado completar mais uma volta, para não ficarem repetitivos.
 // Enquanto o especial não está disponível, a casa sorteia uma pegadinha comum da mesma cor.
-let trickCool = {};
+let trickCool = {}, inTrick = 0;   // inTrick: uma pegadinha está acontecendo agora
 async function trickTile(p, c) {
   const T = TRICK[c]; if (!T || p.out || over) return;
   const L = maxLaps(), ready = (trickCool[c] || 0) <= L, two = alive().length >= 2;
@@ -4415,11 +4420,12 @@ async function trickTile(p, c) {
   }[c] || null;
   banner(`${T.ico} Pegadinha ${c}!`, T.cor);
   controls.enabled = false;   // tabuleiro travado durante a animação
+  inTrick++;
   try {
     await sleep(700);
     if (special) { if (c !== 'verde' && c !== 'laranja') trickCool[c] = L + 1; await special(); }
     else await commonTrick(p, c);
-  } finally { controls.enabled = !follow; }
+  } finally { inTrick--; controls.enabled = !follow; }
 }
 
 // ================== TURNO ==================
@@ -4615,6 +4621,52 @@ const camTarget = new THREE.Vector3(), camDir = new THREE.Vector3(), camWant = n
 let camZoom = 1;   // zoom da câmera automática (roda do mouse e botões + / −)
 stage.addEventListener("wheel", e => { if (!follow) return; e.preventDefault(); camZoom = THREE.MathUtils.clamp(camZoom * (e.deltaY > 0 ? 1.1 : .9), .45, 2.6); }, { passive: false });
 let lastT = 0;
+// ---------- reação no canto inferior direito ----------
+// Quando um personagem 3D faz um gesto no tabuleiro, uma cópia dele aparece no canto da tela, sem fundo,
+// dos ombros para cima, fazendo o mesmo gesto. Usa o mesmo renderizador do tabuleiro (só um pedaço da tela).
+const rx = { sc: new THREE.Scene(), cam: new THREE.PerspectiveCamera(24, 1, .05, 60), chars: {}, cur: null, k: -1, since: 0, tgt: new THREE.Vector3() };
+rx.sc.add(new THREE.HemisphereLight('#ffffff', '#9fb3c4', 1.9));
+{ const l = new THREE.DirectionalLight('#fff3df', 2.3); l.position.set(3, 6, 8); rx.sc.add(l); }
+function reactChar(k) {
+  if (!rx.chars[k]) {
+    const g = makeChar(PIECES[k]), u = g.userData;
+    g.children.forEach(c => { if (c !== u.model) c.visible = false; });   // sem o anel do tabuleiro
+    g.rotation.y = -.3; rx.chars[k] = g;
+  }
+  return rx.chars[k];
+}
+function showReaction(p, name, opt = {}) {
+  if (!PIECES[p.piece] || !PIECES[p.piece].glb) return;
+  const ch = reactChar(p.piece);
+  if (rx.cur !== ch) { if (rx.cur) rx.sc.remove(rx.cur); rx.sc.add(ch); rx.cur = ch; rx.head = null; }
+  charEmote(ch, name, opt);
+  rx.since = performance.now(); rx.k = p.piece;
+  const el = $('#react'); el.querySelector('b').textContent = p.name; el.style.setProperty('--rc', PIECES[p.piece].color); el.classList.add('show');
+}
+function reactTick(dt, t) {
+  const el = $('#react'), ch = rx.cur;
+  if (!ch || !el.classList.contains('show')) return;
+  const u = ch.userData;
+  tickGlb(ch, dt, t, 0, false);
+  // fecha o quadro quando o gesto (e o que vier emendado) termina
+  if (!u.emo && u.emoW < .05 && performance.now() - rx.since > 900) { el.classList.remove('show'); return; }
+  // a câmera acompanha a cabeça (nos pulinhos ela sobe), enquadrando dos ombros para cima
+  if (!rx.head) ch.traverse(o => { if (!rx.head && o.isBone && /^head$/i.test(o.name)) rx.head = o; });
+  const H = (PIECES[rx.k].glbH || GLB_H) * CHAR_S;
+  const y = rx.head ? rx.head.getWorldPosition(rx.tgt).y + H * .1 : H * .74;
+  rx.cam.position.set(0, y + H * .04, H * 2); rx.cam.lookAt(0, y, 0);
+  const r = el.getBoundingClientRect(), c = renderer.domElement.getBoundingClientRect(), b = 0;
+  const x = r.left - c.left + b, w = r.width - b * 2, h = r.height - b * 2, yy = c.bottom - r.bottom + b;
+  if (w < 4 || h < 4) return;
+  rx.cam.aspect = w / h; rx.cam.updateProjectionMatrix();
+  renderer.setScissorTest(true); renderer.setViewport(x, yy, w, h); renderer.setScissor(x, yy, w, h);
+  const sh = renderer.shadowMap.autoUpdate; renderer.shadowMap.autoUpdate = false;
+  // fundo transparente: só limpa a profundidade, o personagem fica por cima do tabuleiro
+  const ac = renderer.autoClear; renderer.autoClear = false; renderer.clearDepth();
+  renderer.render(rx.sc, rx.cam);
+  renderer.autoClear = ac; renderer.shadowMap.autoUpdate = sh;
+  renderer.setScissorTest(false); renderer.setViewport(0, 0, c.width, c.height);
+}
 function loop() {
   requestAnimationFrame(loop);
   const t = clock.getElapsedTime(), now = performance.now(), dt = Math.min(.05, t - lastT); lastT = t;
@@ -4658,6 +4710,7 @@ function loop() {
   else focus = null;
   controls.update();
   renderer.render(scene, camera);
+  reactTick(dt, t);
   if (cardActive && cRen) { cardTick(dt, t); cRen.render(cScene, cCam); }
   charMenuTick(dt, t);
 }
@@ -4993,7 +5046,7 @@ window.__mb = {
   nextCard: q => { const id = typeof q === 'number' ? q : CARDS.findIndex(c => c.t.toLowerCase().includes(String(q).toLowerCase())); forcedCard = id >= 0 ? id : null; return id >= 0 ? CARDS[id].t : 'não encontrada'; },
   cards: () => CARDS.map((c, k) => `${k}: [${c.cat}] ${c.t}`),
   state: () => ({ players: players.map(p => ({ name: p.name, money: p.money, pos: p.pos, out: p.out, held: p.held.map(id => CARDS[id].t), dues: p.dues, onca: p.onca, marriedTo: p.marriedTo, props: owned(p).map(i => SPACES[i].n + ' ' + props[i].stars + '⭐') })), deck: deck.length, discard: discard.length, pot, round }),
-  emote: (k, name, loop = false) => charEmote(players[k].ch, name, { loop }),
+  emote: (k, name, loop = false) => playerEmote(players[k], name, { loop }),
   anim: k => { const u = players[k].ch.userData; return u.mixer ? Object.fromEntries(Object.entries(u.acts).map(([n, a]) => [n, +a.getEffectiveWeight().toFixed(2)]).concat([['idle', +(u.idle ? u.idle.getEffectiveWeight() : 0).toFixed(2)], ['emo', u.emo ? u.emo.name : null], ['correndo', !!u.run]])) : null; },
   give: (pi, name, stars = 0) => { const i = propIndex(name); props[i].owner = pi; props[i].stars = stars; updateCell(i); renderPanel(); },
   tile: (i, d = 9) => { follow = false; focus = null; const v = worldPos(i).add(outward(i).multiplyScalar(2.5)), o = outward(i); controls.target.copy(v); camera.position.copy(v).addScaledVector(o.clone().multiplyScalar(-1), d).add(new THREE.Vector3(0, d * .7, 0)); },
