@@ -387,7 +387,7 @@
   #opMsg { min-height: 1.4em; padding: .45rem 1.3rem; border-radius: 999px; background: #0d1f4bcc; border: 3px solid #f4c542; font: 800 clamp(15px, 2vw, 21px) 'Segoe UI', sans-serif; text-align: center; max-width: 92vw; }
   #opGrid { display: flex; flex-wrap: wrap; justify-content: center; gap: 1.4vw; max-width: 96vw; }
   .op-card { position: relative; width: clamp(130px, 14vw, 190px); padding: .5rem .5rem .7rem; border-radius: 20px; background: linear-gradient(#fffdf4, #f1e6c4); color: #13265c; border: 4px solid var(--c); box-shadow: 0 10px 24px #0008; text-align: center; transition: transform .35s, opacity .4s, filter .4s, box-shadow .35s; }
-  .op-card img { width: 100%; aspect-ratio: 340 / 620; max-height: 32vh; object-fit: contain; display: block; }
+  .op-card img, .op-card canvas { width: 100%; aspect-ratio: 340 / 620; max-height: 32vh; object-fit: contain; display: block; }
   .op-card.turn { transform: translateY(-10px) scale(1.05); box-shadow: 0 0 0 4px #ffd84d, 0 16px 30px #000a; }
   .op-card.lose { opacity: .45; filter: grayscale(.8); transform: scale(.94); }
   .op-card.win { transform: translateY(-14px) scale(1.12); animation: opWin 1s ease-in-out infinite alternate; }
@@ -793,7 +793,8 @@ const PIECES = [
   { color: '#ef6c00', name: 'Foxlin', build: 'foxlin', glb: 'assets/foxlin.glb', glbH: 1.8,
     glbClips: { walk: /andar/i, wave: /aceno/i, cheer: /ganhar/i, sad: /perder/i, dance: /exibi/i, win: /vit/i },
     glbIdle: 'assets/foxlin-idle.json',
-    glbChamp: 'assets/foxlin-campeao.glb' },   // no ranking: campeão com troféu (se vencer)   // animação de espera (parado no tabuleiro), num arquivo pequeno à parte   // 1.8: as orelhas contam na altura; assim fica do tamanho do Jack
+    glbChamp: 'assets/foxlin-campeao.glb',   // no ranking: campeão com troféu (se vencer)
+    glbLose: 'assets/foxlin-derrota.glb' },   // no ranking: derrota (se perder)   // animação de espera (parado no tabuleiro), num arquivo pequeno à parte   // 1.8: as orelhas contam na altura; assim fica do tamanho do Jack
 ];
 
 const $ = s => document.querySelector(s);
@@ -2455,7 +2456,7 @@ function loadGlb(src) {
       const done = () => { c.ready = true; c.waiting.forEach(f => f()); c.waiting = []; };
       // animação de espera própria (só as trilhas, em JSON): parado, o personagem respira, olha e mexe a cauda
       const idleSrc = (PIECES.find(p => p.glb === src) || {}).glbIdle;
-      if (idleSrc) fetch(idleSrc).then(r => r.json()).then(js => { c.idleAnim = THREE.AnimationClip.parse(js); }).catch(e => console.warn('Sem a animação de espera', e)).finally(done);
+      if (idleSrc) fetch(idleSrc).then(r => r.json()).then(js => { c.idleAnim = THREE.AnimationClip.parse(js); c.idleAnim.tracks = c.idleAnim.tracks.filter(tr => !tr.name.endsWith(".morphTargetInfluences")); }   /* o casaco do modelo do jogo não tem deformações */).catch(e => console.warn('Sem a animação de espera', e)).finally(done);
       else done();
     }, undefined, e => console.warn('Não foi possível carregar o modelo 3D', src, e));
   }
@@ -4448,11 +4449,28 @@ async function opening() {
   const id = gid, chk = () => { if (id !== gid) throw new Error('stale'); };
   const el = $('#openFx'), grid = $('#opGrid'), msg = $('#opMsg');
   let group = players.filter(p => !p.out);
-  grid.innerHTML = group.map(p => `<div class="op-card" data-i="${p.idx}" style="--c:${p.color}"><img src="${fulls[p.piece] || ''}" alt="">
+  grid.innerHTML = group.map(p => `<div class="op-card" data-i="${p.idx}" style="--c:${p.color}">${p.glbClips ? '<canvas class="op-fig"></canvas>' : `<img src="${fulls[p.piece] || ''}" alt="">`}
     <div class="op-nm">${esc(p.name)}${p.cpu ? ' 🤖' : ''}${net.on && isLocal(p) ? ' (você)' : ''}</div><div class="op-res"></div><div class="op-act"></div></div>`).join('');
   el.classList.add('on');
   const card = p => grid.querySelector(`[data-i="${p.idx}"]`), act = p => card(p).querySelector('.op-act'), res = p => card(p).querySelector('.op-res');
   const say = t => { msg.innerHTML = t; };
+  // personagens com gestos próprios (o Foxlin) aparecem em 3D no pedestal: dançam a vitória enquanto
+  // decidem quem começa, param quando ficam de fora e acenam se forem os escolhidos
+  const stops = [], figs = {};
+  group.forEach(p => {
+    const cv = p.glbClips && card(p).querySelector('canvas'); if (!cv) return;
+    const cam = new THREE.PerspectiveCamera(26, 340 / 620, .1, 200);
+    cam.position.set(0, 1.42, 0).addScaledVector(new THREE.Vector3(.05, .16, 1).normalize(), 6.3); cam.lookAt(0, 1.42, 0);
+    stops.push(miniStage(cv, 340, 620, cam, (sc, r) => {
+      const ped = new THREE.Group(); sc.add(ped);
+      cyl(.78, .84, .2, '#d9a520', 28, 0, .1, 0, ped); cyl(.84, .84, .04, '#f4cf55', 28, 0, .2, 0, ped); cyl(.7, .7, .05, '#2f8a3e', 28, 0, .23, 0, ped);
+      ped.scale.setScalar(CHAR_S); ped.rotation.y = .28;
+      const g = makeGlbChar(p); g.children[0].visible = false; g.position.y = .25 * CHAR_S; g.rotation.y = .28; sc.add(g);
+      figs[p.idx] = g; charEmote(g, 'win', { loop: true });
+      return (dt, t) => tickGlb(g, dt, t, 0, false, r);
+    }));
+  });
+  const outFigs = () => Object.keys(figs).forEach(i => { if (!group.some(p => p.idx === +i)) stopEmote(figs[i]); });
   const names = list => list.map(p => `<b>${esc(p.name)}</b>`).join(', ').replace(/, ([^,]*)$/, ' e $1');
   const buttons = (p, html) => new Promise(r => { const a = act(p); a.innerHTML = html; a.querySelectorAll('button').forEach(b => b.onclick = () => { a.innerHTML = ''; r(+b.dataset.k); }); });
   try {
@@ -4479,7 +4497,7 @@ async function opening() {
       await sleep(600); chk();
     }
     const best = Math.max(...group.map(p => score[p.idx]));
-    group = group.filter(p => score[p.idx] === best);
+    group = group.filter(p => score[p.idx] === best); outFigs();
     grid.querySelectorAll('.op-card').forEach(c => c.classList.toggle('lose', !group.some(p => p.idx === +c.dataset.i)));
     while (group.length > 1) {
       say(`🤝 Empate entre ${names(group)} com ${best}! Desempate no <b>pedra, papel e tesoura</b>`);
@@ -4505,17 +4523,18 @@ async function opening() {
       }
       const [x, y] = [...kinds], win = rpsBeats(x, y) ? x : y, lose = win === x ? y : x;
       group.forEach((p, k) => { if (picks[k] !== win) card(p).classList.add('lose'); });
-      group = group.filter((p, k) => picks[k] === win);
+      group = group.filter((p, k) => picks[k] === win); outFigs();
       say(`${RPS[win].ico} ${RPS[win].n} ganha de ${RPS[lose].n.toLowerCase()}!`);
       await sleep(1700); chk();
     }
     const w = group[0];
     grid.querySelectorAll('.op-act').forEach(a => { a.innerHTML = ''; });
     card(w).classList.remove('lose'); card(w).classList.add('win');
+    if (figs[w.idx]) charEmote(figs[w.idx], 'wave');   // quem começa acena
     say(`🏆 <b>${esc(w.name)}</b> começa a partida!`); sfx.win();
     await sleep(2600); chk();
     return w.idx;
-  } finally { if (id === gid) el.classList.remove('on'); }
+  } finally { stops.forEach(s => s()); if (id === gid) el.classList.remove('on'); }
 }
 async function takeTurn() {
   if (busy || over) return;
@@ -4576,57 +4595,54 @@ function endTurn(extra) {
   busy = false; renderPanel();
   if (players[turn].cpu || net.on) { const id = gid; setTimeout(() => { if (id === gid) takeTurn(); }, players[turn].cpu ? 900 : 300); }
 }
-// ---------- fim de jogo: o Foxlin em 3D no quadro do ranking ----------
-// Se ele venceu, ergue o troféu (modelo próprio, com a taça); se perdeu, chora. Vale para quem tiver glbChamp.
-const ws = { r: null, raf: 0, champ: {} };
-function loadChamp(src) {
-  if (!ws.champ[src]) ws.champ[src] = new GLTFLoader().loadAsync(src);
-  return ws.champ[src];
+// ---------- palco 3D pequeno num <canvas>: um personagem com o próprio renderizador ----------
+// Usado na tela de quem começa e no ranking. Devolve uma função que para e libera o renderizador.
+function miniStage(cv, w, h, cam, build) {
+  const r = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true });
+  r.outputColorSpace = THREE.SRGBColorSpace; r.setPixelRatio(Math.min(2, devicePixelRatio)); r.setSize(w, h, false);
+  const sc = new THREE.Scene();
+  sc.add(new THREE.HemisphereLight('#ffffff', '#9fb3c4', 1.9));
+  const sl = new THREE.DirectionalLight('#fff3df', 2.4); sl.position.set(3, 7, 8); sc.add(sl);
+  const tick = build(sc, r);
+  let raf = 0, last = performance.now();
+  const loop = now => { raf = requestAnimationFrame(loop); const dt = Math.min(.05, (now - last) / 1000); last = now; tick(dt, now / 1000); r.render(sc, cam); };
+  raf = requestAnimationFrame(loop);
+  return () => { cancelAnimationFrame(raf); glbEnv.delete(r); r.dispose(); r.forceContextLoss(); };
 }
+// modelo inteiro à parte (com troféu, gotas…), baixado só quando precisa; altura normalizada para 1
+const extraGlb = {};
+function loadExtraGlb(src) {
+  if (!extraGlb[src]) extraGlb[src] = new GLTFLoader().loadAsync(src);
+  return extraGlb[src];
+}
+function extraModel(gl) {
+  const m = SkeletonUtils.clone(gl.scene); m.updateMatrixWorld(true);
+  const box = new THREE.Box3(); m.traverse(o => { if (!o.isMesh) return; if (o.isSkinnedMesh) o.computeBoundingBox(); else if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); box.union((o.isSkinnedMesh ? o.boundingBox : o.geometry.boundingBox).clone().applyMatrix4(o.matrixWorld)); });
+  const k = 1 / ((box.max.y - box.min.y) || 1); m.scale.setScalar(k); m.position.y = -box.min.y * k;
+  const mx = new THREE.AnimationMixer(m); gl.animations.forEach(a => mx.clipAction(a).play());
+  return { m, mx };
+}
+// ---------- fim de jogo: o Foxlin em 3D no quadro do ranking ----------
+// Venceu: ergue o troféu (glbChamp); perdeu: a animação de derrota (glbLose). Os dois arquivos só baixam no fim.
+const ws = { stop: null };
 function stopWinStage() {
-  cancelAnimationFrame(ws.raf); ws.raf = 0;
-  if (ws.r) { glbEnv.delete(ws.r); ws.r.dispose(); ws.r = null; }
+  if (ws.stop) { ws.stop(); ws.stop = null; }
   $('#winFox').hidden = true; $('#winCup').hidden = false;
 }
 async function winStage(ranked, winner) {
   stopWinStage();
-  const fox = ranked.find(q => q.glbChamp); if (!fox) return;
-  const won = fox === winner, id = gid;
-  const sc = new THREE.Scene(), cam = new THREE.PerspectiveCamera(30, 1, .05, 50);
-  sc.add(new THREE.HemisphereLight('#ffffff', '#9fb3c4', 1.9));
-  const sl = new THREE.DirectionalLight('#fff3df', 2.4); sl.position.set(3, 7, 8); sc.add(sl);
-  const g = new THREE.Group(); sc.add(g);
-  let tick;
-  if (won) {
-    const gl = await loadChamp(fox.glbChamp).catch(() => null);
-    if (!gl || id !== gid || !over) return;
-    const m = SkeletonUtils.clone(gl.scene); m.updateMatrixWorld(true);
-    const box = new THREE.Box3(); m.traverse(o => { if (!o.isMesh) return; if (o.isSkinnedMesh) o.computeBoundingBox(); else if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); box.union((o.isSkinnedMesh ? o.boundingBox : o.geometry.boundingBox).clone().applyMatrix4(o.matrixWorld)); });
-    const k = 1 / ((box.max.y - box.min.y) || 1); m.scale.setScalar(k); m.position.y = -box.min.y * k; g.add(m);
-    const mx = new THREE.AnimationMixer(m); gl.animations.forEach(a => mx.clipAction(a).play());
-    tick = dt => mx.update(dt);
-  } else {
-    const ch = makeGlbChar(fox); ch.children[0].visible = false; ch.scale.setScalar(1 / (fox.glbH || GLB_H)); g.add(ch);
-    charEmote(ch, 'sad', { loop: true });   // perdeu: chora
-    tick = (dt, t) => tickGlb(ch, dt, t, 0, false, ws.r);
-  }
-  g.rotation.y = -.15;
-  cam.position.set(0, .62, 2.7); cam.lookAt(0, .5, 0);
-  const cv = $('#winFox');
-  ws.r = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true });
-  ws.r.outputColorSpace = THREE.SRGBColorSpace; ws.r.setPixelRatio(Math.min(2, devicePixelRatio)); ws.r.setSize(210, 210);
-  if (won) g.traverse(o => { if (o.isMesh && o.material) o.material.envMap = glbEnvMap(ws.r); });
-  cv.hidden = false; $('#winCup').hidden = true;
-  let last = performance.now();
-  const loop = now => {
-    if (!ws.r) return;
-    ws.raf = requestAnimationFrame(loop);
-    const dt = Math.min(.05, (now - last) / 1000); last = now;
-    tick(dt, now / 1000); ws.r.render(sc, cam);
-  };
-  ws.raf = requestAnimationFrame(loop);
-}
-function finish(p, why) {  $('#openFx').classList.remove('on');
+  const fox = ranked.find(q => q.glbChamp || q.glbLose); if (!fox) return;
+  const src = fox === winner ? fox.glbChamp : fox.glbLose, id = gid; if (!src) return;
+  const gl = await loadExtraGlb(src).catch(() => null);
+  if (!gl || id !== gid || !over) return;
+  const cam = new THREE.PerspectiveCamera(30, 1, .05, 50); cam.position.set(0, .62, 2.7); cam.lookAt(0, .5, 0);
+  const cv = $('#winFox'); cv.hidden = false; $('#winCup').hidden = true;
+  ws.stop = miniStage(cv, 210, 210, cam, (sc, r) => {
+    const { m, mx } = extraModel(gl); m.rotation.y = -.15; sc.add(m);
+    m.traverse(o => { if (o.isMesh && o.material) o.material.envMap = glbEnvMap(r); });
+    return dt => mx.update(dt);
+  });
+}function finish(p, why) {  $('#openFx').classList.remove('on');
   over = true; busy = false; renderPanel(); sfx.win(); updateClock();
   playerEmote(p, 'win');   // quem venceu faz a dança da vitória
   log(`🏆 <b>${esc(p.name)} ${why}</b>`);
