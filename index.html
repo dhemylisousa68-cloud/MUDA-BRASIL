@@ -46,7 +46,7 @@
   .hot:active { background: #00000022; }
   /* ---------- Prepare sua partida: nome e sala (o personagem é escolhido depois, no menu de personagens) ---------- */
   #panel, #chars { background: radial-gradient(ellipse at 50% 38%, #1f7a3e 0%, #0e4a26 55%, #072a16 100%); font-family: Nunito, "Segoe UI", system-ui, sans-serif; color: #fff; }
-  #panel .blur { background-image: url(assets/capa.webp); opacity: .5; }
+  #panel .blur { background-image: url(assets/prepare.webp); opacity: .6; }
   .pp-faces { position: absolute; left: 50%; top: 19.5%; transform: translateX(-50%); display: flex; }
   .pp-faces img { width: 4.6cqw; height: 4.6cqw; margin: 0 .45cqw; border-radius: 50%; background: radial-gradient(circle at 50% 35%, #fffaf0, #f1e3c8 80%); box-shadow: 0 0 0 .22cqw #e2b84a, 0 .3cqw .7cqw #0006; animation: ppBob 2.4s ease-in-out infinite; }
   @keyframes ppBob { 50% { transform: translateY(-.5cqw) } }
@@ -68,8 +68,18 @@
   .pp-code { width: 100%; display: flex; padding: .6cqw 1cqw; border-radius: 99cqw; background: #fff; box-shadow: inset 0 0 0 .15cqw #d8c9a3; }
   #panel .pp-code input { text-align: center; letter-spacing: .3cqw; text-transform: uppercase; font-size: 1.6cqw; }
   .pp-card button { width: 100%; padding: 1cqw 0; border-radius: 99cqw; font-size: 1.8cqw; font-weight: 900; font-family: inherit; }
-  #btnCreate { background: linear-gradient(#ffe95c, #f5c400); color: #0b3d1c; box-shadow: 0 .35cqw 0 #b88f00, 0 .6cqw 1.2cqw #0004; }
-  #btnJoin { background: linear-gradient(#3fd25a, #158a2e); color: #fff; box-shadow: 0 .35cqw 0 #0b5a1c, 0 .6cqw 1.2cqw #0004; text-shadow: 0 .15cqw 0 #0005; }
+  #panel .hot { background: transparent; box-shadow: none; color: transparent; text-shadow: none; }
+  #panel .hot:hover, #panel .hot:focus-visible { background: #ffffff2e; box-shadow: 0 0 0 .25cqw #fffa, 0 0 1.6cqw #ffe27a; }
+  /* Prepare sua partida (arte nova): nome, duração e código são campos por cima dos desenhados */
+  #panel .pp-art { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  #panel .ppn .pp-in { position: absolute; border: 0; outline: none; font: 800 1.95cqw Nunito, "Segoe UI", system-ui, sans-serif; color: #17324d; }
+  #panel .ppn .pp-in::placeholder { color: #a3a9b3; font-weight: 800; }
+  #panel .ppn #nameIn { left: 36.4%; top: 42.6%; width: 40.4%; height: 6%; padding: 0 1.2cqw; border-radius: 0 99cqw 99cqw 0; background: linear-gradient(#f7e5c9, #f6dfbe); }
+  #panel .ppn #codeIn { left: 54.1%; top: 72.4%; width: 28.4%; height: 6.7%; padding: 0; text-align: center; letter-spacing: .35cqw; text-transform: uppercase; border-radius: 99cqw; background: linear-gradient(#fbf3e8, #f1e3cd); box-shadow: inset 0 0 0 .14cqw #e3d3b9, inset 0 .25cqw .4cqw #0001; }
+  #panel .ppn #codeIn::placeholder { color: #8f97a1; letter-spacing: .35cqw; font-size: 1.7cqw; }
+  .pp-dur { position: absolute; left: 17.4%; top: 71.6%; width: 28.8%; height: 7.4%; display: flex; align-items: center; gap: .8cqw; padding: 0 .4cqw 0 1.3cqw; border-radius: 99cqw; cursor: pointer; background: linear-gradient(#fbf3e8, #f1e3cd); box-shadow: inset 0 0 0 .14cqw #e3d3b9, 0 .2cqw .4cqw #0002; font-family: Nunito, "Segoe UI", system-ui, sans-serif; }
+  .pp-dur span { flex: none; color: #0f2456; font-size: 1.3cqw; font-weight: 900; }
+  #panel .pp-dur select { flex: 1; min-width: 0; height: 80%; margin: 0; padding: 0 2.3cqw 0 .8cqw; border: 0; border-radius: 99cqw; appearance: none; -webkit-appearance: none; cursor: pointer; color: #17324d; font: 800 1.35cqw Nunito, "Segoe UI", system-ui, sans-serif; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 9l7 7 7-7' fill='none' stroke='%230b1a33' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right .9cqw center / 1.4cqw, #fff; box-shadow: inset 0 0 0 .12cqw #d8c9a3; }
   .pp-foot { position: absolute; left: 0; right: 0; bottom: 4%; text-align: center; font-size: 1.15cqw; font-weight: 700; opacity: .75; }
   .art-msg { position: absolute; left: 50%; bottom: 2%; transform: translateX(-50%); display: none; padding: .8rem 1rem; border-radius: 10px; background: #ffe5e5; color: #8a1f1f; font-weight: 600; width: 60%; text-align: center; }
   /* janelas no estilo do painel */
@@ -92,7 +102,7 @@
   .cfg-art button, .cfg-art select { position: absolute; margin: 0; font-family: inherit; transform: none; filter: none; }
   .cf-sel { left: 23.9%; top: 35.3%; width: 23.9%; height: 7.5%; padding: 0 3.4cqw 0 1.4cqw; appearance: none; -webkit-appearance: none; border: .12cqw solid #d3dde6; border-radius: 1cqw; color: #0f2456; font-size: 1.65cqw; font-weight: 700; cursor: pointer;
     background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 9l7 7 7-7' fill='none' stroke='%230b1a33' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 1.1cqw center / 1.7cqw, linear-gradient(#f3f8fe, #e6eff8); box-shadow: inset 0 -.25cqw 0 #d7e1ec, 0 .2cqw .4cqw #0002; }
-  .cf-sel:focus-visible { outline: .2cqw solid #ffcf2e; }
+  .cf-durnote { position: absolute; left: 23.6%; top: 34.6%; width: 25.4%; height: 13.6%; display: flex; flex-direction: column; justify-content: center; background: #f4e6d1; color: #0f2456; font-size: 1.5cqw; font-weight: 700; line-height: 1.35; }
   .cf-tog { left: 69.6%; top: 35.2%; width: 15.4%; height: 7.6%; padding: 0; border: 0; border-radius: 99cqw; cursor: pointer; color: #fff; font-size: 1.85cqw; font-weight: 800; background: linear-gradient(#45a433, #237d17); box-shadow: inset 0 .25cqw .3cqw #ffffff44, inset 0 -.3cqw .3cqw #0003, 0 .25cqw .4cqw #0003; transition: background .2s; }
   .cf-tog span { position: absolute; left: 0; right: 36%; top: 50%; transform: translateY(-50%); text-shadow: 0 .12cqw 0 #0004; }
   .cf-tog i { position: absolute; top: 12%; right: 3.5%; height: 76%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #fff8ea, #ecd6b2); box-shadow: 0 .2cqw .35cqw #0004; transition: right .2s; }
@@ -561,25 +571,19 @@
 <section id="panel" class="screen">
   <div class="blur"></div>
   <div class="ppn">
+    <img class="pp-art" src="assets/prepare.webp" alt="">
     <button id="btnBack" aria-label="Voltar">←</button>
-    <div class="pp-top"><h2>Prepare sua partida</h2><p>Digite seu nome e escolha: criar uma sala ou entrar na de alguém</p></div>
-    <div class="pp-faces" id="ppFaces"></div>
-    <div class="pp-name"><label for="nameIn">Seu nome</label><input id="nameIn" maxlength="14" placeholder="Digite seu nome" autocomplete="off"></div>
-    <div class="pp-cards">
-      <div class="pp-card">
-        <div class="ico">🎲</div>
-        <h3>Criar jogo</h3>
-        <p>Abra uma sala, convide seus amigos ou jogue contra o computador.</p>
-        <button id="btnCreate">Criar sala</button>
-      </div>
-      <div class="pp-card">
-        <div class="ico">🔑</div>
-        <h3>Entrar em uma sala</h3>
-        <div class="pp-code"><input id="codeIn" maxlength="8" placeholder="Código da sala" autocomplete="off"></div>
-        <button id="btnJoin">Entrar na sala</button>
-      </div>
-    </div>
-    <div class="pp-foot">Depois você escolhe o seu personagem</div>
+    <!-- a arte já traz título, cartões e botões; os campos de verdade ficam por cima dos desenhados -->
+    <input id="nameIn" class="pp-in" maxlength="14" placeholder="Digite seu nome" autocomplete="off" aria-label="Seu nome">
+    <label class="pp-dur" title="Duração da partida"><span>⏱️ Duração</span><select id="duration" aria-label="Duração da partida">
+      <option value="90" selected>90 minutos (padrão)</option>
+      <option value="60">60 minutos</option>
+      <option value="45">45 minutos</option>
+      <option value="20">20 minutos (rápida)</option>
+    </select></label>
+    <input id="codeIn" class="pp-in" maxlength="8" placeholder="Código da sala" autocomplete="off" aria-label="Código da sala">
+    <button class="hot" id="btnCreate" style="left:17.2%;top:80.2%;width:29.1%;height:9.6%" aria-label="Criar sala"></button>
+    <button class="hot" id="btnJoin" style="left:53.6%;top:80.6%;width:29.3%;height:9.4%" aria-label="Entrar na sala"></button>
   </div>
 </section>
 
@@ -615,12 +619,7 @@
 <div class="mb-modal" id="mCfg"><div class="how-art cfg-art">
   <img src="assets/configuracoes.webp" alt="Configurações">
   <!-- os controles de verdade ficam por cima dos desenhados, para mostrar o que está escolhido agora -->
-  <select id="duration" class="cf-sel" aria-label="Duração da partida">
-    <option value="90" selected>90 minutos (padrão)</option>
-    <option value="60">60 minutos</option>
-    <option value="45">45 minutos</option>
-    <option value="20">20 minutos (rápida)</option>
-  </select>
+  <div class="cf-durnote">Agora você escolhe a duração<br>ao criar a sala, em <b>Criar jogo</b>.</div>
   <select id="cfgSound" hidden><option value="1">Ligado</option><option value="0">Desligado</option></select>
   <select id="cfgCam" hidden><option value="1">Automática</option><option value="0">Livre</option></select>
   <button class="cf-tog" id="cfTog" aria-label="Som"><span></span><i></i></button>
@@ -5302,9 +5301,6 @@ function renderCharRow() {
     row.innerHTML = PIECES.map((p, k) => '<button class="cm-t" data-i="' + k + '" aria-label="' + p.name + '"><img alt=""><span>' + p.name + '</span></button>').join('');
     row.querySelectorAll('.cm-t').forEach(el => el.onclick = () => { const k = +el.dataset.i; if (k !== myPiece) { sfx.hop(); cmSelect(k, k > myPiece ? 1 : -1); } });
   }
-  const faces = $('#ppFaces');   // rostos de todos na tela "Prepare sua partida"
-  if (!faces.children.length) faces.innerHTML = PIECES.map((p, k) => '<img alt="" title="' + p.name + '" style="animation-delay:' + (k * -.3) + 's">').join('');
-  faces.querySelectorAll('img').forEach((im, k) => { if (avatars[k] && im.src !== avatars[k]) im.src = avatars[k]; });
   row.querySelectorAll('.cm-t').forEach(el => { const k = +el.dataset.i, im = el.querySelector('img'); if (avatars[k] && im.src !== avatars[k]) im.src = avatars[k]; el.classList.toggle('sel', k === myPiece); });
 }
 // abre depois de "Criar sala" ou "Entrar na sala": next é o que acontece ao confirmar o personagem
