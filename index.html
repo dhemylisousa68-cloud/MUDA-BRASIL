@@ -288,6 +288,39 @@
   /* barra do topo: rodada, relógio e fundo */
   #hudTop { left: 50%; top: 10px; transform: translateX(-50%); display: flex; gap: .6rem; }
   #hudTop > div { display: flex; align-items: center; gap: .5rem; padding: .32rem 1rem .32rem .7rem; border-radius: 999px; font-weight: 900; font-size: 1.08rem; white-space: nowrap; font-variant-numeric: tabular-nums; text-shadow: 0 2px 0 #0007; }
+  /* 🎁 caixinha surpresa: cartão creme com borda dourada e ilustrações de massinha */
+  #boxFx { position: absolute; inset: 0; z-index: 12; display: none; place-items: center; background: #0008; }
+  #boxFx.on { display: grid; animation: pop .3s ease-out; }
+  .bx-card { position: relative; width: min(90vw, 420px); max-height: 96%; overflow: hidden; padding: 1rem 1.3rem 1.3rem; border-radius: 34px; background: #fbe8d3;
+    border: 7px solid #e3a92c; box-shadow: inset 0 0 0 4px #f7cf6c, inset 0 0 0 7px #c98b1a33, 0 16px 44px #0009; text-align: center; color: #13265c; font-family: Nunito, 'Segoe UI', sans-serif; }
+  .bx-who { display: flex; align-items: center; justify-content: center; gap: .55rem; font-weight: 900; font-size: 1.45rem; }
+  .bx-who .ava { width: 66px; height: 66px; border: 5px solid #e3a92c; box-shadow: 0 0 0 2px #f7cf6c, 0 3px 6px #0003; }
+  .bx-title { font-weight: 900; font-size: clamp(1.7rem, 5vw, 2.3rem); color: #c8174f; line-height: 1.1; margin: .25rem 0 .1rem; text-shadow: 0 2px 0 #0001; }
+  .bx-card.open .bx-title { color: #13265c; }
+  .bx-box { display: block; width: 100%; max-width: 330px; margin: .2rem auto; padding: 0; border: 0; background: none; cursor: pointer; animation: bxShake 1.2s ease-in-out infinite; transition: max-height .3s, opacity .25s; max-height: 260px; }
+  .bx-box:disabled { cursor: default; }
+  .bx-box, .bx-box:focus { outline: none; box-shadow: none; -webkit-appearance: none; appearance: none; border-bottom: 0; }
+  .bx-res .bx-art img { max-height: 215px; width: auto; max-width: 100%; margin: 0 auto; }
+  .bx-box img, .bx-art img { display: block; width: 100%; height: auto;
+    -webkit-mask-image: radial-gradient(closest-side, #000 72%, transparent 100%); mask-image: radial-gradient(closest-side, #000 72%, transparent 100%); }
+  .bx-card.open .bx-box { animation: none; max-height: 0; opacity: 0; margin: 0 auto; pointer-events: none; }
+  .bx-hint { font-weight: 900; font-size: 1.25rem; margin-top: .2rem; }
+  .bx-res { display: flex; flex-direction: column; align-items: center; gap: .1rem; opacity: 0; animation: bxIn .45s ease-out .3s forwards; }
+  .bx-art { width: 100%; max-width: 360px; min-height: 110px; display: grid; place-items: center; }
+  .bx-ico { font-size: 5.5rem; line-height: 1.2; filter: drop-shadow(0 6px 6px #0003); }
+  .bx-t { font-size: clamp(1.4rem, 4.2vw, 1.85rem); font-weight: 900; line-height: 1.1; }
+  .bx-card.good .bx-t { color: #1b8a3a; } .bx-card.bad .bx-t { color: #c62828; }
+  .bx-amt { display: flex; align-items: center; gap: .6rem; font-size: clamp(2.2rem, 7vw, 3rem); font-weight: 900; line-height: 1.05; color: #13265c; }
+  .bx-amt i { width: 26px; height: 22px; background: radial-gradient(circle, #f2b81f 0 2px, transparent 3px) 0 0 / 9px 7px; border-radius: 4px; }
+  .bx-res small { font-size: 1.1rem; font-weight: 900; line-height: 1.2; }
+  .bx-go { margin-top: .7rem; min-width: 78%; padding: .7rem 1.4rem; border: 0; border-radius: 999px; background: linear-gradient(#ffd54a, #f2b81f); color: #13265c;
+    font: 900 1.3rem Nunito, 'Segoe UI', sans-serif; box-shadow: 0 5px 0 #c98b1a, 0 8px 14px #0003; cursor: pointer; }
+  .bx-go:active { transform: translateY(3px); box-shadow: 0 2px 0 #c98b1a; }
+  .bx-go:disabled { cursor: default; opacity: .75; font-size: 1.05rem; }
+  .bx-conf { position: absolute; left: 50%; top: 40%; width: 10px; height: 14px; border-radius: 2px; animation: bxConf 1.4s ease-out forwards; }
+  @keyframes bxShake { 0%, 60%, 100% { transform: rotate(0); } 70% { transform: rotate(-5deg) scale(1.03); } 80% { transform: rotate(5deg) scale(1.03); } 90% { transform: rotate(-3deg); } }
+  @keyframes bxIn { from { opacity: 0; transform: scale(.5) } 70% { opacity: 1; transform: scale(1.05) } to { opacity: 1; transform: scale(1) } }
+  @keyframes bxConf { to { transform: translate(var(--x), var(--y)) rotate(var(--r)); opacity: 0; } }
   #clockBox.danger #clock { color: #ff8c8c; }
   /* canto superior direito: botões verdes */
   #hudTR { right: 14px; top: 10px; display: flex; gap: .55rem; }
@@ -358,6 +391,9 @@
   #heldCards .hc.gain .hd { background: linear-gradient(#2f7de1, #1b4fa8); color: #fff; }
   #heldCards .hc.debt { background: linear-gradient(135deg, #ffb3a8, #d9443a 55%, #ffd0c8); }
   #heldCards .hc.gain { background: linear-gradient(135deg, #b8d8ff, #3b7fd9 55%, #d6e8ff); }
+  #heldCards .hc.art { padding: 0; background: none; box-shadow: none; width: 124px; height: 182px; }
+  #heldCards .hc.art img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 6px 10px #0008); pointer-events: none; }
+  #heldCards .hc.art.open { transform: translateY(-12px) rotate(0) scale(2.1); }   /* aberta: grande o bastante para ler a carta */
   #heldCards .hc:not(.card) .tx { margin-top: 4px; font-size: .55rem; }
   @media (max-width: 760px) { #heldCards { left: 66px; bottom: var(--turnH, 150px); } }
   #hudBL .gbtn { font-size: 1.2rem; font-weight: 900; }
@@ -709,6 +745,7 @@
   .pcard .bd { min-width: 0; padding: .55rem .6rem .6rem .1rem; gap: .3rem; align-items: stretch; text-align: center; }
   .pcard h4 { font-size: clamp(.82rem, 1.5vw, 1.05rem); font-weight: 900; color: #13285a; line-height: 1.1; overflow-wrap: anywhere; }
   .pcard .cat { align-self: center; }
+  .pcard .brand { margin-top: -.15rem; font-size: clamp(.7rem, 1.2vw, .84rem); font-weight: 800; color: #6b5a2e; font-style: italic; }
   .pcard .cat { display: inline-block; padding: .08rem .7rem; border-radius: 99px; font-size: .78rem; font-weight: 900; color: #13285a; background: color-mix(in srgb, var(--cc) 22%, #fff); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--cc) 55%, #fff); }
   .pcard .nums { flex-direction: column; gap: .2rem; width: 100%; font-size: .8rem; color: #13285a; }
   .pcard .nums > span { display: flex; flex-wrap: wrap; align-items: center; gap: .1rem .3rem; padding: .18rem .45rem; border-radius: 9px; background: #f6ecd8; font-weight: 800; font-size: clamp(.68rem, 1.2vw, .8rem); text-align: left !important; }
@@ -903,6 +940,7 @@
 </svg>
 <section id="game">
   <div id="stageWrap">
+    <div id="boxFx"></div>
     <div id="stage"></div>
     <div id="tip"></div>
     <div id="react"><b></b></div>
@@ -915,7 +953,7 @@
   </div>
   <div class="hud" id="hudTop">
     <div class="navy"><svg width="24" height="24"><use href="#iCal"/></svg>Rodada <span id="roundTxt">1</span></div>
-    <div class="navy" id="clockBox"><svg width="24" height="24"><use href="#iClock"/></svg><span id="clock">90:00</span></div>
+    <div class="navy" id="clockBox"><svg width="24" height="24"><use href="#iClock"/></svg><span id="clock">90:00</span><span id="wx" title="Tempo na cidade" style="margin-left:.35em">🌤️</span></div>
     <div class="navy"><svg width="26" height="26"><use href="#iCoins"/></svg>Fundo Brasil: <span id="potTxt">R$ 0</span></div>
   </div>
   <div class="hud" id="hudTR">
@@ -1066,15 +1104,15 @@ const CATS = [
 const P = (n, g, price, rent) => ({ t: 'prop', n, g, price, rent });
 const EV = () => ({ t: 'card', n: 'Evento', ico: '❓' });
 const TR = () => ({ t: 'trick', n: 'Pegadinha', ico: '🃏' });   // casas de pegadinha: a cor (sp.c) é sorteada logo abaixo
-// 81 casas: Largada, 29 imóveis (4 de transporte), 14 casas especiais (com a Cadeia e o Vá para a cadeia), Eventos e pegadinhas (a ordem segue a arte do tabuleiro)
+// 81 casas: Largada, 35 imóveis (4 de transporte), 13 casas especiais (com a Cadeia e o Vá para a cadeia), Eventos e pegadinhas (a ordem segue a arte do tabuleiro)
 const SPACES = [
   { t: 'start', n: 'Largada', ico: '🏁' },
-  { t: 'fair', n: 'Banco', ico: '🏦', amt: 300 }, TR(),
+  { t: 'fair', n: 'Banco', ico: '🏦', amt: 300 }, P('Barbearia', 0, 550, 110),
   { t: 'tax', n: 'Posto de combustível', ico: '⛽', amt: 200 },
   { t: 'rest', n: 'Parque', ico: '🎡' }, TR(),
-  { t: 'rest', n: 'Cinema', ico: '🎬' },
+  P('Cinema', 2, 1900, 420),
   { t: 'jail', n: 'Cadeia', ico: '🚔' },
-  { t: 'tax', n: 'Internet e Telefonia', ico: '📶', amt: 150 }, TR(),
+  { t: 'tax', n: 'Internet e Telefonia', ico: '📶', amt: 150 }, P('Farmácia', 1, 1400, 310),
   EV(), P('Universidade', 1, 1500, 330), TR(), EV(), P('Estação Rodoviária', 4, 1800, 220),
   { t: 'tax', n: 'Previdência', ico: '🛡️', amt: 200 },
   { t: 'tax', n: 'Impostos', ico: '💸', amt: 400 }, TR(),
@@ -1089,11 +1127,11 @@ const SPACES = [
   P('Resort', 3, 3200, 750), EV(), P('Empresa de tecnologia', 3, 3400, 800), TR(), P('Empresa de investimentos', 3, 3800, 900), TR(),
   P('Shopping center', 3, 4200, 1000), TR(), P('Construtora', 3, 4400, 1050), TR(), P('Imobiliária', 3, 4600, 1100), TR(),
   EV(),
-  { t: 'jam', n: 'Escola particular', ico: '🎒' }, TR(),
+  { t: 'jam', n: 'Escola particular', ico: '🎒' }, P('Estação de energia', 3, 2800, 650),
   { t: 'trip', n: 'Agência de turismo', ico: '✈️', amt: 3 },
   P('Aeroporto', 4, 3600, 450),
-  { t: 'toll', n: 'Transporte', ico: '🚌', amt: 150 }, TR(),
-  { t: 'pot', n: 'Lotérica', ico: '🍀' }, TR(),
+  { t: 'toll', n: 'Transporte', ico: '🚌', amt: 150 }, P('Provedora de energia', 2, 2100, 470),
+  { t: 'pot', n: 'Lotérica', ico: '🍀' }, P('Saneamento básico', 1, 1450, 320),
   { t: 'card', n: 'Correios', ico: '✉️' },
 ];
 // mais lugares para tirar cartas: 6 das 30 pegadinhas viram Evento (ficam 13 Eventos + Correios e 24 pegadinhas)
@@ -1115,6 +1153,16 @@ const TRICK = {
   for (let k = cores.length - 1; k > 0; k--) { const j = Math.floor(r() * (k + 1)); [cores[k], cores[j]] = [cores[j], cores[k]]; }
   let k = 0; SPACES.forEach(s => { if (s.t === 'trick') s.c = cores[k++]; });
 }
+// marca de cada imóvel (jogo interno): a famosa de referência; onde não há, a fictícia da tabela
+const BRANDS = {
+  'Loja de sapatos': 'Havaianas', 'Livraria': 'Saraiva', 'Salão de beleza': 'Beleza Natural', 'Pet shop': 'Petz',
+  'Autoescola': 'CNH Express', 'Padaria': 'Pão de Ouro', 'Academia': 'Smart Fit', 'Hamburgueria': "McDonald's",
+  'Oficina mecânica': 'Bosch', 'Universidade': 'Estácio', 'Supermercado': 'Carrefour', 'Pizzaria': "Domino's",
+  'Restaurante': 'Outback', 'Loja de eletrônicos': 'Magazine Luiza', 'Clínica particular': 'Saúde Prime', 'Laboratório': 'Fleury',
+  'Concessionária': 'Toyota', 'Hotel de luxo': 'Hilton', 'Resort': 'Club Med', 'Empresa de tecnologia': 'Google',
+  'Empresa de investimentos': 'XP', 'Shopping center': 'Iguatemi', 'Construtora': 'MRV', 'Imobiliária': 'QuintoAndar', 'Aeroporto': 'AeroBrasil',
+};
+SPACES.forEach(s => { if (BRANDS[s.n]) s.brand = BRANDS[s.n]; });
 const N = SPACES.length; // 81
 const JAM = SPACES.findIndex(s => s.t === 'jam');
 const JAIL = SPACES.findIndex(s => s.t === 'jail'), JAIL_BAIL = 300, JAIL_TURNS = 2;   // cadeia: 2 rodadas presas ou fiança de R$ 300
@@ -1181,6 +1229,7 @@ const sfx = {
   magic: () => [0, 1, 2, 3, 4, 5, 6].forEach(k => setTimeout(() => beep(880 + k * 170, .3, 'sine', .025, 260), k * 85)),
   ufo: () => [0, 1, 2, 3, 4, 5].forEach(k => setTimeout(() => beep(k % 2 ? 520 : 380, .32, 'sine', .035, k % 2 ? -140 : 140), k * 160)),
   samba: () => { for (let k = 0; k < 20; k++) setTimeout(() => { if (k % 2 === 0) beep(k % 4 ? 95 : 65, .18, 'sine', .09); beep(k % 2 ? 1500 : 1900, .035, 'square', .012); if (k % 4 === 3) beep(660 + (k % 8) * 20, .1, 'triangle', .03); }, k * 210); },
+  thunder: () => { beep(70, 1.3, 'sawtooth', .05, -30); beep(45, 1.6, 'sine', .08, -10); },
   win: () => [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => beep(f, .25, 'triangle', .06), i * 150)),
 };
 
@@ -1222,13 +1271,17 @@ camera.position.copy(CAM_HOME);
 const controls = new OrbitControls(camera, stage);   // no contêiner, para continuar valendo se o renderizador for recriado
 Object.assign(controls, { enableDamping: true, maxPolarAngle: 1.25, minDistance: 10, maxDistance: 120, enablePan: false });
 
-scene.add(new THREE.HemisphereLight('#ffffff', '#9fb3c4', 1.6));
+const hemi = new THREE.HemisphereLight('#ffffff', '#9fb3c4', 1.6); scene.add(hemi);
 const sun = new THREE.DirectionalLight('#fff3df', 2.4);
 sun.position.set(22, 46, 18); sun.castShadow = true;
 sun.shadow.mapSize.set(2048, 2048);
 Object.assign(sun.shadow.camera, { left: -48, right: 48, top: 40, bottom: -40, near: 1, far: 140 });
 sun.shadow.bias = -0.0006;
 scene.add(sun);
+// 🌙 postes, letreiros e lâmpadas que brilham mais à noite (veja DIA E NOITE)
+const nightMats = [];                       // materiais que brilham mais à noite (base = brilho de dia)
+const nightGlow = m => { m.userData.base = m.emissiveIntensity; nightMats.push(m); return m; };
+const bizLampMat = nightGlow(new THREE.MeshStandardMaterial({ color: '#fff8e1', emissive: '#ffcc66', emissiveIntensity: .6 }));
 
 function resize() {
   const w = stage.clientWidth, h = stage.clientHeight;
@@ -1428,7 +1481,7 @@ function bench(x, z, ry) {
 function lamp(x, z) {
   const g = new THREE.Group();
   cyl(.05, .07, 2, '#263238', 6, 0, 1, 0, g);
-  const bulb = new THREE.Mesh(new THREE.IcosahedronGeometry(.17, 1), new THREE.MeshStandardMaterial({ color: '#fff3c4', emissive: '#ffcf6b', emissiveIntensity: .8 })); bulb.position.y = 2.05; g.add(bulb);
+  const bulb = new THREE.Mesh(new THREE.IcosahedronGeometry(.17, 1), nightGlow(new THREE.MeshStandardMaterial({ color: '#fff3c4', emissive: '#ffcf6b', emissiveIntensity: .8 }))); bulb.position.y = 2.05; g.add(bulb);
   g.position.set(x, 0, z); scene.add(g);
 }
 // chafariz com a água subindo
@@ -1642,17 +1695,6 @@ const PROPS = {
     anims.push(t => { wheel.rotation.z = t * .5; cars.forEach(c => { c.rotation.z = -wheel.rotation.z; }); });
     placeProp(i, g);
   },
-  'Cinema'(i) {
-    const g = new THREE.Group();
-    box(.9, .12, .12, '#212121', 0, .06, 0, g);
-    const scr = box(1.2, .7, .06, emis('#e3f2fd', .5), 0, .75, 0, g); box(1.3, .8, .04, '#b71c1c', 0, .75, -.05, g);
-    [-.55, .55].forEach(x => box(.06, .5, .06, '#424242', x, .25, 0, g));
-    const clap = new THREE.Group(); clap.position.set(.5, .05, .4); g.add(clap);
-    box(.4, .26, .05, '#212121', 0, .13, 0, clap);
-    const top = box(.42, .07, .05, '#ffffff', -.0, .3, 0, clap);
-    anims.push(t => { top.rotation.z = Math.max(0, Math.sin(t * 3 + i)) * .5; scr.material.emissiveIntensity = .35 + .25 * Math.sin(t * 7); });
-    placeProp(i, g);
-  },
   'Internet e Telefonia'(i) {
     const g = new THREE.Group();
     [[-.2, -.15], [.2, -.15], [0, .2]].forEach(([x, z]) => { const l = box(.05, 1.6, .05, '#90a4ae', x * .5, .8, z * .5, g); l.rotation.set(-z * .2, 0, x * .2); });
@@ -1792,7 +1834,7 @@ function car(g, color, x, z, ry = 0, s = 1) {
   box(.04, .06, .1, '#fff59d', .48, .26, .14, c); box(.04, .06, .1, '#fff59d', .48, .26, -.14, c);
   return c;
 }
-// um modelo diferente para cada um dos 29 imóveis; retorna a altura (para as estrelas)
+// um modelo diferente para cada um dos 35 imóveis; retorna a altura (para as estrelas)
 const BIZ = {
   'Floricultura': g => {
     const h = shopBase(g, { w: 1.8, h: 1.1, d: 1.2, wall: '#fde7ef', trim: '#ec407a', sign: 'FLORICULTURA', signBg: '#c2185b', awning: ['#ec407a', '#ffffff'] });
@@ -2049,6 +2091,92 @@ const BIZ = {
     tk.push(t => { cap.rotation.y = t * .6; cap.position.y = h + .3 + Math.sin(t * 1.6) * .08; tassel.rotation.x = Math.sin(t * 3) * .3; });
     return h + .7;
   },
+  // ---------- imóveis do lado da Largada ----------
+  'Barbearia': (g, tk) => {
+    const h = shopBase(g, { w: 1.7, h: 1.05, d: 1.2, wall: '#e8eef5', trim: '#1e3a8a', sign: 'BARBEARIA', signBg: '#1e3a8a', awning: ['#1e3a8a', '#ffffff'] });
+    // tesoura grande no telhado abrindo e fechando
+    const sc = new THREE.Group(); sc.position.set(0, h + .45, -.35); g.add(sc);
+    const blade = k => { const b = new THREE.Group(); sc.add(b); box(.08, .7, .05, '#cfd8dc', 0, .3, 0, b); const r = new THREE.Mesh(new THREE.TorusGeometry(.12, .035, 6, 14), mat(k ? '#e53935' : '#1e88e5')); r.position.y = -.14; b.add(r); return b; };
+    const b1 = blade(0), b2 = blade(1);
+    cyl(.05, .05, .08, '#455a64', 8, 0, .02, .03, sc).rotation.x = Math.PI / 2;
+    // cadeira de barbeiro na frente
+    box(.36, .08, .34, '#3e2723', -.55, .38, .62, g); box(.36, .36, .07, '#3e2723', -.55, .6, .48, g); cyl(.05, .07, .34, '#9e9e9e', 8, -.55, .17, .62, g);
+    tk.push(t => { const a = .25 + Math.abs(Math.sin(t * 3)) * .35; b1.rotation.z = a; b2.rotation.z = -a; sc.rotation.y = Math.sin(t * .8) * .4; });
+    return h + .8;
+  },
+  'Farmácia': (g, tk) => {
+    const h = shopBase(g, { w: 1.9, h: 1.2, d: 1.25, wall: '#f1f8f2', trim: '#2e7d32', sign: 'FARMÁCIA', signBg: '#2e7d32', awning: ['#43a047', '#ffffff'] });
+    // cruz verde luminosa girando no telhado
+    const cr = new THREE.Group(); cr.position.set(0, h + .5, -.35); g.add(cr);
+    const gm = new THREE.MeshStandardMaterial({ color: '#00c853', emissive: '#00e676', emissiveIntensity: .8 });
+    box(.18, .6, .14, gm, 0, 0, 0, cr); box(.6, .18, .14, gm, 0, 0, 0, cr);
+    cyl(.04, .04, .3, '#90a4ae', 6, 0, h + .12, -.35, g);
+    // cápsula na frente
+    const cap = new THREE.Group(); cap.position.set(.65, .3, .62); cap.rotation.z = .5; g.add(cap);
+    const half = (c, y) => { cyl(.11, .11, .2, c, 12, 0, y, 0, cap); const s = new THREE.Mesh(new THREE.SphereGeometry(.11, 12, 8), mat(c)); s.position.y = y + (y > 0 ? .1 : -.1); cap.add(s); };
+    half('#e53935', .1); half('#ffffff', -.1);
+    tk.push(t => { cr.rotation.y = t * 1.4; gm.emissiveIntensity = .6 + Math.sin(t * 3) * .3; cap.position.y = .3 + Math.sin(t * 2) * .05; });
+    return h + .9;
+  },
+  'Cinema': (g, tk) => {
+    const h = shopBase(g, { w: 2.1, h: 1.45, d: 1.25, wall: '#4a1c1c', trim: '#ffb300', sign: 'CINEMA', signBg: '#b71c1c', signFg: '#ffe082' });
+    // letreiro de luzinhas piscando em volta da fachada
+    const f = -.35 + 1.25 / 2 + .05, bulbs = [];
+    for (let k = 0; k < 14; k++) { const x = -.95 + k * (1.9 / 13); const m = new THREE.Mesh(new THREE.IcosahedronGeometry(.04, 0), new THREE.MeshStandardMaterial({ color: '#fff59d', emissive: '#ffd54f', emissiveIntensity: 1 })); m.position.set(x, h - .02, f); g.add(m); bulbs.push(m); }
+    // pôsteres dos filmes
+    [[-.7, '#1e88e5'], [.7, '#8e24aa']].forEach(([x, c]) => { box(.36, .5, .03, '#ffb300', x, .55, f, g); box(.3, .44, .02, c, x, .55, f + .02, g); });
+    // rolo de filme girando no telhado e pipoca na frente
+    const reel = new THREE.Group(); reel.position.set(0, h + .45, -.35); g.add(reel);
+    const disc = cyl(.38, .38, .08, '#263238', 18, 0, 0, 0, reel); disc.rotation.x = Math.PI / 2;
+    for (let k = 0; k < 6; k++) { const a = k / 6 * Math.PI * 2; const hole = cyl(.07, .07, .1, '#90a4ae', 8, Math.cos(a) * .22, Math.sin(a) * .22, 0, reel); hole.rotation.x = Math.PI / 2; }
+    cyl(.07, .05, .25, '#e53935', 10, .78, .13, .7, g);
+    for (let k = 0; k < 5; k++) { const p = new THREE.Mesh(new THREE.IcosahedronGeometry(.045, 0), mat('#fff8e1')); p.position.set(.78 + (k % 3 - 1) * .04, .29 + (k > 2 ? .04 : 0), .7 + (k % 2 ? .03 : -.03)); g.add(p); }
+    tk.push(t => { reel.rotation.z = t * 1.5; bulbs.forEach((b, k) => { b.material.emissiveIntensity = (Math.sin(t * 6 - k * .9) > 0 ? 1.4 : .15) * (1 + nightK * .6); }); });
+    return h + .85;
+  },
+  'Saneamento básico': (g, tk) => {
+    const h = shopBase(g, { w: 1.2, h: .9, d: .9, z: -.8, wall: '#e3f2fd', trim: '#0277bd', sign: 'ÁGUA', signBg: '#0277bd', cols: 3, rows: 1 });
+    // duas piscinas redondas de tratamento com a água girando
+    const pools = [[-.7, .45], [.55, .5]].map(([x, z]) => {
+      cyl(.5, .52, .25, '#b0bec5', 18, x, .12, z, g);
+      const w = cyl(.44, .44, .02, new THREE.MeshStandardMaterial({ color: '#29b6f6', roughness: .2, metalness: .1 }), 18, x, .24, z, g);
+      const arm = box(.86, .04, .06, '#eceff1', x, .28, z, g);
+      return arm;
+    });
+    // caixa d'água
+    [[-.12, -.12], [.12, -.12], [-.12, .12], [.12, .12]].forEach(([x, z]) => box(.04, .9, .04, '#78909c', .85 + x, .45, -.85 + z, g));
+    const tank = cyl(.26, .26, .38, '#0288d1', 14, .85, 1.08, -.85, g);
+    const drop = new THREE.Mesh(new THREE.SphereGeometry(.12, 12, 8), new THREE.MeshStandardMaterial({ color: '#4fc3f7', emissive: '#03a9f4', emissiveIntensity: .4 })); drop.scale.y = 1.3; g.add(drop);
+    tk.push(t => { pools.forEach((a, k) => { a.rotation.y = t * (k ? -.8 : .8); }); drop.position.set(.85, 1.5 + Math.abs(Math.sin(t * 2)) * .25, -.85); drop.rotation.y = t; });
+    return Math.max(h, 1.7);
+  },
+  'Provedora de energia': (g, tk) => {
+    const h = shopBase(g, { w: 1.7, h: 1.5, d: 1.15, wall: '#fffde7', trim: '#f9a825', sign: 'ENERGIA', signBg: '#f57f17', signFg: '#fffde7', cols: 4, rows: 3 });
+    // raio luminoso girando no telhado
+    const sh = new THREE.Shape(); [[.05, .5], [-.22, -.02], [-.02, -.02], [-.1, -.5], [.22, .06], [.02, .06]].forEach(([x, y], k) => k ? sh.lineTo(x, y) : sh.moveTo(x, y));
+    const bm = new THREE.MeshStandardMaterial({ color: '#ffd600', emissive: '#ffab00', emissiveIntensity: .9 });
+    const bolt = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: .08, bevelEnabled: false }), bm); bolt.geometry.center(); bolt.position.set(0, h + .45, -.35); bolt.castShadow = true; g.add(bolt);
+    // poste com fios na frente
+    cyl(.04, .05, 1.3, '#6d4c41', 6, .95, .65, .7, g); box(.5, .05, .05, '#6d4c41', .95, 1.22, .7, g);
+    [-.2, .2].forEach(x => { const s = cyl(.03, .03, .06, '#eceff1', 6, .95 + x, 1.27, .7, g); });
+    tk.push(t => { bolt.rotation.y = t * 1.6; bm.emissiveIntensity = .7 + Math.abs(Math.sin(t * 5)) * .6; });
+    return h + .9;
+  },
+  'Estação de energia': (g, tk) => {
+    // usina com placas solares, transformador e duas turbinas de vento
+    const h = shopBase(g, { w: 1.1, h: .8, d: .8, z: .25, wall: '#eceff1', trim: '#2e7d32', sign: 'USINA', signBg: '#2e7d32', cols: 2, rows: 1 });
+    [-.75, .75].forEach(x => { const p = box(.6, .03, .42, new THREE.MeshStandardMaterial({ color: '#1a237e', metalness: .6, roughness: .3 }), x, .32, .55, g); p.rotation.x = -.5; box(.04, .3, .04, '#90a4ae', x, .15, .6, g); });
+    box(.42, .4, .32, '#90a4ae', .75, .2, -.1, g); [-.1, 0, .1].forEach(dx => cyl(.03, .03, .2, '#eceff1', 6, .75 + dx, .5, -.1, g));
+    const blades = [[-.75, -.85, 2.0], [0, -1.05, 2.4]].map(([x, z, H]) => {
+      cyl(.05, .08, H, '#fafafa', 8, x, H / 2, z, g);
+      const hub = new THREE.Group(); hub.position.set(x, H, z + .08); g.add(hub);
+      cyl(.07, .07, .14, '#eceff1', 8, 0, 0, 0, hub).rotation.x = Math.PI / 2;
+      for (let k = 0; k < 3; k++) { const b = box(.07, .62, .02, '#fafafa', 0, .31, 0, new THREE.Group()); const arm = new THREE.Group(); arm.rotation.z = k * Math.PI * 2 / 3; arm.add(b); hub.add(arm); }
+      return hub;
+    });
+    tk.push(t => blades.forEach((b, k) => { b.rotation.z = t * (1.6 + k * .4); }));
+    return 2.6;
+  },
   // ---------- transportes ----------
   'Aeroporto': (g, tk) => {
     const h = shopBase(g, { w: 2.4, h: .95, d: 1.0, z: -.75, wall: '#e3f2fd', trim: '#1565c0', sign: 'AEROPORTO', signBg: '#0d47a1', cols: 7, rows: 1, door: false });
@@ -2115,23 +2243,104 @@ const BIZ = {
     return h + .3;
   },
 };
+// ---------- 🌟 evolução dos imóveis (0 a 3 estrelas) ----------
+// cada estrela deixa o prédio maior e mais enfeitado:
+// ★ postes de luz e jardineiras · ★★ letreiro luminoso no telhado com a marca · ★★★ luxo: tapete vermelho, holofotes e brilho dourado
+// Modelos 3D próprios: { 'Livraria': 'assets/predios/livraria' } usa livraria-0.glb … livraria-3.glb (o prédio feito no código aparece até carregar)
+const MODELS3D = {};
+const bizGlb = {};
+const loadGLB = url => bizGlb[url] || (bizGlb[url] = new Promise((res, rej) => new GLTFLoader().load(url, g => res(g.scene), undefined, rej)));
+const goldMat = new THREE.MeshStandardMaterial({ color: '#ffc107', emissive: '#ff8f00', emissiveIntensity: .35, metalness: .7, roughness: .3 });
+const boardTex = {};
+function boardMat(text, color, gold) {
+  const key = text + color + gold;
+  const map = boardTex[key] || (boardTex[key] = canvasTex(512, 160, (c, w, h) => {
+    c.fillStyle = '#10243a'; c.fillRect(0, 0, w, h);
+    c.strokeStyle = gold ? '#ffc107' : color; c.lineWidth = 14; c.strokeRect(9, 9, w - 18, h - 18);
+    c.fillStyle = '#ffffff'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    let fs = 78; do { c.font = `900 ${fs}px Segoe UI, sans-serif`; fs -= 4; } while (c.measureText(text).width > w - 60 && fs > 24);
+    c.fillText(text, w / 2, h / 2 + 4);
+  }));
+  return new THREE.MeshStandardMaterial({ map, emissiveMap: map, emissive: '#ffffff', emissiveIntensity: .35 });
+}
+function evolveDeco(g, i, lvl, bb, s, top, color, tk) {
+  if (lvl < 1) return null;
+  const sp = SPACES[i];
+  // ★ dois postes de luz na frente e jardineiras atrás
+  [-1.2, 1.2].forEach(x => {
+    cyl(.03, .04, 1, lvl >= 3 ? goldMat : '#37474f', 6, x, .5, 1.2, g);
+    const lamp = new THREE.Mesh(new THREE.IcosahedronGeometry(.09, 1), bizLampMat);
+    lamp.position.set(x, 1.04, 1.2); g.add(lamp);
+  });
+  [-1.15, -.65].forEach(x => { box(.36, .2, .22, '#8d6e63', x, .1, -1.32, g); const b = new THREE.Mesh(new THREE.IcosahedronGeometry(.17, 0), mat('#43a047')); b.position.set(x, .3, -1.32); b.castShadow = true; g.add(b); });
+  if (lvl < 2) return null;
+  // ★★ letreiro luminoso com a marca, atrás do telhado, com a moldura acendendo na cor do dono
+  const bz = Math.max(-1.3, bb.min.z * s - .12), by = top + .2;
+  [-.7, .7].forEach(x => box(.05, by + .05, .05, '#455a64', x, (by + .05) / 2, bz, g));
+  const board = box(1.7, .52, .06, boardMat(sp.brand || sp.n, color, lvl >= 3), 0, by + .3, bz, g);
+  const neon = new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 1 });
+  [[0, .29, 1.8, .05], [0, -.29, 1.8, .05], [.88, 0, .05, .62], [-.88, 0, .05, .62]].forEach(([x, y, w, h]) => box(w, h, .07, neon, x, by + .3 + y, bz, g).castShadow = false);
+  tk.push(t => { const f = 1 + nightK * .9 + stormK * .3; neon.emissiveIntensity = (.7 + Math.sin(t * 4 + i) * .5) * f; board.material.emissiveIntensity = (.3 + Math.sin(t * 2 + i) * .08) * f; });   // acendem mais à noite
+  if (lvl < 3) return { y: by + .95, z: bz + .06 };
+  // ★★★ luxo: tapete vermelho com cordões dourados, holofotes girando e brilhos dourados em volta
+  box(.6, .02, .9, '#c62828', 0, .07, 1.05, g).castShadow = false;
+  [-.42, .42].forEach(x => [.75, 1.35].forEach(z => { cyl(.025, .03, .36, goldMat, 6, x, .18, z, g); const k = new THREE.Mesh(new THREE.SphereGeometry(.045, 8, 6), goldMat); k.position.set(x, .38, z); g.add(k); }));
+  [-.42, .42].forEach(x => { const r = cyl(.012, .012, .6, '#b71c1c', 4, x, .33, 1.05, g); r.rotation.x = Math.PI / 2; });
+  const beamMat = new THREE.MeshBasicMaterial({ color: '#fff3c4', transparent: true, opacity: .22, depthWrite: false, side: THREE.DoubleSide });
+  const beams = [-1.1, 1.1].map((x, k) => {
+    const piv = new THREE.Group(); piv.position.set(x, .12, -1.05 + k * .15); g.add(piv);
+    cyl(.1, .12, .14, '#263238', 10, 0, 0, 0, piv);
+    const b = new THREE.Mesh(new THREE.ConeGeometry(.35, 3.2, 16, 1, true), beamMat); b.geometry.translate(0, -1.6, 0); b.rotation.x = Math.PI; b.position.y = .05; piv.add(b);
+    return piv;
+  });
+  const sparks = Array.from({ length: 8 }, () => { const m = new THREE.Mesh(starGeo, goldMat); m.scale.setScalar(.55); g.add(m); return m; });
+  tk.push(t => {
+    beamMat.opacity = .22 * (1 + nightK * 1.4 + stormK * .5);
+    beams.forEach((p, k) => { p.rotation.z = Math.sin(t * .9 + k * 2) * .45; p.rotation.x = Math.cos(t * .7 + k) * .25; });
+    sparks.forEach((m, k) => { const a = t * .8 + k / sparks.length * Math.PI * 2; m.position.set(Math.cos(a) * 1.25, .4 + ((t * .35 + k / 8) % 1) * (top + .6), Math.sin(a) * 1.25 - .2); m.rotation.y = t * 3 + k; });
+  });
+  return { y: by + .95, z: bz + .06 };
+}
+// encaixa o modelo 3D próprio no terreno (2,4 de largura, apoiado no chão)
+function fitGLB(src) {
+  const m = src.clone(true);
+  const bb = new THREE.Box3().setFromObject(m), sz = bb.getSize(new THREE.Vector3());
+  const k = 2.4 / Math.max(sz.x, sz.z, .001);
+  m.scale.setScalar(k);
+  m.position.set(-(bb.min.x + bb.max.x) / 2 * k, -bb.min.y * k, -(bb.min.z + bb.max.z) / 2 * k - .1);
+  m.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+  return { m, h: sz.y * k };
+}
 function makeBusiness(i, lvl, color) {
   const g = new THREE.Group(), tk = [];
   const model = new THREE.Group(); g.add(model);
   const h = BIZ[SPACES[i].n](model, tk);
-  const s = 1 + lvl * .1; model.scale.setScalar(s); // cresce um pouco a cada estrela
-  // moldura e bandeira na cor do dono
-  [[0, 1.5, 2.8, .12], [0, -1.5, 2.8, .12], [1.4, 0, .12, 3.1], [-1.4, 0, .12, 3.1]].forEach(([x, z, w, d]) => box(w, .08, d, color, x, .07, z, g).castShadow = false);
+  const bb = new THREE.Box3().setFromObject(model);
+  const wide = Math.max(bb.max.x - bb.min.x, .1);
+  const s = lvl ? Math.min(1 + lvl * .07, Math.max(1, 2.55 / wide)) : 1; // cresce a cada estrela, sem sair do terreno
+  model.scale.setScalar(s);
+  // moldura e bandeira na cor do dono (moldura dourada no nível máximo)
+  [[0, 1.5, 2.8, .12], [0, -1.5, 2.8, .12], [1.4, 0, .12, 3.1], [-1.4, 0, .12, 3.1]].forEach(([x, z, w, d]) => box(w, .08, d, lvl >= 3 ? goldMat : color, x, .07, z, g).castShadow = false);
   const fp = new THREE.Group(); fp.position.set(1.22, 0, -1.32); g.add(fp);
   cyl(.03, .03, 1.6, '#eceff1', 6, 0, .8, 0, fp);
   const flag = box(.5, .3, .02, color, -.26, 1.42, 0, fp);
   tk.push(t => { flag.rotation.y = Math.sin(t * 3 + i) * .35; });
+  const sign = evolveDeco(g, i, lvl, bb, s, h * s, color, tk);   // com letreiro, as estrelas ficam logo acima dele
   g.userData.tick = tk; g.userData.stars = [];
+  const placeStars = top => g.userData.stars.forEach(st => { st.userData.y = sign ? Math.max(sign.y, top + .5) : top + .5; });
   for (let k = 0; k < lvl; k++) {
     const st = new THREE.Mesh(starGeo, starMat); st.scale.setScalar(1.6); st.castShadow = true;
-    st.position.set((k - (lvl - 1) / 2) * .7, h * s + .5, -.35); st.userData.y = h * s + .5;
+    st.position.set((k - (lvl - 1) / 2) * .7, h * s + .5, sign ? sign.z : -.35);
     g.add(st); g.userData.stars.push(st);
   }
+  placeStars(h * s);
+  // modelo 3D próprio do imóvel, se houver: troca o prédio feito no código assim que carregar
+  const base = MODELS3D[SPACES[i].n];
+  if (base) loadGLB(`${base}-${lvl}.glb`).then(src => {
+    const { m, h: gh } = fitGLB(src);
+    model.clear(); model.scale.setScalar(1); model.add(m);
+    placeStars(gh);
+  }).catch(e => console.warn('modelo 3D', base, lvl, e));
   return g;
 }
 const saleMats = {};
@@ -2349,7 +2558,7 @@ function miniPerson(k) {
   const still = p => { p.legL.rotation.x = p.legR.rotation.x = p.armL.rotation.x = p.armR.rotation.x = 0; };
   const faceTo = (p, dx, dz) => { p.g.rotation.y = Math.atan2(dx, dz); };
   // calçada de dentro (perto dos estabelecimentos) e de fora
-  for (let k = 0; k < 30; k++) {
+  for (let k = 0; k < 42; k++) {
     const inner = k % 3 !== 2, off = inner ? B0 + .6 + (k % 4) * .35 : OUT + .7 + (k % 3) * .7;
     const p = miniPerson(k); p.mode = 'walk'; p.inner = inner; p.off = off;
     p.s = (k * 97.3) % ringLen(off); p.dir = k % 2 ? 1 : -1; p.v = .9 + (k % 5) * .13; p.cool = 4 + (k % 7) * 3;
@@ -2377,15 +2586,16 @@ function miniPerson(k) {
         p.cool -= dt;
         if (p.inner && p.cool <= 0) {
           p.cool = 1;
-          const i = PROP_LOTS.find(i => props[i] && props[i].owner != null && backOf(i).distanceTo(p.g.position) < 2.6);
-          if (i != null && Math.random() < .5) { p.mode = 'in'; p.lot = i; p.back = p.g.position.clone(); p.target = backOf(i); }
+          // 🌟 quanto mais estrelas, mais gente entra (e de mais longe)
+          const i = PROP_LOTS.find(i => props[i] && props[i].owner != null && !props[i].mort && backOf(i).distanceTo(p.g.position) < 2.6 + props[i].stars * .9);
+          if (i != null && Math.random() < [.35, .6, .8, .95][props[i].stars || 0]) { p.mode = 'in'; p.lot = i; p.back = p.g.position.clone(); p.target = backOf(i); }
         }
       } else if (p.mode === 'in' || p.mode === 'out') {
         const tg = p.mode === 'in' ? p.target : p.back, d = tg.clone().sub(p.g.position); d.y = 0;
         const L = d.length();
         if (L < .08) {
-          if (p.mode === 'in') { p.mode = 'inside'; p.wait = 3 + Math.random() * 5; still(p); tween(350, e => p.g.scale.setScalar(.95 * (1 - e) + .01)).then(() => { p.g.visible = false; }); }
-          else { p.mode = 'walk'; p.cool = 15 + Math.random() * 25; }
+          if (p.mode === 'in') { p.mode = 'inside'; p.wait = (3 + Math.random() * 5) / (1 + (props[p.lot]?.stars || 0) * .4); still(p); tween(350, e => p.g.scale.setScalar(.95 * (1 - e) + .01)).then(() => { p.g.visible = false; }); }
+          else { p.mode = 'walk'; p.cool = (15 + Math.random() * 25) / (1 + (props[p.lot]?.stars || 0) * .7); }
         } else { d.normalize(); p.g.position.addScaledVector(d, Math.min(L, p.v * dt)); faceTo(p, d.x, d.z); stepAnim(p, p.v, dt); }
       } else if (p.mode === 'inside') {
         p.wait -= dt;
@@ -2409,6 +2619,88 @@ function puff(v) {
     m.position.copy(from); scene.add(m);
     tween(900, e => { m.position.lerpVectors(from, to, e); m.scale.setScalar(1 + e * 1.5); m.material.opacity = .9 * (1 - e); }, easeOut).then(() => scene.remove(m));
   }
+}
+// ================== ☀️🌙 DIA E NOITE, CLIMA E CÂMERA DE DESTAQUE ==================
+// um dia inteiro a cada DAY_MIN minutos de partida: manhã, tarde, pôr do sol, noite (postes e letreiros acendem) e amanhecer
+const DAY_MIN = 12;
+const SKY = { day: new THREE.Color('#d8e6f0'), sunny: new THREE.Color('#b9defa'), dusk: new THREE.Color('#f2b089'), night: new THREE.Color('#131c35'), storm: new THREE.Color('#77838f') };
+const SUNC = { day: new THREE.Color('#fff3df'), dusk: new THREE.Color('#ff9d5c'), moon: new THREE.Color('#9db7ff') };
+let nightK = 0, stormK = 0, sunnyK = 0, flashK = 0, glowK = 1;
+const weather = { kind: null, until: 0, next: 0 };
+const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+let dayShift = 0;   // só para teste (__mb.hora)
+function dayPhase() { return players.length && startTime && !over ? ((elapsedMin() + dayShift) / DAY_MIN) % 1 : .2; }
+function nightOf(ph) { return ph < .5 ? 0 : ph < .62 ? smooth(.5, .62, ph) : ph < .88 ? 1 : 1 - smooth(.88, 1, ph); }
+// 🌧️ chuva ou ☀️ sol forte por alguns segundos
+function setWeather(kind, sec = 45) {
+  weather.kind = kind; weather.until = performance.now() + sec * 1000;
+  weather.next = performance.now() + (4 + Math.random() * 4) * 60000;
+  if (kind === 'rain') toast('Começou a chover', 'O céu fechou na cidade', '🌧️');
+  else toast('Dia de sol forte', 'Céu limpo e cidade cheia', '☀️');
+}
+// gotas de chuva em volta do ponto que a câmera olha
+const RAIN_N = 4000, RAIN_BOX = 38;
+const rainPos = new Float32Array(RAIN_N * 6);
+for (let k = 0; k < RAIN_N; k++) { const x = (Math.random() - .5) * RAIN_BOX, y = Math.random() * 30, z = (Math.random() - .5) * RAIN_BOX; rainPos.set([x, y, z, x - .1, y - 1.1, z], k * 6); }
+const rainGeo = new THREE.BufferGeometry(); rainGeo.setAttribute('position', new THREE.BufferAttribute(rainPos, 3));
+const rainMat = new THREE.LineBasicMaterial({ color: '#eef5ff', transparent: true, opacity: 0, depthWrite: false });
+const rain = new THREE.LineSegments(rainGeo, rainMat); rain.frustumCulled = false; rain.visible = false; scene.add(rain);
+const skyCol = new THREE.Color();
+let wxShown = '';
+function envTick(t, dt) {
+  const now = performance.now(), live = players.length && startTime && !over;
+  if (live && !weather.next) weather.next = now + (3 + Math.random() * 3) * 60000;
+  if (live && now > weather.next && now > weather.until) setWeather(Math.random() < .55 ? 'rain' : 'sun', 35 + Math.random() * 25);
+  const on = live && now < weather.until;
+  const ease = Math.min(1, dt * 1.2);
+  nightK += (nightOf(dayPhase()) - nightK) * Math.min(1, dt * 2);
+  stormK += ((on && weather.kind === 'rain' ? 1 : 0) - stormK) * ease;
+  sunnyK += ((on && weather.kind === 'sun' ? 1 : 0) - sunnyK) * ease;
+  if (stormK > .6 && Math.random() < dt * .12) { flashK = 1.6; sfx.thunder && sfx.thunder(); }   // ⚡ relâmpago
+  flashK = Math.max(0, flashK - dt * 5);
+  const dusk = 4 * nightK * (1 - nightK);
+  skyCol.copy(SKY.day).lerp(SKY.sunny, sunnyK * .8).lerp(SKY.dusk, dusk * .75).lerp(SKY.night, nightK).lerp(SKY.storm, stormK * (1 - nightK * .6) * .8);
+  scene.background.copy(skyCol); scene.fog.color.copy(skyCol);
+  hemi.intensity = (1.6 + sunnyK * .35) * (1 - nightK * .72) * (1 - stormK * .45) + flashK;
+  sun.intensity = (2.4 + sunnyK * .6) * (1 - nightK * .82) * (1 - stormK * .8);
+  sun.color.copy(SUNC.day).lerp(SUNC.dusk, dusk * .8).lerp(SUNC.moon, nightK);
+  glowK = .5 + nightK * 1.4 + stormK * .5;
+  nightMats.forEach(m => { m.emissiveIntensity = m.userData.base * (.6 + nightK * 1.8 + stormK * .6); });
+  // chuva
+  rain.visible = stormK > .02;
+  if (rain.visible) {
+    rainMat.opacity = .8 * stormK;
+    rain.position.set(controls.target.x, 0, controls.target.z);
+    for (let k = 0; k < RAIN_N; k++) {
+      const o = k * 6; let y = rainPos[o + 1] - dt * 26;
+      if (y < 0) y += 30;
+      rainPos[o + 1] = y; rainPos[o + 4] = y - 1.1;
+    }
+    rainGeo.attributes.position.needsUpdate = true;
+  }
+  // ícone ao lado do relógio
+  const ic = stormK > .5 ? '🌧️' : sunnyK > .5 ? '☀️' : nightK > .5 ? '🌙' : dusk > .5 ? '🌇' : '🌤️';
+  if (ic !== wxShown) { wxShown = ic; const el = $('#wx'); if (el) el.textContent = ic; }
+}
+// 🎥 câmera de destaque: giro rápido em volta do prédio que acabou de ser comprado ou ganhou estrela
+let showcase = null;
+function showcaseLot(i) {
+  if (over || !players.length) return;
+  const c = lotPos(i), o = outward(i);
+  showcase = { c, a0: Math.atan2(-o.z, -o.x), start: performance.now(), ms: 2600, saved: showcase ? showcase.saved : follow ? null : { p: camera.position.clone(), t: controls.target.clone() } };
+}
+function showcaseTick(now) {
+  if (!showcase) return false;
+  const s = showcase, x = Math.min(1, (now - s.start) / s.ms), e = x < .5 ? 2 * x * x : 1 - (-2 * x + 2) ** 2 / 2;
+  const a = s.a0 - 1.4 + e * 2.8, R = 7.5 - Math.sin(x * Math.PI) * 1.2, k = Math.min(1, x * 6);
+  controls.enabled = false;
+  const want = new THREE.Vector3(s.c.x + Math.cos(a) * R, 4.6, s.c.z + Math.sin(a) * R);
+  camera.position.lerp(want, .1 + k * .25); controls.target.lerp(new THREE.Vector3(s.c.x, 1.3, s.c.z), .1 + k * .25);
+  if (x >= 1) {
+    showcase = null;
+    if (s.saved) { const p0 = camera.position.clone(), t0 = controls.target.clone(); tween(600, f => { camera.position.lerpVectors(p0, s.saved.p, f); controls.target.lerpVectors(t0, s.saved.t, f); }, easeOut).then(() => { if (!follow) controls.enabled = true; }); }
+  }
+  return true;
 }
 // a câmera olha para um ponto por alguns segundos
 let focus = null;
@@ -3143,19 +3435,49 @@ function netWorth(p) {
 }
 const owned = p => Object.keys(props).map(Number).filter(i => props[i].owner === p.idx);
 
+// troca o que está no terreno; com animação, o prédio antigo encolhe e o novo "salta" crescendo com efeito de borracha
+const cellTok = {}, cellSeen = {};
+const easeInBack = t => 2.70158 * t ** 3 - 1.70158 * t ** 2;
+const easeOutElastic = t => t === 0 || t === 1 ? t : 2 ** (-10 * t) * Math.sin((t - .125) * Math.PI * 4) + 1;
 function updateCell(i, animate = true) {
   const st = props[i], slot = bldSlots[i];
   if (!slot) return;
-  while (slot.children.length) slot.remove(slot.children[0]);
-  if (st.owner == null) { slot.add(saleSign(i)); return; }
-  const obj = makeBusiness(i, st.stars, players[st.owner].color);
-  slot.add(obj);
-  if (st.mort) slot.add(mortSign());   // 🏦 placa vermelha de hipotecado na frente do prédio
-  if (animate) { obj.scale.setScalar(.01); tween(700, e => obj.scale.setScalar(Math.max(.01, e)), easeOutBack); }
+  const tok = cellTok[i] = (cellTok[i] || 0) + 1;
+  const items = [];
+  if (st.owner == null) items.push(saleSign(i));
+  else { items.push(makeBusiness(i, st.stars, players[st.owner].color)); if (st.mort) items.push(mortSign()); }   // 🏦 placa vermelha de hipotecado
+  const old = [...slot.children], prev = cellSeen[i] || {};
+  cellSeen[i] = { owner: st.owner, stars: st.stars };
+  if (animate && st.owner != null && (prev.owner !== st.owner || st.stars > (prev.stars || 0))) showcaseLot(i);
+  const show = () => {
+    slot.clear(); items.forEach(o => slot.add(o));
+    if (!animate) return;
+    items.forEach(o => o.scale.setScalar(.01));
+    tween(600, e => { if (cellTok[i] === tok) items.forEach(o => o.scale.setScalar(Math.max(.01, e))); }, easeOutElastic)
+      .then(() => { if (cellTok[i] === tok) items.forEach(o => o.scale.setScalar(1)); });
+    if (st.owner != null && old.length) sparkle(i);
+  };
+  if (!animate || !old.length) return show();
+  const s0 = old.map(o => o.scale.x);
+  tween(350, e => { if (cellTok[i] === tok) old.forEach((o, k) => o.scale.setScalar(Math.max(.001, s0[k] * (1 - e)))); }, easeInBack)
+    .then(() => { if (cellTok[i] === tok) show(); });
+}
+// brilhos dourados subindo quando o imóvel evolui
+function sparkle(i) {
+  const c = lotPos(i);
+  const ps = Array.from({ length: 14 }, (_, k) => {
+    const m = new THREE.Mesh(starGeo, starMat), a = k / 14 * Math.PI * 2;
+    m.userData.v = new THREE.Vector3(Math.cos(a) * (1 + Math.random()), 2.5 + Math.random() * 1.5, Math.sin(a) * (1 + Math.random()));
+    m.position.set(c.x, .5, c.z); scene.add(m); return m;
+  });
+  tween(900, (e, x) => ps.forEach((m, k) => {
+    m.position.set(c.x + m.userData.v.x * e, .5 + m.userData.v.y * x - 2.2 * x * x, c.z + m.userData.v.z * e);
+    m.rotation.y = x * 8 + k; m.scale.setScalar(1.4 * (1 - x) + .01);
+  }), easeOut).then(() => ps.forEach(m => scene.remove(m)));
 }
 function tileInfo(i) {
   const sp = SPACES[i], st = props[i];
-  let s = sp.n;
+  let s = sp.n + (sp.brand ? ` · ${sp.brand}` : "");
   if (sp.t === 'prop') {
     s += `\nCategoria: ${CATS[sp.g].n}\nCompra: ${fmt(sp.price)}\nAluguel: ${[0, 1, 2, 3].map(k => fmt(rentOf(sp, k))).join(' / ')}\nEstrelas: por cartas, ou compre com 4 imóveis e ${fmt(STAR_MIN_CASH)} na conta`;
     s += st.owner != null ? `\nDono: ${players[st.owner].name} · ${starsTxt(st.stars)}` : '\nÀ venda';
@@ -3180,7 +3502,7 @@ const avaHTML = q => avatars[q.piece]
 const coinSVG = '<svg width="22" height="22"><use href="#iCoins"/></svg>';
 const plural = (n, a, b) => `${n} ${n === 1 ? a : b}`;
 // ícone de cada estabelecimento (avisos e últimos acontecimentos)
-const BIZ_ICO = { 'Floricultura': '💐', 'Loja de sapatos': '👟', 'Salão de beleza': '💇', 'Pet shop': '🐶', 'Padaria': '🥖', 'Academia': '🏋️', 'Hamburgueria': '🍔', 'Oficina mecânica': '🔧', 'Supermercado': '🛒', 'Restaurante': '🍴', 'Loja de eletrônicos': '📱', 'Clínica particular': '🏥', 'Concessionária': '🚗', 'Hotel de luxo': '🏨', 'Empresa de tecnologia': '💻', 'Empresa de investimentos': '📈', 'Shopping center': '🛍️', 'Livraria': '📚', 'Autoescola': '🚦', 'Pizzaria': '🍕', 'Laboratório': '🔬', 'Resort': '🏝️', 'Construtora': '🏗️', 'Imobiliária': '🏠', 'Universidade': '🎓', 'Aeroporto': '✈️', 'Estação Central': '🚉', 'Estação Rodoviária': '🚌', 'Ferrovia': '🚆' };
+const BIZ_ICO = { 'Floricultura': '💐', 'Loja de sapatos': '👟', 'Salão de beleza': '💇', 'Pet shop': '🐶', 'Padaria': '🥖', 'Academia': '🏋️', 'Hamburgueria': '🍔', 'Oficina mecânica': '🔧', 'Supermercado': '🛒', 'Restaurante': '🍴', 'Loja de eletrônicos': '📱', 'Clínica particular': '🏥', 'Concessionária': '🚗', 'Hotel de luxo': '🏨', 'Empresa de tecnologia': '💻', 'Empresa de investimentos': '📈', 'Shopping center': '🛍️', 'Livraria': '📚', 'Autoescola': '🚦', 'Pizzaria': '🍕', 'Laboratório': '🔬', 'Resort': '🏝️', 'Construtora': '🏗️', 'Imobiliária': '🏠', 'Universidade': '🎓', 'Barbearia': '✂️', 'Farmácia': '💊', 'Cinema': '🎬', 'Saneamento básico': '💧', 'Provedora de energia': '⚡', 'Estação de energia': '🌬️', 'Aeroporto': '✈️', 'Estação Central': '🚉', 'Estação Rodoviária': '🚌', 'Ferrovia': '🚆' };
 // quem "sou eu" neste aparelho: online, o meu jogador; offline, o humano da vez (ou o primeiro humano)
 const meNow = () => net.on ? players.find(q => q.owner === net.id && !q.cpu) : (!players[turn]?.cpu ? players[turn] : players.find(q => !q.cpu));
 // pendências de um jogador, além das cartas guardadas: o que ainda vai pagar (parcelas, sogra, aluguel dividido,
@@ -3208,12 +3530,15 @@ function renderHeld() {
   const cur = players[turn], live = q => q && !q.out;
   const me = live(cur) && isLocal(cur) && !cur.cpu ? cur : players.find(q => live(q) && isLocal(q) && !q.cpu) || (live(cur) ? cur : null);
   const items = !me || over ? [] : [
-    ...me.held.map((id, k) => { const c = CARDS[id], cat = CARD_CATS[c.cat] || {}; return { key: 'c' + k + '-' + id, kind: 'card', ico: c.ico || '🃏', t: c.t.replace(/^\S+\s/, ''), d: c.d, cat: cat.label || '', cc: cat.color || '#a07400' }; }),
+    ...me.held.map((id, k) => { const c = CARDS[id], cat = CARD_CATS[c.cat] || {}; return { key: 'c' + k + '-' + id, kind: 'card', img: c.img, ico: c.ico || '🃏', t: c.t.replace(/^\S+\s/, ''), d: c.d, cat: cat.label || '', cc: cat.color || '#a07400' }; }),
     ...pendingOf(me),
   ];
   if (!items.some(it => it.key === heldOpen)) heldOpen = '';
   const HD = { card: 'MUDA BRASIL', debt: 'A PAGAR', gain: 'A RECEBER' };
-  box.innerHTML = items.map((it, k) => `<div class="hc ${it.kind}${it.key === heldOpen ? ' open' : ''}" data-key="${it.key}" style="--rot:${(k - (items.length - 1) / 2) * 6}deg" title="${esc(it.t)}"><div class="in">
+  box.innerHTML = items.map((it, k) => it.img
+    // 🃏 carta guardada: a mesma arte das cartas novas (assets/cartas)
+    ? `<div class="hc art${it.key === heldOpen ? ' open' : ''}" data-key="${it.key}" style="--rot:${(k - (items.length - 1) / 2) * 6}deg" title="${esc(it.t)}"><img src="assets/cartas/${it.img}.webp" alt="${esc(it.t)}"></div>`
+    : `<div class="hc ${it.kind}${it.key === heldOpen ? ' open' : ''}" data-key="${it.key}" style="--rot:${(k - (items.length - 1) / 2) * 6}deg" title="${esc(it.t)}"><div class="in">
       <div class="hd">${HD[it.kind]}</div><div class="ic">${it.ico}</div><div class="tt">${esc(it.t)}</div>
       ${it.cat ? `<div class="cat" style="--cc:${it.cc}">${esc(it.cat)}</div>` : ''}<div class="tx">${it.kind === 'card' ? esc(it.d) : it.d}</div></div></div>`).join('');
   box.querySelectorAll('.hc').forEach(el => el.onclick = e => { e.stopPropagation(); heldOpen = heldOpen === el.dataset.key ? '' : el.dataset.key; renderHeld(); });
@@ -3342,6 +3667,74 @@ function floatText(p, text, color) {
   d.style.left = (v.x * .5 + .5) * stage.clientWidth + 'px';
   d.style.top = (-v.y * .5 + .5) * stage.clientHeight + 'px';
   $('#stageWrap').appendChild(d); setTimeout(() => d.remove(), 1600);
+}
+// ================== 🎁 CAIXINHA SURPRESA (a cada 5 rodadas) ==================
+// No começo das rodadas 5, 10, 15… cada jogador recebe uma caixinha. Na sua vez, toca para abrir: pode vir coisa boa ou ruim.
+// amt: valor grande no resultado · sub: explicação embaixo · btn: botão para continuar · img: ilustração (assets/caixinha/*.jpg)
+const BOX_EVERY = 5;
+const BOX = [
+  { good: true, ico: '💰', t: 'Dinheiro achado!', amt: '+ R$ 500', sub: 'Receba do banco', btn: 'Receber e continuar', img: 'dinheiro', run: p => gain(p, 500, 'caixinha surpresa') },
+  { good: true, ico: '💎', t: 'Prêmio da caixinha!', amt: '+ R$ 1.000', sub: 'Receba do banco', btn: 'Receber e continuar', img: 'premio', run: p => gain(p, 1000, 'caixinha surpresa') },
+  { good: true, ico: '🎁', t: 'Presente dos amigos', amt: '+ R$ 150', sub: 'De cada adversário', btn: 'Receber e continuar', img: 'presente', run: async p => { for (const q of players.filter(q => q !== p && !q.out)) await pay(q, 150, p, 'presente da caixinha'); } },
+  { good: true, ico: '⭐', t: 'Estrela de presente!', amt: '+1 ⭐', sub: 'Um imóvel seu ganha 1 estrela (sem imóvel para subir: R$ 600)', btn: 'Continuar', run: p => boxStar(p, 1, () => gain(p, 600, 'caixinha surpresa')) },
+  { good: true, ico: '🚀', t: 'Atalho secreto', amt: '+3 casas', sub: 'Avance 3 casas no tabuleiro', btn: 'Avançar', run: async p => { await moveSteps(p, 3); await resolve(p, 3); } },
+  { good: true, ico: '🍀', t: 'Dia de sorte', amt: '+ R$ 300', sub: 'Receba do banco', btn: 'Receber e continuar', run: p => gain(p, 300, 'caixinha surpresa') },
+  { good: false, ico: '🕳️', t: 'Caixinha vazia', amt: '', sub: 'Não veio nada… fica para a próxima', btn: 'Continuar', run: () => { } },
+  { good: false, ico: '💸', t: 'Multa surpresa', amt: '- R$ 400', sub: 'Pague ao Fundo Brasil', btn: 'Pagar e continuar', img: 'conta', run: p => pay(p, 400, 'pot', 'multa da caixinha') },
+  { good: false, ico: '🧾', t: 'Conta atrasada', amt: '- R$ 700', sub: 'Pague ao Fundo Brasil', btn: 'Pagar e continuar', img: 'conta', run: p => pay(p, 700, 'pot', 'conta da caixinha') },
+  { good: false, ico: '🎉', t: 'Você paga a festa', amt: '- R$ 150', sub: 'Para cada adversário', btn: 'Pagar e continuar', img: 'conta', run: async p => { for (const q of players.filter(q => q !== p && !q.out)) { if (p.out) break; await pay(p, 150, q, 'festa da caixinha'); } } },
+  { good: false, ico: '🌧️', t: 'Goteira na loja', amt: '-1 ⭐', sub: 'Um imóvel seu perde 1 estrela (sem estrelas: pague R$ 300)', btn: 'Continuar', run: p => boxStar(p, -1, () => pay(p, 300, 'pot', 'goteira da caixinha')) },
+];
+// as ilustrações já ficam baixadas antes de a caixinha aparecer
+['fechada', ...new Set(BOX.map(o => o.img).filter(Boolean))].forEach(n => { new Image().src = `assets/caixinha/${n}.jpg`; });
+async function boxStar(p, dir, none) {
+  const l = owned(p).filter(i => dir > 0 ? props[i].stars < 3 && !props[i].mort : props[i].stars > 0);
+  if (!l.length) return none();
+  const i = l[Math.floor(rng() * l.length)];
+  props[i].stars += dir; updateCell(i); flashCell(i); focusOn(lotPos(i), 1800);
+  dir > 0 ? sfx.star() : sfx.pay();
+  log(`${dir > 0 ? '⭐' : '🌧️'} ${esc(p.name)}: ${SPACES[i].n} ${dir > 0 ? 'ganhou' : 'perdeu'} 1 estrela na caixinha surpresa`);
+  renderPanel();
+}
+function boxStart() {
+  players.forEach(q => { if (!q.out) q.box = true; });
+  banner('🎁 Rodada da caixinha surpresa!', '#c2185b');
+  log('🎁 Rodada da caixinha surpresa: cada jogador abre a sua na própria vez');
+}
+async function mysteryBox(p) {
+  const el = $('#boxFx'), mine = isLocal(p);
+  el.className = 'on';
+  el.innerHTML = `<div class="bx-card">
+    <div class="bx-who">${avaHTML(p)}<span>${esc(p.name)}</span></div>
+    <div class="bx-title">Caixinha surpresa!</div>
+    <button class="bx-box" id="bxBox" ${mine ? '' : 'disabled'} aria-label="Abrir a caixinha"><img src="assets/caixinha/fechada.jpg" alt=""></button>
+    <div class="bx-hint">${mine ? 'Toque na caixinha para abrir' : `${esc(p.name)} está abrindo a caixinha…`}</div></div>`;
+  sfx.card && sfx.card();
+  if (mine) await decide(p, () => new Promise(res => { $('#bxBox').onclick = () => res(1); }), () => 1);
+  else await (p.cpu ? sleep(1400) : decide(p, () => Promise.resolve(1), () => 1));
+  const o = BOX[Math.floor(rng() * BOX.length)];
+  boxReveal(el.querySelector('.bx-card'), o, p, mine);
+  log(`🎁 ${esc(p.name)} abriu a caixinha: ${o.ico} ${o.t} (${o.amt ? o.amt + ', ' : ''}${o.sub})`);
+  // quem abriu toca no botão para continuar (online, os outros esperam); o computador continua sozinho
+  if (mine) await decide(p, () => new Promise(res => { $('#bxGo').onclick = () => res(1); }), () => 1);
+  else await (p.cpu ? sleep(3000) : decide(p, () => Promise.resolve(1), () => 1));
+  el.className = ''; el.innerHTML = '';
+  await o.run(p);
+  renderPanel();
+  await sleep(500);
+}
+function boxReveal(card, o, p, mine) {
+  card.classList.add('open', o.good ? 'good' : 'bad');
+  card.querySelector('.bx-title').textContent = 'Surpresa revelada!';
+  card.querySelector('.bx-hint').outerHTML = `<div class="bx-res">
+      <div class="bx-art">${o.img ? `<img src="assets/caixinha/${o.img}.jpg" alt="">` : `<span class="bx-ico">${o.ico}</span>`}</div>
+      <b class="bx-t">${o.t}</b>
+      ${o.amt ? `<div class="bx-amt"><i></i>${o.amt}<i></i></div>` : ''}
+      <small>${o.sub}</small>
+      <button class="bx-go" id="bxGo" ${mine ? '' : 'disabled'}>${mine ? o.btn : `Aguardando ${esc(p.name)}…`}</button>
+    </div>`;
+  if (o.good) { for (let k = 0; k < 26; k++) { const c = document.createElement('i'); c.className = 'bx-conf'; c.style.cssText = `--x:${(Math.random() * 2 - 1) * 260}px;--y:${-120 - Math.random() * 220}px;--r:${Math.random() * 720}deg;background:hsl(${Math.random() * 360} 90% 60%)`; card.appendChild(c); } sfx.coin && sfx.coin(); }
+  else sfx.pay && sfx.pay();
 }
 // ================== DECISÕES SINCRONIZADAS ==================
 // Online, todos os aparelhos rodam o mesmo jogo com o mesmo sorteio (semente).
@@ -3518,7 +3911,7 @@ function renderShop() {
     return `<div class="pcard ${here ? 'here' : ''} ${o && o === shop.p ? 'mine' : ''}">
       <div class="img">${thumbsSq[i] || thumbs[i] ? `<img src="${thumbsSq[i] || thumbs[i]}" alt="">` : ''}
         ${here ? '<span class="here-tag">📍 Você está aqui</span>' : ''}</div>
-      <div class="bd"><h4>${sp.n}</h4>
+      <div class="bd"><h4>${sp.n}</h4>${sp.brand ? `<div class="brand">${esc(sp.brand)}</div>` : ""}
         <span class="cat" style="--cc:${CATS[sp.g].color}">${CATS[sp.g].n}</span>
         <div class="nums"><span>🪙 Preço: <b>${fmt(price)}${price !== sp.price ? ` <span class="old">${fmt(sp.price)}</span>` : ''}</b></span>
           <span>🏠 Aluguel: <b>${fmt(rentOf(sp, st.stars))}</b></span></div>
@@ -4761,6 +5154,7 @@ function setCardFace(art) {
   cardEdge.visible = !art; frontMat.transparent = !!art; frontMat.alphaTest = art ? .05 : 0; frontMat.needsUpdate = true;
 }
 async function showCard(p, c, note) {
+  if (performance.now() > weather.until && Math.random() < .5) { if (c.cat === 'caos') setWeather('rain', 45); else if (c.cat === 'rara') setWeather('sun', 40); }
   const cat = CARD_CATS[c.cat];
   await Promise.race([Promise.all([document.fonts.load('900 54px Nunito'), c.img && !cardImg(c.img).complete ? cardImg(c.img).decode() : 0]).catch(() => {}), sleep(1500)]);   // a ilustração e a letra entram antes de a carta virar
   drawCardFront(frontCanvas.getContext('2d'), c); frontTex.needsUpdate = true;
@@ -5448,6 +5842,7 @@ async function takeTurn() {
   const p = players[turn];
   // online: o anfitrião informa o minuto da partida, e a pessoa da vez rola os dados no próprio aparelho
   logicMin = net.on ? await decide('host', async () => elapsedMin(), () => elapsedMin()) : elapsedMin();
+  if (p.box) { p.box = false; await mysteryBox(p); if (over) return; if (p.out) return endTurn(false); }   // 🎁 caixinha surpresa
   // 🚔 preso na Cadeia: paga a fiança e joga, ou fica preso (perde a rodada)
   let jailed = false;
   if (p.jail > 0) {
@@ -5492,6 +5887,7 @@ function endTurn(extra) {
     turn = next;
     if (newRound) {
       round++;
+      if (round % BOX_EVERY === 0 && !timeUp()) boxStart();   // 🎁 rodada da caixinha surpresa
       if (timeUp()) {
         const best = [...players].filter(q => !q.out).sort((x, y) => netWorth(y) - netWorth(x))[0];
         return finish(best, `venceu com o maior patrimônio ao fim de ${durationMin} minutos!`);
@@ -5499,6 +5895,9 @@ function endTurn(extra) {
     }
   }
   busy = false; renderPanel();
+  // 🎁 sem internet, a vez de uma pessoa começa no botão de rolar: a caixinha abre antes, assim que a vez chega
+  const q = players[turn];
+  if (q.box && !q.cpu && !net.on) { const id = gid; busy = true; q.box = false; setTimeout(async () => { if (id !== gid) return; await mysteryBox(q); if (id !== gid || over) return; busy = false; if (q.out) return endTurn(false); renderPanel(); }, 600); return; }
   if (players[turn].cpu || net.on) { const id = gid; setTimeout(() => { if (id === gid) takeTurn(); }, players[turn].cpu ? 900 : 300); }
 }
 // ---------- palco 3D pequeno num <canvas>: um personagem com o próprio renderizador ----------
@@ -5877,6 +6276,7 @@ function loop() {
     if (x >= 1) { tweens.splice(k, 1); tw.res(); }
   }
   anims.forEach(f => f(t));
+  envTick(t, dt);
   Object.values(bldSlots).forEach(s => {
     const b = s.children[0];
     if (!b) return;
@@ -5890,7 +6290,8 @@ function loop() {
     marker.position.set(cur.ch.position.x, cur.ch.position.y + 3.0 + Math.sin(t * 4) * .15, cur.ch.position.z);
     marker.rotation.y = t * 2;
   } else marker.visible = false;
-  if (follow && players.length && !over) {
+  if (showcaseTick(now)) { /* 🎥 giro de destaque em volta do prédio */ }
+  else if (follow && players.length && !over) {
     // 🎥 câmera automática (travada): segue o jogador da vez; vai para os dados quando rolam e acompanha
     // quem está andando. Eventos que mostram um imóvel (focusOn) levam a câmera até ele por alguns segundos.
     controls.enabled = false;
@@ -6285,6 +6686,11 @@ window.__mb = {
   anim: k => { const u = players[k].ch.userData; return u.mixer ? Object.fromEntries(Object.entries(u.acts).map(([n, a]) => [n, +a.getEffectiveWeight().toFixed(2)]).concat([['idle', +(u.idle ? u.idle.getEffectiveWeight() : 0).toFixed(2)], ['emo', u.emo ? u.emo.name : null], ['correndo', !!u.run]])) : null; },
   give: (pi, name, stars = 0) => { const i = propIndex(name); props[i].owner = pi; props[i].stars = stars; updateCell(i); renderPanel(); },
   tile: (i, d = 9) => { follow = false; focus = null; const v = worldPos(i).add(outward(i).multiplyScalar(2.5)), o = outward(i); controls.target.copy(v); camera.position.copy(v).addScaledVector(o.clone().multiplyScalar(-1), d).add(new THREE.Vector3(0, d * .7, 0)); },
+  hora: ph => { dayShift = (((ph - (elapsedMin() / DAY_MIN) % 1) % 1 + 1) % 1) * DAY_MIN; return ph; },   // 0 manhã · .55 pôr do sol · .75 noite
+  clima: (k = 'rain', sec = 30) => setWeather(k, sec),
+  caixinha: (k = turn) => { players[k].box = true; },
+  caixinhaVer: (k, q = 0) => { const el = $('#boxFx'), p = players[q]; if (k < 0) { el.className = ''; el.innerHTML = ''; return; } el.className = 'on'; el.innerHTML = `<div class="bx-card"><div class="bx-who">${avaHTML(p)}<span>${esc(p.name)}</span></div><div class="bx-title"></div><div class="bx-hint"></div></div>`; boxReveal(el.querySelector('.bx-card'), BOX[k], p, true); return BOX.length; },   // só para ver como fica cada surpresa
+  lote: (name, d = 8) => { follow = false; focus = null; const i = propIndex(name), v = lotPos(i), o = outward(i); controls.target.copy(v).setY(1); camera.position.copy(v).addScaledVector(o, -d * .55).add(new THREE.Vector3(0, d * .6, 0)).addScaledVector(tangent(i), d * .25); return i; },
   out: (i, d = 12, h = .6) => { follow = false; focus = null; const o = outward(i), v = worldPos(i).add(o.clone().multiplyScalar(3)); controls.target.copy(v); camera.position.copy(v).addScaledVector(o, d).add(new THREE.Vector3(0, d * h, 0)); },
   chars: () => players.map(p => ({ name: p.name, ry: +p.ch.rotation.y.toFixed(2), view: Object.entries(p.ch.userData.views || {}).filter(([, m]) => m.visible).map(([v]) => v)[0] || '3d', cam: [+camera.position.x.toFixed(1), +camera.position.z.toFixed(1)], at: [+p.ch.position.x.toFixed(1), +p.ch.position.z.toFixed(1)] })),
   idx: name => SPACES.findIndex(s => s.n === name), count: () => SPACES.reduce((a, s) => (a[s.t] = (a[s.t] || 0) + 1, a), { total: N }),

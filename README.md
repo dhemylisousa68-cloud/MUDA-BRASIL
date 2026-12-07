@@ -39,24 +39,24 @@ A conexão é direta entre os aparelhos (WebRTC, pela biblioteca [PeerJS](https:
 
 - **Início:** cada jogador começa com R$ 5.000. Cada volta pela 🏁 Largada rende R$ 800.
 - **Quem começa:** antes do tabuleiro, uma tela mostra todos os personagens. Cada pessoa rola dois dados e quem tirar o número maior começa; se houver empate, as pessoas empatadas jogam **pedra, papel e tesoura** até sobrar uma. Os dados do jogo caem devagar, cada um num lugar diferente de dentro do tabuleiro.
-- **29 imóveis** em cinco categorias:
+- **35 imóveis** em cinco categorias:
 
 | Categoria | Imóveis (compra → aluguel base) |
 |---|---|
-| 🟢 Barato | Floricultura 500 → 100 · Loja de sapatos 600 → 120 · Livraria 650 → 130 · Salão de beleza 700 → 140 · Pet shop 800 → 160 |
-| 🔵 Intermediário | Autoescola 900 → 200 · Padaria 1.000 → 220 · Academia 1.100 → 240 · Hamburgueria 1.200 → 260 · Oficina mecânica 1.300 → 280 · Universidade 1.500 → 330 |
-| 🟣 Caro | Supermercado 1.600 → 350 · Pizzaria 1.700 → 380 · Restaurante 1.800 → 400 · Loja de eletrônicos 2.000 → 450 · Clínica particular 2.200 → 500 · Laboratório 2.400 → 540 |
-| 🟡 Premium | Concessionária 2.600 → 600 · Hotel de luxo 3.000 → 700 · Resort 3.200 → 750 · Empresa de tecnologia 3.400 → 800 · Empresa de investimentos 3.800 → 900 · Shopping center 4.200 → 1.000 · Construtora 4.400 → 1.050 · Imobiliária 4.600 → 1.100 |
+| 🟢 Barato | Floricultura 500 → 100 · Barbearia 550 → 110 · Loja de sapatos 600 → 120 · Livraria 650 → 130 · Salão de beleza 700 → 140 · Pet shop 800 → 160 |
+| 🔵 Intermediário | Autoescola 900 → 200 · Padaria 1.000 → 220 · Academia 1.100 → 240 · Hamburgueria 1.200 → 260 · Oficina mecânica 1.300 → 280 · Farmácia 1.400 → 310 · Saneamento básico 1.450 → 320 · Universidade 1.500 → 330 |
+| 🟣 Caro | Supermercado 1.600 → 350 · Pizzaria 1.700 → 380 · Restaurante 1.800 → 400 · Cinema 1.900 → 420 · Loja de eletrônicos 2.000 → 450 · Provedora de energia 2.100 → 470 · Clínica particular 2.200 → 500 · Laboratório 2.400 → 540 |
+| 🟡 Premium | Concessionária 2.600 → 600 · Estação de energia 2.800 → 650 · Hotel de luxo 3.000 → 700 · Resort 3.200 → 750 · Empresa de tecnologia 3.400 → 800 · Empresa de investimentos 3.800 → 900 · Shopping center 4.200 → 1.000 · Construtora 4.400 → 1.050 · Imobiliária 4.600 → 1.100 |
 | 🚆 Transporte | Estação Rodoviária 1.800 → 220 · Estação Central 2.000 → 250 · Ferrovia 2.400 → 300 · Aeroporto 3.600 → 450. O aluguel é multiplicado por quantos transportes o dono tem (com os 4, cobra 4 vezes). |
 
 - **⭐ Estrelas:** cada estrela soma 50% do aluguel base, até 3 estrelas. Estrelas vêm de cartas Muda Brasil ou podem ser compradas quando o jogador para no próprio imóvel, mas só por quem tem 4 imóveis ou mais e pelo menos R$ 10.000 na conta (vale para cada estrela). Não é preciso completar um grupo, e não existe aluguel dobrado por grupo.
-- **14 casas especiais:**
+- **13 casas especiais:**
   - 🚔 Cadeia e 🚓 Vá para a cadeia: quem cai em "Vá para a cadeia" vai preso e fica 2 rodadas sem jogar, ou paga R$ 300 de fiança (ao Fundo Brasil) no começo da vez para jogar. Quem só para na Cadeia está visitando.
   - 💸 Impostos (R$ 400), 🛡️ Previdência (R$ 200), ⛽ Posto de combustível (R$ 200), 📶 Internet e Telefonia (R$ 150) e 🚌 Transporte (R$ 150) mandam o dinheiro para o 💰 **Fundo Brasil**. Quem cair na 🍀 Lotérica leva o Fundo. Tudo que se paga ao banco (cartas, pegadinhas, ladrão, pensão…) também vai para o Fundo Brasil.
   - 🏦 Banco dá R$ 300 de rendimento.
   - ✈️ Agência de turismo leva o jogador 3 casas à frente.
   - ✉️ Correios sorteia uma carta Muda Brasil.
-  - 🎬 Cinema e 🎡 Parque são descanso: nada acontece.
+  - 🎡 Parque é descanso: nada acontece.
   - 🎒 Escola particular faz o jogador perder a próxima rodada.
 - **❓ Evento (13 casas)** sorteia uma carta Muda Brasil.
 - **Pegadinhas (24 casas coloridas, 3 de cada cor, espalhadas ao acaso):** cada cor tem um evento especial animado, que aparece na tela de todos. Quando o especial não está disponível, a casa sorteia uma pegadinha comum da mesma cor (os valores são calculados na hora).
