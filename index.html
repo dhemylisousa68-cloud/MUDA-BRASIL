@@ -704,15 +704,16 @@
   .shop-tabs button.on { background: linear-gradient(#2fae55, #1a7a37); color: #fff; box-shadow: inset 0 -3px 0 #0e5424, 0 2px 4px #0003; }
   .shop-grid { gap: .7rem; }
   .pcard { flex-direction: row; align-items: stretch; background: #fffaf0; border: 2px solid #eadbb9; border-radius: 18px; box-shadow: 0 3px 0 #e2d0aa; }
-  .pcard .img { flex: 0 0 45%; aspect-ratio: auto; min-height: 150px; overflow: hidden; background: radial-gradient(ellipse 46% 13% at 50% 84%, #ecdcb9 0 98%, transparent 100%), transparent; }
-  .pcard .img img { object-fit: cover; transform: scale(1.25); transform-origin: 50% 62%; }
-  .pcard .bd { padding: .55rem .6rem .6rem .1rem; gap: .3rem; align-items: center; text-align: center; }
-  .pcard h4 { font-size: 1.08rem; font-weight: 900; color: #13285a; line-height: 1.1; }
+  .pcard .img { flex: 0 0 44%; aspect-ratio: auto; min-height: 168px; overflow: hidden; background: transparent; }
+  .pcard .img img { inset: 2px; width: calc(100% - 4px); height: calc(100% - 4px); object-fit: contain; }
+  .pcard .bd { min-width: 0; padding: .55rem .6rem .6rem .1rem; gap: .3rem; align-items: stretch; text-align: center; }
+  .pcard h4 { font-size: clamp(.82rem, 1.5vw, 1.05rem); font-weight: 900; color: #13285a; line-height: 1.1; overflow-wrap: anywhere; }
+  .pcard .cat { align-self: center; }
   .pcard .cat { display: inline-block; padding: .08rem .7rem; border-radius: 99px; font-size: .78rem; font-weight: 900; color: #13285a; background: color-mix(in srgb, var(--cc) 22%, #fff); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--cc) 55%, #fff); }
   .pcard .nums { flex-direction: column; gap: .2rem; width: 100%; font-size: .8rem; color: #13285a; }
-  .pcard .nums > span { display: flex; align-items: center; gap: .3rem; padding: .18rem .45rem; border-radius: 9px; background: #f6ecd8; font-weight: 800; text-align: left !important; }
-  .pcard .nums b { display: inline; color: #1d9a3a; font-size: .86rem; }
-  .pcard .act { margin-top: auto; padding: .42rem .3rem; font-size: .8rem; font-weight: 900; border-radius: 12px; white-space: nowrap; }
+  .pcard .nums > span { display: flex; flex-wrap: wrap; align-items: center; gap: .1rem .3rem; padding: .18rem .45rem; border-radius: 9px; background: #f6ecd8; font-weight: 800; font-size: clamp(.68rem, 1.2vw, .8rem); text-align: left !important; }
+  .pcard .nums b { display: inline; color: #1d9a3a; font-size: 1.06em; }
+  .pcard .act { margin-top: auto; padding: .4rem .3rem; font-size: clamp(.68rem, 1.2vw, .8rem); font-weight: 900; line-height: 1.15; border-radius: 12px; white-space: normal; }
   .pcard .lock { background: #ece3d1; color: #7c7462; box-shadow: inset 0 -2px 0 #d8ccb3; }
   .pcard.here { border: 3px solid #23a24a; box-shadow: 0 0 0 3px #23a24a33, 0 3px 0 #1a7a37; }
   .pcard.here .act { background: linear-gradient(#2fae55, #1a7a37); box-shadow: inset 0 -3px 0 #0e5424; }
@@ -3311,8 +3312,20 @@ function chooseProp(question, list, label, okText, skipText, who = players[turn]
 }
 // ================== CATÁLOGO DE IMÓVEIS ==================
 // fotos 3D de cada estabelecimento e do rosto de cada personagem, geradas uma vez num renderizador separado
-const thumbs = {}, avatars = [], fulls = [];
+const thumbs = {}, thumbsSq = {}, avatars = [], fulls = [];
 function fillPicks() { renderCharRow(); }
+// recorta a foto no que aparece de verdade (pixels não transparentes) e centraliza num quadrado com uma margem pequena
+function trimSq(src, pad = .04, out = 300) {
+  const w = src.width, h = src.height, t = document.createElement('canvas'); t.width = w; t.height = h;
+  const tg = t.getContext('2d'); tg.drawImage(src, 0, 0);
+  const px = tg.getImageData(0, 0, w, h).data; let x0 = w, y0 = h, x1 = -1, y1 = -1;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (px[(y * w + x) * 4 + 3] > 12) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  if (x1 < 0) return src.toDataURL('image/png');
+  const s = Math.max(x1 - x0, y1 - y0) * (1 + pad * 2), cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+  const o = document.createElement('canvas'); o.width = o.height = out;
+  o.getContext('2d').drawImage(t, cx - s / 2, cy - s / 2, s, s, 0, 0, out, out);
+  return o.toDataURL('image/png');
+}
 function makeThumbs() {
   if (avatars.length) return;
   const r = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
@@ -3334,6 +3347,23 @@ function makeThumbs() {
     const g = new THREE.Group(); BIZ[sp.n](g, []);
     const sph = new THREE.Box3().setFromObject(g).getBoundingSphere(new THREE.Sphere());
     thumbs[i] = shot(g, new THREE.Vector3(.55, .5, 1), sph.center, sph.radius / Math.sin(THREE.MathUtils.degToRad(15)) * .92);
+  });
+  // a mesma foto em quadrado para os cartões da loja: o imóvel cabe inteiro (prédios altos também), sem corte
+  r.setSize(480, 480); cam.aspect = 1; cam.updateProjectionMatrix();
+  SPACES.forEach((sp, i) => {
+    if (sp.t !== 'prop' || !BIZ[sp.n]) return;
+    const g = new THREE.Group(); BIZ[sp.n](g, []);
+    // enquadra pelos cantos da caixa do modelo: chega perto até o imóvel ocupar ~90% da foto, sem cortar
+    const box3 = new THREE.Box3().setFromObject(g), c = box3.getCenter(new THREE.Vector3()), dir = new THREE.Vector3(.55, .5, 1).normalize();
+    const corners = [0, 1, 2, 3, 4, 5, 6, 7].map(k => new THREE.Vector3(k & 1 ? box3.max.x : box3.min.x, k & 2 ? box3.max.y : box3.min.y, k & 4 ? box3.max.z : box3.min.z));
+    let d = box3.getBoundingSphere(new THREE.Sphere()).radius / Math.sin(THREE.MathUtils.degToRad(15));
+    for (let it = 0; it < 4; it++) {
+      cam.position.copy(c).addScaledVector(dir, d); cam.lookAt(c); cam.updateMatrixWorld();
+      const m = Math.max(...corners.map(v => { const p = v.clone().project(cam); return Math.max(Math.abs(p.x), Math.abs(p.y)); }));
+      d *= m / .97;
+    }
+    shot(g, dir.clone(), c, d * 1.15);
+    thumbsSq[i] = trimSq(r.domElement);
   });
   // rostos dos personagens para os cartões dos jogadores
   r.setSize(160, 160); cam.aspect = 1; cam.updateProjectionMatrix();
@@ -3398,7 +3428,7 @@ function renderShop() {
       : o ? `<button class="act lock" disabled>${o === shop.p ? '✅ Seu imóvel' : `Dono: ${esc(o.name)}`} ${'⭐'.repeat(st.stars)}</button>`
       : `<button class="act lock" disabled>Visite para comprar</button>`;
     return `<div class="pcard ${here ? 'here' : ''} ${o && o === shop.p ? 'mine' : ''}">
-      <div class="img">${thumbs[i] ? `<img src="${thumbs[i]}" alt="">` : ''}
+      <div class="img">${thumbsSq[i] || thumbs[i] ? `<img src="${thumbsSq[i] || thumbs[i]}" alt="">` : ''}
         ${here ? '<span class="here-tag">📍 Você está aqui</span>' : ''}</div>
       <div class="bd"><h4>${sp.n}</h4>
         <span class="cat" style="--cc:${CATS[sp.g].color}">${CATS[sp.g].n}</span>
