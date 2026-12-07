@@ -81,6 +81,12 @@
   .mb-box .big { width: 100%; font-size: 1.15rem; margin-top: 1rem; }
   .mb-box .rules { font-size: .92rem; padding-left: 1.2rem; }
   .mb-box .rules li { color: #3d4f66; line-height: 1.5; margin: .3rem 0; }
+  /* Como jogar: as telas são imagens (1600 × 900); abas, ✕ e "Entendi" são áreas clicáveis por cima */
+  .how-art { position: relative; width: min(96vw, calc(94vh * 16 / 9)); aspect-ratio: 16 / 9; container-type: inline-size; border-radius: 1.6cqw; overflow: hidden; box-shadow: 0 20px 60px #000a; animation: pop .35s ease-out; }
+  .how-art img { display: block; width: 100%; height: 100%; }
+  .how-tab { left: 6.2%; width: 15.8%; border-radius: 2cqw; }
+  .how-tab.sel { pointer-events: none; }
+  #howOk { border-radius: 3cqw; }
   .cfg { display: grid; grid-template-columns: auto 1fr; gap: .8rem 1rem; align-items: center; }
   .rrow { display: flex; gap: .5rem; align-items: center; margin: .5rem 0; padding: .45rem .55rem; border-radius: 12px; background: #fffdf6; border: 1px solid #e3d3a8; }
   .rrow input { font: inherit; padding: .4rem .6rem; border-radius: 9px; border: 1px solid #d8c9a3; min-width: 0; flex: 1; }
@@ -573,29 +579,17 @@
 </section>
 
 <!-- janelas -->
-<div class="mb-modal" id="mHow"><div class="mb-box">
-  <button class="x" data-close>✕</button>
-  <h2>Como jogar</h2>
-  <ul class="rules">
-    <li>De 2 a 6 jogadores. Todos começam com <b>R$ 5.000</b>, e cada volta pela 🏁 Largada rende <b>R$ 800</b>.</li>
-    <li>O tabuleiro tem 81 casas. São 29 imóveis: baratos, intermediários, caros, premium e 4 de transporte (Aeroporto, Estação Central, Estação Rodoviária e Ferrovia: o aluguel é multiplicado por quantos transportes o dono tem). Caiu num imóvel livre? Pode comprar, e o estabelecimento aparece em 3D no seu terreno. Se ele for de outro jogador, você paga aluguel.</li>
-    <li>⭐ <b>Estrelas:</b> cada uma soma 50% ao aluguel, até o máximo de 3. Ganhe estrelas com cartas Muda Brasil ou compre quando <b>parar no seu próprio imóvel</b>, mas só depois de ter <b>4 imóveis</b> e com pelo menos <b>R$ 10.000</b> na conta para cada estrela.</li>
-    <li>🔄 São 50 cartas 3D: clássicas, de caos, de estabelecimentos, de risco e raras. Nenhuma carta elimina nos primeiros 60 minutos. Elas saem nas casas ❓ Evento e ✉️ Correios. 💸 Impostos, Previdência, Posto, Internet e Transporte vão para o Fundo Brasil, e quem cair na 🍀 Lotérica leva tudo.</li>
-    <li>🏦 O Banco paga R$ 300, a ✈️ Agência de turismo leva você 3 casas à frente, 🎬 Cinema e 🎡 Parque são descanso e a 🎒 Escola particular faz perder uma rodada. Quem cai em 🚓 <b>Vá para a cadeia</b> vai preso para a 🚔 <b>Cadeia</b>: fica 2 rodadas sem jogar ou paga R$ 300 de fiança (quem só para na Cadeia está visitando). Dados iguais dão jogada extra.</li>
-    <li>🎨 <b>Pegadinhas:</b> são 24 casas coloridas, 3 de cada cor. Cada cor tem um evento especial; quando ele não está disponível, a casa sorteia uma pegadinha comum da mesma cor:
-      🟢 <b>Ladrão</b> (depois de 3 voltas): o caça-níquel sorteia quem será roubado e 3 dados dizem quanto, R$ 50 por ponto ·
-      🟠 <b>Pensão surpresa</b> (a partir da 2ª volta): “Quem é o pai?”, e o sorteado paga R$ 300 nas próximas 3 passagens pela Largada ·
-      🔵 <b>Processo judicial</b>: o juiz sorteia autor e réu, e quem perder no dado paga R$ 600 ao outro ·
-      🟣 <b>Vidente maluca</b>: um acontecimento bom ou ruim ·
-      🩷 <b>Carnaval fora de época</b>: o mais rico paga R$ 150 a cada adversário ·
-      ⚫ <b>Abdução empresarial</b>: um disco voador leva uma estrela de um imóvel de quem caiu na casa ·
-      🟡 <b>Herança inesperada</b>: o sorteado ganha R$ 1.000 ou um imóvel livre de até esse valor ·
-      🔴 <b>Despesas</b>: impostos, multas, fiscalização e acidentes.</li>
-    <li>🛟 Nos primeiros 2/3 da partida ninguém é eliminado: 🏦 Sem dinheiro para pagar? Você escolhe quais imóveis <b>hipotecar</b>: o banco paga metade do valor, o imóvel continua seu, mas não cobra aluguel até você recuperar no fim de um turno (pagando o valor recebido + 10%). Se mesmo com tudo hipotecado faltar dinheiro: nos primeiros 2/3 da partida você entrega um imóvel, tem as dívidas quitadas e fica com R$ 800; depois disso, vai à falência e sai do jogo.</li>
-    <li>⏱️ Quando o tempo acaba (90 minutos por padrão), a rodada em andamento termina e vence o maior patrimônio, já descontadas as dívidas. O botão 🏁 encerra a partida quando vocês quiserem (online, só o anfitrião) e mostra o ranking.</li>
-    <li>🎥 A câmera acompanha sozinha o jogador da vez, os dados e quem está andando (use a roda do mouse para zoom; em Configurações dá para deixar a câmera livre) e aperte <b>Espaço</b> para rolar os dados.</li>
-  </ul>
-  <button class="big" data-close>Entendi</button>
+<div class="mb-modal" id="mHow"><div class="how-art">
+  <img id="howImg" src="assets/como-jogar/visao-geral.webp" alt="Como jogar: visão geral">
+  <button class="hot how-tab" data-t="0" style="top:15.6%;height:8.7%" aria-label="Visão geral"></button>
+  <button class="hot how-tab" data-t="1" style="top:26.3%;height:7.6%" aria-label="Seu turno"></button>
+  <button class="hot how-tab" data-t="2" style="top:35.8%;height:8.4%" aria-label="Imóveis e estrelas"></button>
+  <button class="hot how-tab" data-t="3" style="top:45.6%;height:8.9%" aria-label="Cartas e casas"></button>
+  <button class="hot how-tab" data-t="4" style="top:55.6%;height:7.2%" aria-label="Pegadinhas"></button>
+  <button class="hot how-tab" data-t="5" style="top:64.7%;height:7.6%" aria-label="Hipotecas"></button>
+  <button class="hot how-tab" data-t="6" style="top:74.2%;height:8.6%" aria-label="Fim da partida"></button>
+  <button class="hot" data-close style="left:88.1%;top:7.8%;width:4.1%;height:7.1%" aria-label="Fechar"></button>
+  <button class="hot" id="howOk" data-close aria-label="Entendi, vamos jogar"></button>
 </div></div>
 
 <div class="mb-modal" id="mCfg"><div class="mb-box">
@@ -5187,7 +5181,17 @@ const closeModals = () => document.querySelectorAll('.mb-modal').forEach(m => m.
 document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', closeModals));
 document.querySelectorAll('.mb-modal').forEach(m => m.addEventListener('click', e => { if (e.target === m && m.id !== 'mWait' && m.id !== 'mRoom' && m.id !== 'mShop') closeModals(); }));
 $('#btnPlay').onclick = () => { sfx.card(); show('panel'); setTimeout(() => $('#nameIn').focus(), 60); };
-$('#btnHow').onclick = () => openModal('mHow');
+// Como jogar: cada aba mostra uma imagem; o botão "Entendi" muda um pouco de lugar em cada uma (x1, y1, x2, y2 em 1600 × 900)
+const HOW = [['visao-geral', 'visão geral', 1030, 795, 1475, 848], ['seu-turno', 'seu turno', 1060, 800, 1478, 848], ['imoveis', 'imóveis e estrelas', 1030, 800, 1475, 852],
+  ['cartas', 'cartas e casas', 1095, 770, 1487, 822], ['pegadinhas', 'pegadinhas', 1045, 795, 1475, 850], ['hipotecas', 'hipotecas', 1030, 795, 1475, 850], ['fim', 'fim da partida', 1030, 795, 1475, 848]];
+function howTab(t) {
+  const [f, nm, x1, y1, x2, y2] = HOW[t], img = $('#howImg'), ok = $('#howOk');
+  img.src = `assets/como-jogar/${f}.webp`; img.alt = `Como jogar: ${nm}`;
+  Object.assign(ok.style, { left: x1 / 16 + '%', top: y1 / 9 + '%', width: (x2 - x1) / 16 + '%', height: (y2 - y1) / 9 + '%' });
+  document.querySelectorAll('.how-tab').forEach(b => b.classList.toggle('sel', +b.dataset.t === t));
+}
+document.querySelectorAll('.how-tab').forEach(b => b.onclick = () => howTab(+b.dataset.t));
+$('#btnHow').onclick = () => { howTab(0); openModal('mHow'); HOW.forEach(h => { new Image().src = `assets/como-jogar/${h[0]}.webp`; }); };
 $('#btnCfg').onclick = () => openModal('mCfg');
 $('#btnBack').onclick = () => show('cover');
 // ---------- menu de escolha de personagens: o escolhido gira em 3D no pedestal ----------
