@@ -149,6 +149,51 @@
   .rcard.add:hover { transform: translateY(-3px); background: #fff; }
   .rcard.add b { display: grid; place-items: center; width: 54px; height: 54px; border-radius: 50%; font-size: 2rem; color: #fff; background: linear-gradient(#3fd25a, #158a2e); box-shadow: 0 3px 0 #0b5a1c; }
   .rcard.wait { justify-content: center; min-height: 250px; border-style: dashed; color: #8d7a4f; font-weight: 800; font-size: .9rem; text-align: center; background: #fffdf6aa; }
+  /* ---------- sala em tela inteira (mesmo visual da escolha de personagem) ---------- */
+  .room-scr { padding: 0; background: #1d5a2c; backdrop-filter: none; overflow: hidden; }
+  .room-scr::before { content: ""; position: absolute; inset: -40px; background: url(assets/prepare.webp) 100% 38% / 450% auto; filter: blur(9px) brightness(.72) saturate(1.1); }
+  .room-scr .mb-box.room { position: relative; width: min(100vw, calc(100vh * 16 / 9)); aspect-ratio: 16 / 9; max-height: none; overflow: visible; padding: 0; border: 0; outline: 0; border-radius: 0; background: none; box-shadow: none; animation: none; container-type: inline-size; color: #13285a; }
+  .room-scr .x { left: 2.2%; right: auto; top: 3.8%; width: 5.4cqw; height: 5cqw; padding: 0; border: 0; border-radius: 1.3cqw; font-size: 2.6cqw; font-weight: 900; background: linear-gradient(#fbf3e6, #efdfc4); color: #13285a; box-shadow: inset 0 -.25cqw 0 #d9c6a2, 0 .35cqw .8cqw #0006; }
+  .rs-top { position: absolute; left: 0; right: 0; top: 1.5%; text-align: center; pointer-events: none; }
+  .rs-top h2 { all: unset; display: block; font-size: 5cqw; font-weight: 900; line-height: 1.15; color: #ffd21f; -webkit-text-stroke: .12cqw #3a2a00; text-shadow: 0 .35cqw 0 #6b4a00, 0 .6cqw 1.6cqw #0008; }
+  .rs-top p { margin: 0; font-size: 1.7cqw; font-weight: 800; color: #fff; text-shadow: 0 .15cqw .4cqw #000a; }
+  .room-scr .codebox { position: absolute; left: 50%; top: 18.5%; transform: translateX(-50%); margin: 0; display: flex; align-items: center; gap: 1.4cqw; white-space: nowrap; padding: .9cqw 2.2cqw; border: 0; border-radius: 99cqw; background: linear-gradient(#fbf4e7, #f1e2c6); color: #13285a; font-size: 1.45cqw; font-weight: 800; box-shadow: inset 0 -.25cqw 0 #dccaa7, 0 .4cqw 1cqw #0005; }
+  .room-scr .codebox .dot { width: 1.3cqw; height: 1.3cqw; border-radius: 50%; background: #2fbf4b; box-shadow: 0 0 .6cqw #3fd25a; }
+  .room-scr .codebox .dot.off { background: #c9a227; box-shadow: none; }
+  .room-scr .codebox .sep { width: .15cqw; height: 2.6cqw; background: #d9c6a2; }
+  .room-scr .codebox b { margin: 0; font-size: 2.6cqw; font-weight: 900; letter-spacing: .15cqw; color: #13285a; }
+  .room-scr .codebox button { padding: .45cqw 1.3cqw; border-radius: 99cqw; font-size: 1.3cqw; font-weight: 900; background: linear-gradient(#ffe24d, #f5c000); color: #13285a; box-shadow: inset 0 -.2cqw 0 #c99700, 0 .2cqw .4cqw #0003; }
+  .room-scr .players { position: absolute; left: 3.5%; right: 3.5%; top: 29.5%; height: 47%; margin: 0; display: grid; grid-template-columns: repeat(6, 1fr); gap: 1cqw; }
+  .room-scr .rcard { gap: .3cqw; padding: 1cqw .8cqw 1cqw; border: 0; border-radius: 1.8cqw; background: linear-gradient(#fbf4e7, #f1e2c6); box-shadow: inset 0 -.3cqw 0 #dccaa7, 0 .5cqw 1.2cqw #0005; min-height: 0; }
+  .room-scr .rcard.me { box-shadow: inset 0 -.3cqw 0 #dccaa7, 0 0 0 .4cqw #3fd25a, 0 0 1.6cqw #3fd25a; }
+  .room-scr .rcard .badge { position: static; align-self: center; padding: .3cqw 1.1cqw; font-size: 1.15cqw; font-weight: 900; border-radius: 99cqw; color: #13285a; background: linear-gradient(#ffe24d, #f5c000); box-shadow: inset 0 -.15cqw 0 #c99700; white-space: nowrap; }
+  .room-scr .rcard .badge.host { color: #fff; background: #1c2f4f; box-shadow: none; }
+  .room-scr .rcard .badge.net { color: #fff; background: #1565c0; box-shadow: none; }
+  .room-scr .rcard .badge.hum { color: #fff; background: #8e44ad; box-shadow: none; }
+  .room-scr .rcard .rm { right: .6cqw; top: .6cqw; width: 2.4cqw; height: 2.4cqw; font-size: 1.2cqw; font-weight: 900; border: 0; color: #13285a; background: #fffaf0; box-shadow: 0 .15cqw .4cqw #0003; }
+  .room-scr .rcard .fig { flex: 1; min-height: 0; height: auto; width: 100%; }
+  .room-scr .rcard .nm { min-height: 0; font-size: 1.9cqw; color: #13285a; }
+  .room-scr .rcard .nm i { display: none; }
+  .room-scr .rcard .ch { margin: 0; font-size: 1.3cqw; font-weight: 700; color: #3b4f6e; }
+  .room-scr .rcard .swap { width: 100%; padding: .45cqw 0; font-size: 1.2cqw; color: #13285a; background: linear-gradient(#ffe24d, #f5c000); box-shadow: inset 0 -.2cqw 0 #c99700; }
+  .room-scr .rcard input.nmi { width: 100%; padding: .1cqw 0; border: 0; border-bottom: .15cqw dashed transparent; border-radius: 0; background: transparent; font: 900 1.9cqw Nunito, "Segoe UI", system-ui, sans-serif; color: #13285a; }
+  .room-scr .rcard input.nmi:hover, .room-scr .rcard input.nmi:focus { outline: none; border-bottom-color: #c9b185; }
+  .room-scr .rcard .edit { padding: 0; background: none; box-shadow: none; color: #3b4f6e; font-size: 1.4cqw; font-weight: 700; text-decoration: underline transparent; }
+  .room-scr .rcard .edit:hover { text-decoration-color: currentColor; transform: none; }
+  .room-scr .rcard .two { gap: .3cqw; }
+  .room-scr .rcard .two select { padding: .25cqw .3cqw; font-size: 1.1cqw; border-radius: .8cqw; }
+  .room-scr .rcard.add, .room-scr .rcard.wait { justify-content: center; gap: .6cqw; border: 0; background: linear-gradient(#fbf4e7, #f1e2c6); color: #13285a; }
+  .room-scr .rcard.add b { width: 6cqw; height: 6cqw; margin-bottom: 1.6cqw; font-size: 4.4cqw; font-weight: 900; color: #13285a; background: radial-gradient(circle at 40% 30%, #ffe766, #f5bf00 70%); box-shadow: inset 0 -.3cqw .3cqw #c99700, 0 .4cqw 1cqw #0004; }
+  .room-scr .rcard.add strong { font-size: 2cqw; font-weight: 900; }
+  .room-scr .rcard.add small { font-size: 1.25cqw; font-weight: 700; color: #6b7a90; }
+  .room-scr .rcard.add:hover { transform: translateY(-.4cqw); background: linear-gradient(#fffaf0, #f6e9d1); }
+  .room-scr .rcard.wait { font-size: 1.3cqw; color: #8d7a4f; }
+  .room-scr .note2 { position: absolute; left: 0; right: 0; top: 78.5%; margin: 0; padding: 0; border: 0; background: none; text-align: center; font-size: 1.5cqw; font-weight: 800; color: #fff; text-shadow: 0 .15cqw .4cqw #000a; }
+  .room-scr #roomStart { position: absolute; left: 50%; top: 84%; transform: translateX(-50%); width: 38%; height: 10.5%; margin: 0; padding: 0; border-radius: 99cqw; font-size: 3cqw; font-weight: 900; background: linear-gradient(#42c94a, #17862a); color: #fff; box-shadow: inset 0 .3cqw .3cqw #ffffff40, 0 .45cqw 0 #0d5a1c, 0 .8cqw 1.8cqw #0008; text-shadow: 0 .18cqw 0 #0005; }
+  .room-scr #roomStart:hover:not(:disabled) { transform: translateX(-50%) translateY(-.2cqw); }
+  .room-scr #roomStart:disabled { filter: grayscale(.6) brightness(.9); }
+  .rs-foot { position: absolute; left: 0; right: 0; top: 95.6%; text-align: center; font-size: 1.4cqw; font-weight: 800; color: #fff; text-shadow: 0 .15cqw .4cqw #000a; }
+  #mWait .note2 { top: 82%; font-size: 1.8cqw; }
 
   /* ---------- jogo em tela cheia: o tabuleiro ocupa tudo e o painel fica por cima ---------- */
   #game { display: none; position: fixed; inset: 0; overflow: hidden; background: #d8e6f0; --gold: #f4c542; --gold2: #b8860b; --navy: #18286a; --navy2: #0d1846; }
@@ -631,18 +676,19 @@
   <button class="hot" data-close style="left:18.1%;top:80.8%;width:63.6%;height:12%" aria-label="Salvar configurações"></button>
 </div></div>
 
-<div class="mb-modal" id="mRoom"><div class="mb-box room">
-  <button class="x" data-close>✕</button>
-  <h2>Sua sala</h2>
+<div class="mb-modal room-scr" id="mRoom"><div class="mb-box room">
+  <button class="x" data-close aria-label="Voltar">←</button>
+  <div class="rs-top"><h2>Sua sala</h2><p>Convide seus amigos e prepare-se para jogar</p></div>
   <div class="codebox" id="roomCodeBox">⏳ Abrindo a sala online…</div>
   <div id="roomList" class="players"></div>
-  <div class="note2">Passe o <b>código da sala</b> para seus amigos: eles abrem o jogo, tocam em Jogar, digitam o código e entram na sala. Você também pode adicionar o computador ou pessoas que vão jogar neste aparelho. Máximo de 6 jogadores.</div>
-  <button class="big" id="roomStart">🎲 Começar partida</button>
+  <div class="note2" id="roomNote">Adicione um computador ou compartilhe o código com seus amigos.</div>
+  <button class="big" id="roomStart">Começar partida</button>
+  <div class="rs-foot" id="roomFoot">2–6 jogadores · 90 minutos</div>
 </div></div>
 
-<div class="mb-modal" id="mWait"><div class="mb-box room">
-  <button class="x" id="waitLeave">✕</button>
-  <h2>Sala <span id="waitCode"></span></h2>
+<div class="mb-modal room-scr" id="mWait"><div class="mb-box room">
+  <button class="x" id="waitLeave" aria-label="Sair da sala">←</button>
+  <div class="rs-top"><h2>Sala <span id="waitCode"></span></h2><p>Aguarde o anfitrião começar a partida</p></div>
   <div id="waitList"></div>
   <p class="note2" id="waitMsg">Conectando…</p>
 </div></div>
@@ -3403,7 +3449,7 @@ function clientOnData(m) {
 }
 function renderWait() {
   $('#waitCode').textContent = net.code;
-  $('#waitList').innerHTML = '<div class="players">' + roster.map(r => `<div class="rcard${r.owner === net.id && !r.cpu ? ' me' : ''}"><span class="badge${r.cpu ? ' cpu' : r.owner === net.id ? '' : ' net'}">${r.cpu ? '🤖 Computador' : r.owner === net.id ? '⭐ Você' : '🌐 Online'}</span>${pcFig(r.piece)}${pcName(r)}</div>`).join('') + '</div>';
+  $('#waitList').innerHTML = '<div class="players">' + roster.map(r => `<div class="rcard${r.owner === net.id && !r.cpu ? ' me' : ''}"><span class="badge${r.cpu ? ' cpu' : r.owner === net.id ? '' : ' net'}">${r.cpu ? '🤖 Computador' : r.owner === net.id ? '⭐ Você' : '🌐 Online'}</span>${pcFig(r.piece)}${pcName(r)}</div>`).join('') + '<div class="rcard wait">Vaga livre</div>'.repeat(Math.max(0, MAX_PLAYERS - roster.length)) + '</div>';
   $('#waitMsg').textContent = 'Conectado! Aguardando o anfitrião começar a partida…';
 }
 
@@ -5368,21 +5414,29 @@ const isRemote = r => !r.cpu && r.owner && r.owner !== net.id;
 // cartão de um jogador na sala: o personagem no pedestal, o nome e o tipo de jogador
 const pcFig = k => `<img class="fig${fulls[k] ? '' : ' empty'}" src="${fulls[k] || ''}" alt="">`;
 const pcName = r => `<div class="nm"><i style="background:${PIECES[r.piece].color}"></i>${esc(r.name || PIECES[r.piece].name)}</div><div class="ch">${esc(PIECES[r.piece].name)}</div>`;
+const roomEdit = new Set();   // cartões da sala abertos em "Editar"
 function renderRoom() {
-  $('#roomCodeBox').innerHTML = net.host && net.code
-    ? `Código da sala: <b id="roomCode">${net.code}</b> <button class="ghost" id="copyCode">Copiar</button>`
-    : net.host ? '⏳ Abrindo a sala online…' : '⚠️ Sala online indisponível agora: dá para jogar neste aparelho.';
+  const online = net.host && net.code;
+  $('#roomCodeBox').innerHTML = online
+    ? `<i class="dot"></i>Sala online<i class="sep"></i>Código da sala <b id="roomCode">${net.code}</b><button id="copyCode">Copiar código</button>`
+    : net.host ? '<i class="dot off"></i>⏳ Abrindo a sala online…' : '<i class="dot off"></i>Sala neste aparelho: a sala online está indisponível agora';
   const cc = $('#copyCode'); if (cc) cc.onclick = () => { navigator.clipboard?.writeText(net.code); cc.textContent = 'Copiado!'; };
+  $('#roomNote').textContent = online ? 'Adicione um computador ou compartilhe o código com seus amigos.' : 'Adicione um computador ou alguém que vai jogar neste aparelho.';
+  $('#roomFoot').textContent = `2–${MAX_PLAYERS} jogadores · ${$('#duration').value} minutos`;
   const cards = roster.map((r, k) => {
-    if (k === 0) return `<div class="rcard me"><span class="badge">⭐ Você</span>${pcFig(r.piece)}${pcName(r)}<button class="swap" data-swap>Trocar personagem</button></div>`;
+    if (k === 0) return `<div class="rcard me"><span class="badge host">👑 Anfitrião</span>${pcFig(r.piece)}<div class="nm">${esc(r.name || PIECES[r.piece].name)}</div><div class="ch">Você</div><button class="swap" data-swap>Trocar personagem</button></div>`;
     const rm = `<button class="rm" data-rm="${k}" title="Remover">✕</button>`;
     if (isRemote(r)) return `<div class="rcard"><span class="badge net">🌐 Online</span>${rm}${pcFig(r.piece)}${pcName(r)}</div>`;
-    return `<div class="rcard"><span class="badge ${r.cpu ? 'cpu' : 'hum'}">${r.cpu ? '🤖 Computador' : '🎮 Neste aparelho'}</span>${rm}${pcFig(r.piece)}
-      <input data-k="${k}" maxlength="14" value="${esc(r.name)}" aria-label="Nome">
-      <div class="two"><select data-k="${k}" data-f="piece" aria-label="Personagem">${PIECES.map((p, i) => i === r.piece || !roster.some(x => x.piece === i) ? `<option value="${i}" ${i === r.piece ? 'selected' : ''}>${esc(p.name)}</option>` : '').join('')}</select>
-      <select data-k="${k}" data-f="cpu" aria-label="Quem joga"><option value="c" ${r.cpu ? 'selected' : ''}>Computador</option><option value="h" ${r.cpu ? '' : 'selected'}>Humano</option></select></div></div>`;
+    // computador ou alguém neste aparelho: o nome se edita direto; "Editar" mostra personagem e quem joga
+    const ed = roomEdit.has(k);
+    return `<div class="rcard"><span class="badge ${r.cpu ? 'cpu' : 'hum'}">${r.cpu ? 'Computador' : 'Neste aparelho'}</span>${rm}${pcFig(r.piece)}
+      <input class="nmi" data-k="${k}" maxlength="14" value="${esc(r.name)}" aria-label="Nome">
+      ${ed ? `<div class="two"><select data-k="${k}" data-f="piece" aria-label="Personagem">${PIECES.map((p, i) => i === r.piece || !roster.some(x => x.piece === i) ? `<option value="${i}" ${i === r.piece ? 'selected' : ''}>${esc(p.name)}</option>` : '').join('')}</select>
+      <select data-k="${k}" data-f="cpu" aria-label="Quem joga"><option value="c" ${r.cpu ? 'selected' : ''}>Computador</option><option value="h" ${r.cpu ? '' : 'selected'}>Humano</option></select></div>`
+        : `<button class="edit" data-edit="${k}">Editar</button>`}</div>`;
   });
-  if (roster.length < MAX_PLAYERS) cards.push(`<div class="rcard add" data-add role="button" tabindex="0"><b>+</b>Adicionar jogador<small style="font-weight:700;color:#5d7590">computador ou alguém neste aparelho</small></div>`);
+  // vagas que faltam até 6: cada uma adiciona um jogador
+  for (let k = roster.length; k < MAX_PLAYERS; k++) cards.push(`<div class="rcard add" data-add role="button" tabindex="0"><b>+</b><strong>Vaga livre</strong><small>Adicionar jogador</small></div>`);
   $('#roomList').innerHTML = cards.join('');
   $('#roomStart').disabled = roster.length < 2;
 }
@@ -5409,10 +5463,11 @@ $('#roomList').addEventListener('change', e => {
 $('#roomList').addEventListener('click', e => {
   if (e.target.closest('[data-add]')) { addOpponent(); roomChanged(); return; }
   if (e.target.closest('[data-swap]')) { swapMine(); return; }
+  if (e.target.dataset.edit != null) { roomEdit.add(+e.target.dataset.edit); renderRoom(); return; }
   const k = e.target.dataset.rm; if (k == null) return;
   const r = roster[+k];
   if (isRemote(r)) { const c = net.conns.find(x => x.peer === r.owner); if (c) { c.send({ t: 'full', why: 'O anfitrião removeu você da sala.' }); setTimeout(() => c.close(), 300); } }
-  roster.splice(+k, 1); roomChanged();
+  roster.splice(+k, 1); roomEdit.clear(); roomChanged();
 });
 const myName = () => $('#nameIn').value.trim() || PIECES[myPiece].name;
 // Criar sala e Entrar na sala abrem o menu de personagens; a sala abre depois do Confirmar
