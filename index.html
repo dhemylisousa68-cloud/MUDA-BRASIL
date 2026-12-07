@@ -1167,7 +1167,7 @@ const SPACES = [
   { t: 'tax', n: 'Previdência', ico: '🛡️', amt: 200 },
   { t: 'tax', n: 'Impostos', ico: '💸', amt: 400 }, TR(),
   EV(), TR(),
-  P('Floricultura', 0, 500, 100), TR(), P('Livraria', 0, 650, 130), TR(), P('Loja de sapatos', 0, 600, 120), TR(),
+  P('Floricultura', 0, 500, 100), TR(), P('Livraria', 0, 650, 130), TR(), P('Havaianas', 0, 600, 120), TR(),
   P('Salão de beleza', 0, 700, 140), TR(), P('Pet shop', 0, 800, 160), TR(), P('Autoescola', 1, 900, 200), EV(),
   P('Ferrovia', 4, 2400, 300),
   P('Oficina mecânica', 1, 1300, 280), TR(), P('Academia', 1, 1100, 240), TR(), P('Hamburgueria', 1, 1200, 260), TR(),
@@ -1205,7 +1205,7 @@ const TRICK = {
 }
 // marca de cada imóvel (jogo interno): a famosa de referência; onde não há, a fictícia da tabela
 const BRANDS = {
-  'Loja de sapatos': 'Havaianas', 'Livraria': 'Saraiva', 'Salão de beleza': 'Beleza Natural', 'Pet shop': 'Petz',
+  'Livraria': 'Saraiva', 'Salão de beleza': 'Beleza Natural', 'Pet shop': 'Petz',
   'Autoescola': 'CNH Express', 'Padaria': 'Pão de Ouro', 'Academia': 'Smart Fit', 'Hamburgueria': "McDonald's",
   'Oficina mecânica': 'Bosch', 'Universidade': 'Estácio', 'Supermercado': 'Carrefour', 'Pizzaria': "Domino's",
   'Restaurante': 'Outback', 'Loja de eletrônicos': 'Magazine Luiza', 'Clínica particular': 'Saúde Prime', 'Laboratório': 'Fleury',
@@ -1963,7 +1963,7 @@ const BIZ = {
     });
     return h;
   },
-  'Loja de sapatos': g => {
+  'Havaianas': g => {
     const h = shopBase(g, { w: 1.8, h: 1.1, d: 1.2, wall: '#efebe9', trim: '#6d4c41', sign: 'SAPATOS', signBg: '#4e342e', awning: ['#ff7043', '#fff3e0'] });
     const s = new THREE.Group(); s.position.set(0, h + .1, -.35); s.rotation.y = .4; g.add(s);
     box(.9, .1, .36, '#fafafa', 0, .05, 0, s); box(.85, .22, .32, '#e53935', .02, .2, 0, s);
@@ -2368,6 +2368,7 @@ const BIZ = {
 // (sem o arquivo de um nível, usa o maior nível pronto abaixo dele; o prédio feito no código aparece até carregar)
 const MODELS3D = {
   'Salão de beleza': ['assets/predios/beleza-natural', 0, 1, 2, 3],
+  'Havaianas': ['assets/predios/havaianas', 0, 1, 2, 3],
 };
 const modelLvl = (lvs, want) => Math.max(...lvs.filter(x => x <= want), Math.min(...lvs));
 const bizGlb = {};
@@ -3894,7 +3895,7 @@ const avaHTML = q => avatars[q.piece]
 const coinSVG = '<svg width="22" height="22"><use href="#iCoins"/></svg>';
 const plural = (n, a, b) => `${n} ${n === 1 ? a : b}`;
 // ícone de cada estabelecimento (avisos e últimos acontecimentos)
-const BIZ_ICO = { 'Floricultura': '💐', 'Loja de sapatos': '👟', 'Salão de beleza': '💇', 'Pet shop': '🐶', 'Padaria': '🥖', 'Academia': '🏋️', 'Hamburgueria': '🍔', 'Oficina mecânica': '🔧', 'Supermercado': '🛒', 'Restaurante': '🍴', 'Loja de eletrônicos': '📱', 'Clínica particular': '🏥', 'Concessionária': '🚗', 'Hotel de luxo': '🏨', 'Empresa de tecnologia': '💻', 'Empresa de investimentos': '📈', 'Shopping center': '🛍️', 'Livraria': '📚', 'Autoescola': '🚦', 'Pizzaria': '🍕', 'Laboratório': '🔬', 'Resort': '🏝️', 'Construtora': '🏗️', 'Imobiliária': '🏠', 'Universidade': '🎓', 'Barbearia': '✂️', 'Farmácia': '💊', 'Cinema': '🎬', 'Saneamento básico': '💧', 'Provedora de energia': '⚡', 'Estação de energia': '🌬️', 'Aeroporto': '✈️', 'Estação Central': '🚉', 'Estação Rodoviária': '🚌', 'Ferrovia': '🚆' };
+const BIZ_ICO = { 'Floricultura': '💐', 'Havaianas': '🩴', 'Salão de beleza': '💇', 'Pet shop': '🐶', 'Padaria': '🥖', 'Academia': '🏋️', 'Hamburgueria': '🍔', 'Oficina mecânica': '🔧', 'Supermercado': '🛒', 'Restaurante': '🍴', 'Loja de eletrônicos': '📱', 'Clínica particular': '🏥', 'Concessionária': '🚗', 'Hotel de luxo': '🏨', 'Empresa de tecnologia': '💻', 'Empresa de investimentos': '📈', 'Shopping center': '🛍️', 'Livraria': '📚', 'Autoescola': '🚦', 'Pizzaria': '🍕', 'Laboratório': '🔬', 'Resort': '🏝️', 'Construtora': '🏗️', 'Imobiliária': '🏠', 'Universidade': '🎓', 'Barbearia': '✂️', 'Farmácia': '💊', 'Cinema': '🎬', 'Saneamento básico': '💧', 'Provedora de energia': '⚡', 'Estação de energia': '🌬️', 'Aeroporto': '✈️', 'Estação Central': '🚉', 'Estação Rodoviária': '🚌', 'Ferrovia': '🚆' };
 // quem "sou eu" neste aparelho: online, o meu jogador; offline, o humano da vez (ou o primeiro humano)
 const meNow = () => net.on ? players.find(q => q.owner === net.id && !q.cpu) : (!players[turn]?.cpu ? players[turn] : players.find(q => !q.cpu));
 // pendências de um jogador, além das cartas guardadas: o que ainda vai pagar (parcelas, sogra, aluguel dividido,
@@ -4188,7 +4189,7 @@ function chooseProp(question, list, label, okText, skipText, who = players[turn]
 // fotos 3D de cada estabelecimento e do rosto de cada personagem, geradas uma vez num renderizador separado
 const thumbs = {}, thumbsSq = {}, avatars = [], fulls = [];
 // foto pronta de um imóvel: vale em todos os painéis (loja, Meus imóveis, Todos os imóveis, cartão da casa, avisos)
-const THUMB_IMG = { "Salão de beleza": "assets/predios/beleza-natural.png" };
+const THUMB_IMG = { "Salão de beleza": "assets/predios/beleza-natural.png", "Havaianas": "assets/predios/havaianas.png" };
 SPACES.forEach((sp, i) => { if (THUMB_IMG[sp.n]) thumbs[i] = thumbsSq[i] = THUMB_IMG[sp.n]; });
 function fillPicks() { renderCharRow(); }
 // recorta a foto no que aparece de verdade (pixels não transparentes) e centraliza num quadrado com uma margem pequena
@@ -4977,7 +4978,7 @@ const CARDS = [
     async p => { await pay(p, 400, null, 'carro por impulso', CARD_PAY); if (!p.out) { p.carDebt += 2; renderPanel(); } }, { neg: true, img: '002' }),
   { ...E('classica', '🛒 Compra do mês com fome', 'Pague R$ 300 ao dono do supermercado.', 'Supermercado', 300, 'compra do mês'), img: '003' },
   { ...E('classica', '🏥 Era só uma consulta', 'Pague R$ 450 ao dono da clínica.', 'Clínica particular', 450, 'era só uma consulta'), img: '004' },
-  { ...E('classica', '👟 Foi comprar uma meia…', 'Pague R$ 200 ao dono da loja de sapatos.', 'Loja de sapatos', 200, 'foi comprar uma meia'), img: '005' },
+  { ...E('classica', '👟 Foi comprar uma meia…', 'Pague R$ 200 ao dono da Havaianas.', 'Havaianas', 200, 'foi comprar uma meia'), img: '005' },
   { ...E('classica', '🔧 O carro escolheu a segunda-feira', 'Pague R$ 350 ao dono da oficina.', 'Oficina mecânica', 350, 'o carro quebrou na segunda-feira'), img: '006' },
   K('classica', '🏢 Empresário por acidente', 'Você pode comprar o imóvel livre mais barato pelo preço da tabela.', async p => {
     const free = freeProps().sort((a, b) => SPACES[a].price - SPACES[b].price);
