@@ -168,6 +168,24 @@
   #players .sub { font-size: .82rem; font-weight: 700; color: #f2f5ff; }
   /* imóveis de um jogador: abre ao clicar no cartão dele, por cima dos outros cartões */
   #players li { cursor: pointer; }
+  /* cartões dos jogadores mais compactos */
+  #hudTL { width: 210px; }
+  #players { gap: .4rem; }
+  #players li { gap: .45rem; padding: .3rem .55rem .3rem .3rem; border-radius: 13px; }
+  #players .ava { width: 48px; height: 48px; font-size: 1.15rem; }
+  #players .ava.letter { width: 40px; height: 40px; border-width: 2px; }
+  #players .nm { font-size: 1rem; }
+  #players .cash { font-size: .92rem; gap: .25rem; }
+  #players .cash svg { width: 1.05em; height: 1.05em; }
+  #players .sub { font-size: .7rem; }
+  /* + / − dinheiro do lado do cartão */
+  .mbadge { position: absolute; z-index: 11; pointer-events: none; transform: translateY(-50%); padding: .2rem .6rem; border-radius: 99px; font: 900 .95rem Nunito, "Segoe UI", system-ui, sans-serif; color: #fff; white-space: nowrap; border: 2px solid #fff; box-shadow: 0 3px 8px #0005; text-shadow: 0 1px 0 #0005; animation: mbIn 2.6s ease-out both; }
+  .mbadge.plus { background: linear-gradient(#2fc25a, #15903a); }
+  .mbadge.minus { background: linear-gradient(#f0574f, #c62828); }
+  .mbadge.below { transform: translateX(-50%); animation-name: mbInB; }
+  @keyframes mbIn { 0% { opacity: 0; transform: translate(-14px, -50%) scale(.6); } 12% { opacity: 1; transform: translate(0, -50%) scale(1.12); } 20% { transform: translate(0, -50%) scale(1); } 75% { opacity: 1; transform: translate(0, -50%); } 100% { opacity: 0; transform: translate(10px, -110%); } }
+  @keyframes mbInB { 0% { opacity: 0; transform: translate(-50%, -8px) scale(.6); } 12% { opacity: 1; transform: translate(-50%, 0) scale(1.12); } 20% { transform: translate(-50%, 0) scale(1); } 75% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, 10px); } }
+  @media (max-width: 760px) { #players .ava { width: 40px; height: 40px; } }
   #propPop { position: absolute; z-index: 12; width: 290px; max-height: calc(100vh - 24px); overflow-y: auto; scrollbar-width: thin; border-radius: 16px; padding: .5rem; font-family: Nunito, "Segoe UI", system-ui, sans-serif; color: #fff; animation: ppIn .22s cubic-bezier(.3, 1.5, .5, 1); }
   #propPop[hidden] { display: none; }
   @keyframes ppIn { from { opacity: 0; transform: translateY(-8px) scale(.96); } }
@@ -2909,6 +2927,26 @@ document.addEventListener('click', e => {
   if (li) { const k = [...li.parentNode.children].indexOf(li); propPopK = propPopK === k ? -1 : k; renderPropPop(); return; }
   if (propPopK >= 0 && (!e.target.closest('#propPop') || e.target.closest('.pp-x'))) { propPopK = -1; renderPropPop(); }
 });
+// dinheiro que entrou (verde, +) ou saiu (vermelho, −) aparece do lado do cartão do jogador e some sozinho.
+// Compara com o valor mostrado da última vez, então pega qualquer mudança (aluguel, cartas, pegadinhas…).
+const mbLive = {};
+function moneyBadges() {
+  players.forEach((q, k) => {
+    if (q._shown == null || q.out) { q._shown = q.money; return; }
+    const d = q.money - q._shown; if (!d) return;
+    q._shown = q.money;
+    const li = $('#players').children[k], game = $('#game'); if (!li || !game) return;
+    const cash = li.querySelector('.cash'); if (cash) cash.innerHTML = coinSVG + fmt(q.money);   // o saldo do cartão já muda junto
+    const r = li.getBoundingClientRect(), g = game.getBoundingClientRect(), n = mbLive[k] = (mbLive[k] || 0) + 1;
+    const el = document.createElement('div');
+    el.className = 'mbadge ' + (d > 0 ? 'plus' : 'minus');
+    el.textContent = (d > 0 ? '+' : '−') + fmt(Math.abs(d));
+    if (innerWidth <= 760) { el.style.left = (r.left - g.left + r.width / 2) + 'px'; el.style.top = (r.bottom - g.top + 4 + (n - 1) * 26) + 'px'; el.classList.add('below'); }
+    else { el.style.left = (r.right - g.left + 8) + 'px'; el.style.top = (r.top - g.top + r.height / 2 + (n - 1) * 28) + 'px'; }
+    game.appendChild(el);
+    setTimeout(() => { el.remove(); mbLive[k]--; }, 2600);
+  });
+}
 function renderPanel() {  const p = players[turn];
   const mine = isLocal(p) && !p.out && !over;
   $('#turnInfo').textContent = over ? 'Fim de jogo' : mine ? `Sua vez, ${p.name}` : `Vez de ${p.name}${p.cpu ? ' 🤖' : ''}`;
@@ -2926,7 +2964,7 @@ function renderPanel() {  const p = players[turn];
   $('#newBtn').disabled = busy && !over && !net.on;
   $('#myPropsBtn').disabled = !meNow();
   if (!net.on && !busy && !over && !p.cpu) showRollButton(); else if (!busy || over) $('#prompt').innerHTML = '';
-  renderHeld(); renderPropPop();
+  renderHeld(); renderPropPop(); moneyBadges();
 }
 function updateClock() {
   if (!startTime || $('#game').style.display !== 'block') return;
@@ -2966,6 +3004,7 @@ function banner(text, color = '#17324d') {
 function floatText(p, text, color) {
   // recebeu dinheiro: comemora com pulinhos (se o modelo 3D tiver o gesto)
   if (color === 'var(--money)') playerEmote(p, 'cheer');
+  queueMicrotask(moneyBadges);   // mostra o + / − do lado do cartão na hora, sem esperar o painel
   const v = p.ch.position.clone(); v.y += 2.2; v.project(camera);
   const d = document.createElement('div');
   d.className = 'float'; d.textContent = text; d.style.color = color;
