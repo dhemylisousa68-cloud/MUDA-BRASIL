@@ -263,8 +263,8 @@
   #hudBL { left: 14px; bottom: 12px; display: flex; flex-direction: column; gap: .5rem; }
   /* ---------- cartas guardadas: no canto inferior esquerdo, meio escondidas; passar o mouse levanta, clicar mostra o texto ---------- */
   #heldCards { position: absolute; left: 74px; bottom: 0; z-index: 6; display: flex; align-items: flex-end; pointer-events: none; }
-  #heldCards .hc { position: relative; width: 118px; height: 172px; margin-right: -54px; transform: translateY(126px) rotate(var(--rot)); transform-origin: 50% 100%; pointer-events: auto; cursor: pointer; border-radius: 12px; padding: 5px; background: linear-gradient(135deg, #ffe680, #d9a520 55%, #fff1a8); box-shadow: 0 6px 16px #0007; transition: transform .25s cubic-bezier(.3, 1.4, .5, 1); font-family: Nunito, "Segoe UI", system-ui, sans-serif; }
-  #heldCards .hc:hover { transform: translateY(100px) rotate(var(--rot)); z-index: 2; }
+  #heldCards .hc { position: relative; width: 118px; height: 172px; margin-right: -54px; transform: translateY(112px) rotate(var(--rot)); transform-origin: 50% 100%; pointer-events: auto; cursor: pointer; border-radius: 12px; padding: 5px; background: linear-gradient(135deg, #ffe680, #d9a520 55%, #fff1a8); box-shadow: 0 6px 16px #0007; transition: transform .25s cubic-bezier(.3, 1.4, .5, 1); font-family: Nunito, "Segoe UI", system-ui, sans-serif; }
+  #heldCards .hc:hover { transform: translateY(84px) rotate(var(--rot)); z-index: 2; }
   #heldCards .hc.open { transform: translateY(-12px) rotate(0) scale(1.3); z-index: 3; }
   #heldCards .in { height: 100%; border-radius: 8px; background: #fffdf4; overflow: hidden; display: flex; flex-direction: column; align-items: center; text-align: center; }
   #heldCards .hd { width: 100%; padding: 3px 0 2px; background: linear-gradient(#1fa64a, #0b6b2c); color: #ffdf00; font-size: .62rem; font-weight: 900; letter-spacing: .04em; text-shadow: 0 1px 0 #0006; }
@@ -272,6 +272,11 @@
   #heldCards .tt { padding: 0 4px; font-size: .7rem; font-weight: 900; color: #13265c; line-height: 1.1; }
   #heldCards .cat { margin: 3px 0 2px; padding: 0 .45rem; border-radius: 99px; font-size: .52rem; font-weight: 900; color: #fff; background: var(--cc); }
   #heldCards .tx { padding: 0 5px; font-size: .5rem; font-weight: 700; color: #34465e; line-height: 1.2; }
+  #heldCards .hc.debt .hd { background: linear-gradient(#e5483f, #a91e1e); color: #fff; }
+  #heldCards .hc.gain .hd { background: linear-gradient(#2f7de1, #1b4fa8); color: #fff; }
+  #heldCards .hc.debt { background: linear-gradient(135deg, #ffb3a8, #d9443a 55%, #ffd0c8); }
+  #heldCards .hc.gain { background: linear-gradient(135deg, #b8d8ff, #3b7fd9 55%, #d6e8ff); }
+  #heldCards .hc:not(.card) .tx { margin-top: 4px; font-size: .55rem; }
   @media (max-width: 760px) { #heldCards { left: 66px; bottom: var(--turnH, 150px); } }
   #hudBL .gbtn { font-size: 1.2rem; font-weight: 900; }
   @media (max-width: 1150px) { #hudLog { width: 270px; } #hudTL { width: 220px; } #hudTop > div { font-size: .95rem; padding: .28rem .8rem .28rem .55rem; } }
@@ -2883,22 +2888,41 @@ const plural = (n, a, b) => `${n} ${n === 1 ? a : b}`;
 const BIZ_ICO = { 'Floricultura': '💐', 'Loja de sapatos': '👟', 'Salão de beleza': '💇', 'Pet shop': '🐶', 'Padaria': '🥖', 'Academia': '🏋️', 'Hamburgueria': '🍔', 'Oficina mecânica': '🔧', 'Supermercado': '🛒', 'Restaurante': '🍴', 'Loja de eletrônicos': '📱', 'Clínica particular': '🏥', 'Concessionária': '🚗', 'Hotel de luxo': '🏨', 'Empresa de tecnologia': '💻', 'Empresa de investimentos': '📈', 'Shopping center': '🛍️', 'Livraria': '📚', 'Autoescola': '🚦', 'Pizzaria': '🍕', 'Laboratório': '🔬', 'Resort': '🏝️', 'Construtora': '🏗️', 'Imobiliária': '🏠', 'Universidade': '🎓', 'Aeroporto': '✈️', 'Estação Central': '🚉', 'Estação Rodoviária': '🚌', 'Ferrovia': '🚆' };
 // quem "sou eu" neste aparelho: online, o meu jogador; offline, o humano da vez (ou o primeiro humano)
 const meNow = () => net.on ? players.find(q => q.owner === net.id && !q.cpu) : (!players[turn]?.cpu ? players[turn] : players.find(q => !q.cpu));
-// cartas guardadas de quem joga neste aparelho (a pessoa da vez, se for daqui; senão a primeira pessoa daqui)
-let heldOpen = -1;
+// pendências de um jogador, além das cartas guardadas: o que ainda vai pagar (parcelas, sogra, aluguel dividido,
+// despesa de outro) e o que ainda vai receber (amigo da onça, metade de um aluguel). Viram cartas na bandeja.
+function pendingOf(p) {
+  const out = [], nm = k => players[k] ? esc(players[k].name) : '?';
+  if (p.carDebt > 0) out.push({ key: 'car', kind: 'debt', ico: '🚗', t: 'Parcelas do carro', d: `Faltam ${p.carDebt} parcela${p.carDebt > 1 ? 's' : ''} de ${fmt(250)}, uma a cada passagem pela Largada.` });
+  if (p.dues > 0) out.push({ key: 'dues', kind: 'debt', ico: '👵', t: 'A sogra mora com você', d: `Paga ${fmt(p.dues)} na próxima passagem pela Largada.` });
+  if (p.marriedTo != null) out.push({ key: 'wed', kind: 'debt', ico: '💍', t: 'Casou por interesse', d: `${nm(p.marriedTo)} fica com metade do próximo aluguel que você receber.` });
+  if (p.skip > 0) out.push({ key: 'skip', kind: 'debt', ico: '🎒', t: 'Escola particular', d: `Perde ${p.skip > 1 ? p.skip + ' rodadas' : 'a próxima rodada'}.` });
+  players.forEach(o => {
+    if (o === p || o.out) return;
+    if (o.onca === p.idx) out.push({ key: 'onca-' + o.idx, kind: 'debt', ico: '🐆', t: 'Amigo da onça', d: `Você paga a próxima despesa de ${esc(o.name)} (até ${fmt(500)}).` });
+    if (o.marriedTo === p.idx) out.push({ key: 'wed-' + o.idx, kind: 'gain', ico: '💍', t: 'Casamento por interesse', d: `Você fica com metade do próximo aluguel que ${esc(o.name)} receber.` });
+  });
+  if (p.onca != null) out.push({ key: 'onca', kind: 'gain', ico: '🐆', t: 'Amigo da onça', d: `${nm(p.onca)} paga a sua próxima despesa (até ${fmt(500)}).` });
+  return out;
+}
+// cartas guardadas e pendências de quem joga neste aparelho (a pessoa da vez, se for daqui; senão a primeira
+// pessoa daqui; sem ninguém daqui, a pessoa da vez). Passando o mouse, a carta levanta; clicando, sobe e mostra o texto.
+let heldOpen = '';
 function renderHeld() {
   const box = $('#heldCards'); if (!box) return;
-  const cur = players[turn], me = cur && isLocal(cur) && !cur.cpu && !cur.out ? cur : players.find(q => isLocal(q) && !q.cpu && !q.out);
-  const ids = me && !over ? me.held : [];
-  if (!ids.includes(heldOpen)) heldOpen = -1;
-  box.innerHTML = ids.map((id, k) => {
-    const c = CARDS[id], cat = CARD_CATS[c.cat] || {}, rot = (k - (ids.length - 1) / 2) * 6;
-    return `<div class="hc${id === heldOpen ? ' open' : ''}" data-id="${id}" style="--rot:${rot}deg" title="${esc(c.t)}"><div class="in">
-      <div class="hd">MUDA BRASIL</div><div class="ic">${c.ico || '🃏'}</div><div class="tt">${esc(c.t.replace(/^\S+\s/, ''))}</div>
-      <div class="cat" style="--cc:${cat.color || '#a07400'}">${esc(cat.label || '')}</div><div class="tx">${esc(c.d)}</div></div></div>`;
-  }).join('');
-  box.querySelectorAll('.hc').forEach(el => el.onclick = e => { e.stopPropagation(); const id = +el.dataset.id; heldOpen = heldOpen === id ? -1 : id; renderHeld(); });
+  const cur = players[turn], live = q => q && !q.out;
+  const me = live(cur) && isLocal(cur) && !cur.cpu ? cur : players.find(q => live(q) && isLocal(q) && !q.cpu) || (live(cur) ? cur : null);
+  const items = !me || over ? [] : [
+    ...me.held.map((id, k) => { const c = CARDS[id], cat = CARD_CATS[c.cat] || {}; return { key: 'c' + k + '-' + id, kind: 'card', ico: c.ico || '🃏', t: c.t.replace(/^\S+\s/, ''), d: c.d, cat: cat.label || '', cc: cat.color || '#a07400' }; }),
+    ...pendingOf(me),
+  ];
+  if (!items.some(it => it.key === heldOpen)) heldOpen = '';
+  const HD = { card: 'MUDA BRASIL', debt: 'A PAGAR', gain: 'A RECEBER' };
+  box.innerHTML = items.map((it, k) => `<div class="hc ${it.kind}${it.key === heldOpen ? ' open' : ''}" data-key="${it.key}" style="--rot:${(k - (items.length - 1) / 2) * 6}deg" title="${esc(it.t)}"><div class="in">
+      <div class="hd">${HD[it.kind]}</div><div class="ic">${it.ico}</div><div class="tt">${esc(it.t)}</div>
+      ${it.cat ? `<div class="cat" style="--cc:${it.cc}">${esc(it.cat)}</div>` : ''}<div class="tx">${it.kind === 'card' ? esc(it.d) : it.d}</div></div></div>`).join('');
+  box.querySelectorAll('.hc').forEach(el => el.onclick = e => { e.stopPropagation(); heldOpen = heldOpen === el.dataset.key ? '' : el.dataset.key; renderHeld(); });
 }
-document.addEventListener('click', () => { if (heldOpen >= 0) { heldOpen = -1; renderHeld(); } });
+document.addEventListener('click', () => { if (heldOpen) { heldOpen = ''; renderHeld(); } });
 // imóveis de um jogador: clicando no cartão dele no painel, abre um menu pequeno logo abaixo, por cima dos
 // outros cartões, com a foto de cada imóvel e o aluguel de agora. Com estrelas, mostra o aluguel inicial
 // riscado e, embaixo, o valor atual com as estrelas. Atualiza sozinho enquanto está aberto.
@@ -5495,6 +5519,7 @@ window.__mb = {
   jail: (k = turn) => goJam(players[k]), star: name => offerStarPurchase(players[turn], propIndex(name)), shopCost: (name, v = 300) => payEstablishment(players[turn], name, v, 'teste'),
   debt: (v, k = turn) => pay(players[k], v, null, 'teste de dívida'), cash: (v, k = turn) => { players[k].money = v; renderPanel(); }, logicMin: m => { logicMin = m; },
   play: q => { __mb.nextCard(q); const p = players[turn]; return drawCard(p, 7); },
+  pend: (k, o) => { Object.assign(players[k], o); renderPanel(); },
 };
 </script>
 </body>
