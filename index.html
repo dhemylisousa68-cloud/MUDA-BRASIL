@@ -537,28 +537,58 @@
   #trickCard .tc-t { font: 900 25px 'Segoe UI', sans-serif; color: #13265c; }
   #trickCard .tc-d { font: 600 17px 'Segoe UI', sans-serif; color: #34465e; padding: 6px 20px 0; }
   /* ---------- tela de abertura: todos os personagens, dados para ver quem começa e pedra, papel e tesoura no empate ---------- */
-  #openFx { position: fixed; inset: 0; z-index: 70; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 2.2vh; padding: 3vh 2vw; background: radial-gradient(ellipse at 50% 35%, #1f8a4c, #0b4f2e 55%, #062a1a); color: #fff; font-family: 'Segoe UI', sans-serif; overflow: auto; }
-  #openFx.on { display: flex; }
-  #openFx h2 { margin: 0; font: 900 clamp(26px, 4.4vw, 48px) 'Segoe UI', sans-serif; color: #ffd84d; text-shadow: 0 4px 0 #0007; letter-spacing: .02em; }
-  #opMsg { min-height: 1.4em; padding: .45rem 1.3rem; border-radius: 999px; background: #0d1f4bcc; border: 3px solid #f4c542; font: 800 clamp(15px, 2vw, 21px) 'Segoe UI', sans-serif; text-align: center; max-width: 92vw; }
-  #opGrid { display: flex; flex-wrap: wrap; justify-content: center; gap: 1.4vw; max-width: 96vw; }
-  /* sem cartão em volta: só o personagem no pedestal, o nome e o resultado, direto no fundo */
-  .op-card { position: relative; width: clamp(130px, 14vw, 190px); padding: .2rem; color: #fff; text-align: center; transition: transform .35s, opacity .4s, filter .4s; }
-  .op-card img, .op-card canvas { width: 100%; aspect-ratio: 340 / 620; max-height: 32vh; object-fit: contain; display: block; margin-bottom: -12%; }
-  .op-card.turn { transform: translateY(-10px) scale(1.05); filter: drop-shadow(0 0 14px #ffd84dcc); }
-  .op-card.lose { opacity: .45; filter: grayscale(.8); transform: scale(.94); }
-  .op-card.win { transform: translateY(-14px) scale(1.12); animation: opWin 1s ease-in-out infinite alternate; }
-  .op-nm { display: inline-block; max-width: 100%; font: 900 17px 'Segoe UI', sans-serif; margin-top: .3rem; padding: .12rem .8rem; border-radius: 99px; background: var(--c); box-shadow: 0 3px 0 #0006; text-shadow: 0 1px 0 #0005; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .op-res { min-height: 58px; display: flex; align-items: center; justify-content: center; gap: .3rem; font: 900 22px 'Segoe UI', sans-serif; text-shadow: 0 2px 0 #0007; }
-  .op-res .die { font-size: 50px; line-height: 1; color: #fff; }
+  /* ---------- Quem começa? (tela inteira): cartões com o personagem à esquerda, dados no meio ---------- */
+  #openFx { position: fixed; inset: 0; z-index: 70; display: none; place-items: center; overflow: hidden; background: #1d5a2c; color: #13285a; font-family: Nunito, "Segoe UI", system-ui, sans-serif; }
+  #openFx::before { content: ""; position: absolute; inset: -40px; background: url(assets/prepare.webp) 100% 38% / 450% auto; filter: blur(9px) brightness(.72) saturate(1.1); }
+  #openFx.on { display: grid; }
+  .op-in { position: relative; width: min(100vw, calc(100vh * 16 / 9)); aspect-ratio: 16 / 9; container-type: inline-size; }
+  .op-top { position: absolute; left: 0; right: 0; top: 1%; text-align: center; pointer-events: none; }
+  #openFx h2 { margin: 0; font-size: 5.4cqw; font-weight: 900; line-height: 1.15; color: #ffd21f; -webkit-text-stroke: .12cqw #3a2a00; text-shadow: 0 .35cqw 0 #6b4a00, 0 .6cqw 1.6cqw #0008; }
+  .op-top p { margin: 0; font-size: 1.8cqw; font-weight: 800; color: #fff; text-shadow: 0 .15cqw .4cqw #000a; }
+  .op-col { position: absolute; display: flex; flex-direction: column; justify-content: center; gap: 2.2cqw; }
+  #opL { left: 3%; width: 29%; top: 21%; bottom: 14%; }
+  #opR { right: 3%; width: 29%; top: 21%; bottom: 14%; }
+  #opC { left: 34.6%; width: 30.8%; top: 17.5%; height: 27%; }
+  .op-card { position: relative; flex: 0 1 15.6cqw; min-height: 0; display: flex; align-items: stretch; padding: 0 1.4cqw 0 0; border-radius: 2.2cqw; background: linear-gradient(#fbf4e7, #f1e2c6); box-shadow: inset 0 -.35cqw 0 #dccaa7, 0 .6cqw 1.4cqw #0006; transition: transform .35s, opacity .4s, filter .4s, box-shadow .3s; }
+  #opC .op-card { flex-basis: 100%; height: 100%; }
+  .op-fig { position: relative; flex: 0 0 40%; }
+  .op-fig img, .op-fig canvas { position: absolute; left: 50%; bottom: 3%; height: 122%; width: auto; max-width: 125%; transform: translateX(-50%); object-fit: contain; display: block; }
+  .op-fig canvas { aspect-ratio: 340 / 620; }
+  .op-info { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .7cqw; text-align: center; }
+  .op-nm { max-width: 100%; font-size: 3.4cqw; font-weight: 900; line-height: 1; color: #13285a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .op-badge { padding: .25cqw 1.2cqw; border-radius: 99cqw; font-size: 1.35cqw; font-weight: 800; color: #13285a; background: #ece0c8; box-shadow: inset 0 .12cqw .2cqw #0001; }
+  .op-st { font-size: 1.55cqw; font-weight: 800; color: #13285a; }
+  .op-card.turn .op-st { padding: .35cqw 2cqw; border-radius: 99cqw; font-size: 1.8cqw; font-weight: 900; background: linear-gradient(#ffe24d, #f5c000); box-shadow: inset 0 -.2cqw 0 #c99700, 0 .2cqw .4cqw #0003; }
+  .op-card.done .op-st, .op-card.rps .op-st { display: none; }
+  .op-card.turn { box-shadow: inset 0 -.35cqw 0 #dccaa7, 0 0 0 .45cqw #3fd25a, 0 0 2cqw #3fd25a; }
+  .op-card.lose { opacity: .55; filter: grayscale(.8); transform: scale(.96); }
+  .op-card.win { box-shadow: inset 0 -.35cqw 0 #dccaa7, 0 0 0 .45cqw #ffd21f, 0 0 2.4cqw #ffd21f; animation: opWin 1s ease-in-out infinite alternate; }
+  .op-res { display: flex; align-items: center; justify-content: center; gap: .4cqw; font-size: 2cqw; font-weight: 900; color: #13285a; }
+  .op-res:empty { display: none; }
+  .op-res .die { font-size: 3.4cqw; line-height: 1; color: #13285a; }
   .op-res .die.roll { animation: opShake .12s linear infinite; }
-  .op-rps { font-size: 46px; line-height: 1; }
+  .op-rps { font-size: 3.4cqw; line-height: 1; }
   .op-rps.pop { animation: evPop .4s ease-out; }
-  .op-act { min-height: 44px; display: flex; flex-wrap: wrap; gap: .35rem; justify-content: center; align-items: center; }
-  .op-act button { border: 0; border-radius: 14px; padding: .55rem .8rem; background: #1b8a3a; color: #fff; font: 900 16px 'Segoe UI', sans-serif; cursor: pointer; box-shadow: 0 4px 0 #0d5a24; }
+  .op-act { display: flex; flex-wrap: wrap; gap: .5cqw; justify-content: center; align-items: center; }
+  .op-act:empty { display: none; }
+  .op-act button { border: 0; border-radius: 1cqw; padding: .5cqw 1cqw; background: linear-gradient(#42c94a, #17862a); color: #fff; font: 900 1.4cqw Nunito, "Segoe UI", system-ui, sans-serif; cursor: pointer; box-shadow: 0 .3cqw 0 #0d5a1c; }
   .op-act button:hover { filter: brightness(1.1); }
-  .op-act button.rps { background: #17324d; box-shadow: 0 4px 0 #0a1a2b; font-size: 28px; padding: .3rem .55rem; }
-  .op-wait { font: 800 14px 'Segoe UI', sans-serif; color: #d7f5e1; text-shadow: 0 1px 0 #0007; }
+  .op-act button.rps { background: linear-gradient(#25407a, #13285a); box-shadow: 0 .3cqw 0 #0a1a2b; font-size: 2.2cqw; padding: .25cqw .6cqw; }
+  .op-wait { font-size: 1.3cqw; font-weight: 800; color: #3b4f6e; }
+  /* meio: dados num pedestal, mensagem e o botão grande */
+  #opDice { position: absolute; left: 50%; top: 48%; transform: translateX(-50%); display: flex; gap: 2.4cqw; z-index: 1; pointer-events: none; }
+  #opDice span { display: grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr); padding: 1.3cqw; width: 9cqw; height: 9cqw; box-sizing: border-box; border-radius: 1.8cqw; background: radial-gradient(circle at 35% 25%, #fffaf0, #efe2c8 75%); box-shadow: inset -.4cqw -.5cqw .8cqw #c9b58f, inset .3cqw .3cqw .5cqw #fff, 0 1cqw 1.4cqw #0006; }
+  #opDice i { place-self: center; width: 1.7cqw; height: 1.7cqw; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #3a3f4a, #0e1118); visibility: hidden; }
+  #opDice i.on { visibility: visible; }
+  #opDice span:first-child { transform: rotate(-12deg); } #opDice span:last-child { transform: rotate(10deg) translateY(.6cqw); }
+  #opDice.roll span { animation: opShake .14s linear infinite; }
+  .op-ped { position: absolute; left: 50%; top: 63.5%; width: 26cqw; height: 5.2cqw; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(ellipse at 50% 40%, #3a9a3e 55%, #2c7b31 70%, #f0c533 71%, #c99700 100%); box-shadow: 0 1cqw 1.6cqw #0006; }
+  #opMsg { position: absolute; left: 25%; right: 25%; top: 76%; text-align: center; font-size: 2.1cqw; font-weight: 900; color: #fff; text-shadow: 0 .2cqw .5cqw #000a; }
+  #opBig { position: absolute; left: 50%; top: 82.4%; transform: translateX(-50%); width: 32%; height: 10%; }
+  #opBig button { width: 100%; height: 100%; border: 0; border-radius: 99cqw; font: 900 3cqw Nunito, "Segoe UI", system-ui, sans-serif; background: linear-gradient(#42c94a, #17862a); color: #fff; cursor: pointer; box-shadow: inset 0 .3cqw .3cqw #ffffff40, 0 .45cqw 0 #0d5a1c, 0 .8cqw 1.8cqw #0008; text-shadow: 0 .18cqw 0 #0005; }
+  #opBig button:hover { transform: translateY(-.2cqw); }
+  .op-hint { position: absolute; left: 0; right: 0; top: 94.6%; text-align: center; font-size: 1.45cqw; font-weight: 800; color: #fff; text-shadow: 0 .15cqw .4cqw #000a; visibility: hidden; }
+  #opBig:not(:empty) + .op-hint { visibility: visible; }
   /* confete caindo em cima de quem começa */
   .op-conf { position: absolute; left: -35%; right: -35%; top: -12%; height: 0; pointer-events: none; z-index: 2; }
   .op-conf i { position: absolute; top: 0; width: 9px; height: 13px; border-radius: 2px; animation: opFall var(--d) cubic-bezier(.3, .2, .6, 1) var(--w) both; }
@@ -739,7 +769,12 @@
 <div id="ufoFx"><div class="beam"></div><div class="star">⭐</div><div class="ship"><img src="assets/ovni.gif" alt="Disco voador"></div></div>
 <div id="trickCard" aria-live="polite"><div class="tc-cat"></div><div class="tc-ico"></div><div class="tc-t"></div><div class="tc-d"></div></div>
 <!-- abertura da partida: todos os personagens, quem tirar mais nos dados começa (empate: pedra, papel e tesoura) -->
-<div id="openFx" aria-live="polite"><h2>Quem começa?</h2><div id="opGrid"></div><div id="opMsg"></div></div>
+<div id="openFx" aria-live="polite"><div class="op-in">
+  <div class="op-top"><h2>Quem começa?</h2><p>Role os dados para definir a ordem da partida</p></div>
+  <div id="opGrid"><div class="op-col" id="opL"></div><div class="op-col" id="opC"></div><div class="op-col" id="opR"></div></div>
+  <div id="opDice"><span></span><span></span></div><div class="op-ped"></div>
+  <div id="opMsg"></div><div id="opBig"></div><div class="op-hint">Pressione Espaço ou toque no botão</div>
+</div></div>
 <!-- mãe solteira cobrando pensão -->
 <div id="momFx"><div class="dim"></div><div id="momBubble"></div><img id="momImg" src="assets/mae-pensao.png" alt="Mãe solteira com os filhos cobrando pensão"></div>
 <!-- evento do ladrão (aparece na tela de todos os jogadores) -->
@@ -4678,15 +4713,28 @@ async function trickTile(p, c) {
 const RPS = [{ ico: '🪨', n: 'Pedra' }, { ico: '📄', n: 'Papel' }, { ico: '✂️', n: 'Tesoura' }];
 const rpsBeats = (a, b) => (a - b + 3) % 3 === 1;   // papel ganha da pedra, tesoura do papel, pedra da tesoura
 const DIE_FACE = ['⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
+// dado de verdade (creme, com pontinhos) numa grade 3 × 3
+const PIP_GRID = [[4], [0, 8], [0, 4, 8], [0, 2, 6, 8], [0, 2, 4, 6, 8], [0, 2, 3, 5, 6, 8]];
+const pips = (el, n) => { el.innerHTML = Array.from({ length: 9 }, (_, i) => `<i${PIP_GRID[n - 1].includes(i) ? ' class="on"' : ''}></i>`).join(''); };
 async function opening() {
   const id = gid, chk = () => { if (id !== gid) throw new Error('stale'); };
-  const el = $('#openFx'), grid = $('#opGrid'), msg = $('#opMsg');
+  const el = $('#openFx'), grid = $('#opGrid'), msg = $('#opMsg'), big = $('#opBig'), dice = $('#opDice');
   let group = players.filter(p => !p.out);
-  grid.innerHTML = group.map(p => `<div class="op-card" data-i="${p.idx}" style="--c:${p.color}">${p.glbClips ? '<canvas class="op-fig"></canvas>' : `<img src="${fulls[p.piece] || ''}" alt="">`}
-    <div class="op-nm">${esc(p.name)}${p.cpu ? ' 🤖' : ''}${net.on && isLocal(p) ? ' (você)' : ''}</div><div class="op-res"></div><div class="op-act"></div></div>`).join('');
+  // você fica no meio, em cima; os outros se dividem entre a esquerda e a direita
+  const me = group.find(p => isLocal(p) && !p.cpu) || group[0], rest = group.filter(p => p !== me);
+  const badge = p => p.cpu ? 'Computador' : p === me && isLocal(p) ? 'Você' : net.on && !isLocal(p) ? 'Online' : 'Neste aparelho';
+  const cardHtml = p => `<div class="op-card" data-i="${p.idx}" style="--c:${p.color}"><div class="op-fig">${p.glbClips ? '<canvas></canvas>' : `<img src="${fulls[p.piece] || ''}" alt="">`}</div>
+    <div class="op-info"><div class="op-nm">${esc(p.name)}</div><div class="op-badge">${badge(p)}</div><div class="op-st">Aguardando a vez</div><div class="op-res"></div><div class="op-act"></div></div></div>`;
+  $('#opC').innerHTML = me ? cardHtml(me) : '';
+  $('#opL').innerHTML = rest.filter((p, k) => k % 2 === 0).map(cardHtml).join('');
+  $('#opR').innerHTML = rest.filter((p, k) => k % 2 === 1).map(cardHtml).join('');
+  big.innerHTML = ''; dice.classList.remove('roll'); dice.querySelectorAll('span').forEach((d, k) => pips(d, k ? 3 : 5));
   el.classList.add('on');
-  const card = p => grid.querySelector(`[data-i="${p.idx}"]`), act = p => card(p).querySelector('.op-act'), res = p => card(p).querySelector('.op-res');
+  const card = p => grid.querySelector(`[data-i="${p.idx}"]`), act = p => card(p).querySelector('.op-act'), res = p => card(p).querySelector('.op-res'), st = p => card(p).querySelector('.op-st');
   const say = t => { msg.innerHTML = t; };
+  // Espaço aperta o botão grande do meio
+  const onKey = e => { const b = big.querySelector('button'); if (e.code === 'Space' && b) { e.preventDefault(); b.click(); } };
+  document.addEventListener('keydown', onKey);
   // personagens com gestos próprios (o Foxlin) aparecem em 3D no pedestal: dançam a vitória enquanto
   // decidem quem começa, param quando ficam de fora e acenam se forem os escolhidos
   const stops = [], figs = {};
@@ -4706,28 +4754,31 @@ async function opening() {
   });
   const outFigs = () => Object.keys(figs).forEach(i => { if (!group.some(p => p.idx === +i)) stopEmote(figs[i]); });
   const names = list => list.map(p => `<b>${esc(p.name)}</b>`).join(', ').replace(/, ([^,]*)$/, ' e $1');
-  const buttons = (p, html) => new Promise(r => { const a = act(p); a.innerHTML = html; a.querySelectorAll('button').forEach(b => b.onclick = () => { a.innerHTML = ''; r(+b.dataset.k); }); });
+  const buttons = (p, html, box = act(p)) => new Promise(r => { box.innerHTML = html; box.querySelectorAll('button').forEach(b => b.onclick = () => { box.innerHTML = ''; r(+b.dataset.k); }); });
   try {
     if (group.length < 2) return group[0] ? group[0].idx : 0;
-    say('🎲 Cada pessoa rola os dados: quem tirar o número maior começa!');
+    say('Cada pessoa rola os dados: quem tirar o número maior começa!');
     await sleep(1200); chk();
     const score = {};
     for (const p of group) {
-      const c = card(p); c.classList.add('turn');
-      say(`🎲 Vez de <b>${esc(p.name)}</b> rolar os dados`);
+      const c = card(p), mine = isLocal(p) && !p.cpu; c.classList.add('turn');
+      st(p).textContent = mine ? 'Sua vez' : 'Na vez';
+      say(`Vez de ${esc(p.name)} rolar os dados`);
       if (p.cpu) await sleep(800);
       else {
         if (!isLocal(p)) act(p).innerHTML = '<div class="op-wait">⏳ Aguardando…</div>';
-        await decide(p, () => buttons(p, '<button data-k="1">🎲 Rolar os dados</button>'), () => 1);
+        await decide(p, () => buttons(p, '<button data-k="1">Rolar os dados</button>', big), () => 1);
         act(p).innerHTML = '';
       }
       chk();
-      const a = 1 + Math.floor(rng() * 6), b = 1 + Math.floor(rng() * 6), r = res(p);
-      r.innerHTML = '<span class="die roll">⚀</span><span class="die roll">⚀</span>';
-      const ds = r.querySelectorAll('.die'), tick = setInterval(() => { ds.forEach(d => { d.textContent = DIE_FACE[Math.floor(Math.random() * 6)]; }); sfx.tick(); }, 90);
+      const a = 1 + Math.floor(rng() * 6), b = 1 + Math.floor(rng() * 6), r = res(p), dd = dice.querySelectorAll('span');
+      r.innerHTML = '<span class="die roll">⚀</span><span class="die roll">⚀</span>'; dice.classList.add('roll');
+      const ds = r.querySelectorAll('.die'), tick = setInterval(() => { ds.forEach(d => { d.textContent = DIE_FACE[Math.floor(Math.random() * 6)]; }); dd.forEach(d => pips(d, 1 + Math.floor(Math.random() * 6))); sfx.tick(); }, 90);
       await sleep(1500); clearInterval(tick); chk();
+      dice.classList.remove('roll'); pips(dd[0], a); pips(dd[1], b);
       r.innerHTML = `<span class="die">${DIE_FACE[a - 1]}</span><span class="die">${DIE_FACE[b - 1]}</span> = ${a + b}`;
-      sfx.coin(); score[p.idx] = a + b; c.classList.remove('turn');
+      say(`${esc(p.name)} tirou ${a + b}`);
+      sfx.coin(); score[p.idx] = a + b; c.classList.remove('turn'); c.classList.add('done');
       await sleep(600); chk();
     }
     const best = Math.max(...group.map(p => score[p.idx]));
@@ -4735,7 +4786,7 @@ async function opening() {
     grid.querySelectorAll('.op-card').forEach(c => c.classList.toggle('lose', !group.some(p => p.idx === +c.dataset.i)));
     while (group.length > 1) {
       say(`🤝 Empate entre ${names(group)} com ${best}! Desempate no <b>pedra, papel e tesoura</b>`);
-      group.forEach(p => { res(p).innerHTML = '<span class="op-rps">❔</span>'; });
+      group.forEach(p => { card(p).classList.add('rps'); res(p).innerHTML = '<span class="op-rps">❔</span>'; });
       await sleep(1500); chk();
       say('✊ Escolham: pedra, papel ou tesoura?');
       // todos escolhem ao mesmo tempo e as escolhas só aparecem juntas
@@ -4769,7 +4820,7 @@ async function opening() {
     say(`🏆 <b>${esc(w.name)}</b> começa a partida!`); sfx.win();
     await sleep(2600); chk();
     return w.idx;
-  } finally { stops.forEach(s => s()); if (id === gid) el.classList.remove('on'); }
+  } finally { stops.forEach(s => s()); document.removeEventListener('keydown', onKey); big.innerHTML = ''; if (id === gid) el.classList.remove('on'); }
 }
 async function takeTurn() {
   if (busy || over) return;
