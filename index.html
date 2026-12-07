@@ -790,7 +790,8 @@ const PIECES = [
   { color: '#d62828', name: 'Noel', build: 'noel', sprite: { views: { frente: 'assets/noel-frente.webp', costas: 'assets/noel-costas.webp', 'lado-esq': 'assets/noel-lado-esq.webp', 'lado-dir': 'assets/noel-lado-dir.webp' }, face: [.5, .24, .44] } },
   // Foxlin, a raposa feiticeira de massinha: modelo 3D com esqueleto e 6 animações (andar, correr, acenar, comemorar, dançar e ficar triste)
   { color: '#ef6c00', name: 'Foxlin', build: 'foxlin', glb: 'assets/foxlin.glb', glbH: 1.8,
-    glbClips: { walk: /andar/i, wave: /aceno/i, cheer: /ganhar/i, sad: /perder/i, dance: /exibi/i, win: /vit/i } },   // 1.8: as orelhas contam na altura; assim fica do tamanho do Jack
+    glbClips: { walk: /andar/i, wave: /aceno/i, cheer: /ganhar/i, sad: /perder/i, dance: /exibi/i, win: /vit/i },
+    glbIdle: 'assets/foxlin-idle.json' },   // animação de espera (parado no tabuleiro), num arquivo pequeno à parte   // 1.8: as orelhas contam na altura; assim fica do tamanho do Jack
 ];
 
 const $ = s => document.querySelector(s);
@@ -2449,7 +2450,11 @@ function loadGlb(src) {
           }
         }
       }
-      c.ready = true; c.waiting.forEach(f => f()); c.waiting = [];
+      const done = () => { c.ready = true; c.waiting.forEach(f => f()); c.waiting = []; };
+      // animação de espera própria (só as trilhas, em JSON): parado, o personagem respira, olha e mexe a cauda
+      const idleSrc = (PIECES.find(p => p.glb === src) || {}).glbIdle;
+      if (idleSrc) fetch(idleSrc).then(r => r.json()).then(js => { c.idleAnim = THREE.AnimationClip.parse(js); }).catch(e => console.warn('Sem a animação de espera', e)).finally(done);
+      else done();
     }, undefined, e => console.warn('Não foi possível carregar o modelo 3D', src, e));
   }
   return glbCache[src];
@@ -2486,7 +2491,9 @@ function makeGlbChar(s) {
     }
     if (c.clips.walk) {
       const still = c.idleClip.clone(); still.name = 'parado';
-      u.idle = u.mixer.clipAction(still); u.idle.play(); u.idle.time = c.idleT; u.idle.timeScale = 0; u.idle.setEffectiveWeight(1);
+      if (c.idleAnim) { u.idle = u.mixer.clipAction(c.idleAnim); u.idle.play(); u.idle.time = Math.random() * c.idleAnim.duration; u.idleLive = true; }   // espera animada, cada um num ponto diferente
+      else { u.idle = u.mixer.clipAction(still); u.idle.play(); u.idle.time = c.idleT; u.idle.timeScale = 0; }
+      u.idle.setEffectiveWeight(1);
     }
     u.mixer.update(0);
     if (u.pending) { const p = u.pending; u.pending = null; charEmote(g, ...p); }
@@ -2535,7 +2542,7 @@ function tickGlb(ch, dt, t, k, moving, r = renderer) {
   }
   u.mixer.update(dt);
   const idle = Math.max(0, 1 - u.amp) * base;
-  u.body.scale.set(1, 1 + Math.sin(t * 2.2 + k * 1.7) * .012 * idle, 1);
+  if (!u.idleLive) u.body.scale.set(1, 1 + Math.sin(t * 2.2 + k * 1.7) * .012 * idle, 1);   // respiração de mentira só sem a espera animada
 }
 PIECES.forEach(p => { if (p.glb) loadGlb(p.glb); });   // já começa a baixar os modelos 3D
 // rosto e corpo inteiro no pedestal para os personagens 3D que não têm imagens próprias (como o Foxlin)
