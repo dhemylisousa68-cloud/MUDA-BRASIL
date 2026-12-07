@@ -2658,7 +2658,12 @@ function glbThumbs(pc) {
   cyl(.78, .84, .2, '#d9a520', 28, 0, .1, 0, ped); cyl(.84, .84, .04, '#f4cf55', 28, 0, .2, 0, ped); cyl(.7, .7, .05, '#2f8a3e', 28, 0, .23, 0, ped);
   ped.scale.setScalar(CHAR_S); g.position.y = .25 * CHAR_S; g.rotation.y = .28; ped.rotation.y = .28;
   r.setSize(340, 620); cam.aspect = 340 / 620; cam.fov = 26; cam.updateProjectionMatrix();
-  cam.position.set(0, 1.15, 0).addScaledVector(new THREE.Vector3(.05, .16, 1).normalize(), 7.6); cam.lookAt(0, 1.15, 0);   // longe o bastante para o pedestal caber inteiro e o personagem se mexer sem cortar
+  // longe o bastante para o pedestal caber inteiro e o personagem se mexer sem cortar; quem é mais largo
+  // (como a Lumiy, com as orelhas abertas) faz a câmera se afastar só o necessário para caber na largura da foto
+  g.updateMatrixWorld(true); const bx = new THREE.Box3(); g.traverse(o => { if (o.isSkinnedMesh) { o.computeBoundingBox(); bx.union(o.boundingBox.clone().applyMatrix4(o.matrixWorld)); } else if (o.isMesh && o.visible && o.parent !== g) bx.expandByObject(o); });
+  const halfW = Math.max(Math.abs(bx.min.x), Math.abs(bx.max.x)) * 1.04, tanH = Math.tan(THREE.MathUtils.degToRad(13)) * cam.aspect;
+  const dist = Math.max(7.6, halfW / tanH);
+  cam.position.set(0, 1.15, 0).addScaledVector(new THREE.Vector3(.05, .16, 1).normalize(), dist); cam.lookAt(0, 1.15, 0);
   r.render(sc, cam); fulls[k] = r.domElement.toDataURL('image/png');
   glbEnv.delete(r); r.dispose(); r.forceContextLoss();
   fillPicks(); if (players.length) renderPanel();
