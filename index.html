@@ -4027,7 +4027,7 @@ function log(msg) {
 let toastT;
 function toast(title, sub = '', pic = '📣') {
   const el = $('#toastPic');
-  if (String(pic).startsWith('data:')) { el.textContent = ''; el.style.backgroundImage = `url(${pic})`; }
+  if (/^(data:|assets\/)/.test(String(pic))) { el.textContent = ''; el.style.backgroundImage = `url(${pic})`; }
   else { el.textContent = pic; el.style.backgroundImage = ''; }
   $('#toastT').innerHTML = title; $('#toastS').innerHTML = sub;
   const t = $('#toast'); t.classList.add('show'); placeBanner();
@@ -4187,6 +4187,9 @@ function chooseProp(question, list, label, okText, skipText, who = players[turn]
 // ================== CATÁLOGO DE IMÓVEIS ==================
 // fotos 3D de cada estabelecimento e do rosto de cada personagem, geradas uma vez num renderizador separado
 const thumbs = {}, thumbsSq = {}, avatars = [], fulls = [];
+// foto pronta de um imóvel: vale em todos os painéis (loja, Meus imóveis, Todos os imóveis, cartão da casa, avisos)
+const THUMB_IMG = { "Salão de beleza": "assets/predios/beleza-natural.png" };
+SPACES.forEach((sp, i) => { if (THUMB_IMG[sp.n]) thumbs[i] = thumbsSq[i] = THUMB_IMG[sp.n]; });
 function fillPicks() { renderCharRow(); }
 // recorta a foto no que aparece de verdade (pixels não transparentes) e centraliza num quadrado com uma margem pequena
 function trimSq(src, pad = .04, out = 300) {
@@ -4217,7 +4220,7 @@ function makeThumbs() {
   // imóveis: o modelo inteiro, visto de frente e um pouco de cima
   r.setSize(400, 200); cam.aspect = 2; cam.updateProjectionMatrix();
   SPACES.forEach((sp, i) => {
-    if (sp.t !== 'prop' || !BIZ[sp.n]) return;
+    if (sp.t !== 'prop' || !BIZ[sp.n] || THUMB_IMG[sp.n]) return;
     const g = new THREE.Group(); BIZ[sp.n](g, []);
     const sph = new THREE.Box3().setFromObject(g).getBoundingSphere(new THREE.Sphere());
     thumbs[i] = shot(g, new THREE.Vector3(.55, .5, 1), sph.center, sph.radius / Math.sin(THREE.MathUtils.degToRad(15)) * .92);
@@ -4225,7 +4228,7 @@ function makeThumbs() {
   // a mesma foto em quadrado para os cartões da loja: o imóvel cabe inteiro (prédios altos também), sem corte
   r.setSize(480, 480); cam.aspect = 1; cam.updateProjectionMatrix();
   SPACES.forEach((sp, i) => {
-    if (sp.t !== 'prop' || !BIZ[sp.n]) return;
+    if (sp.t !== 'prop' || !BIZ[sp.n] || THUMB_IMG[sp.n]) return;
     const g = new THREE.Group(); BIZ[sp.n](g, []);
     // enquadra pelos cantos da caixa do modelo: chega perto até o imóvel ocupar ~90% da foto, sem cortar
     const box3 = new THREE.Box3().setFromObject(g), c = box3.getCenter(new THREE.Vector3()), dir = new THREE.Vector3(.55, .5, 1).normalize();
