@@ -2365,7 +2365,7 @@ const BIZ = {
 // Modelos 3D próprios: { 'Livraria': ['assets/predios/livraria', 0, 1, 2, 3] } usa livraria-0.glb … livraria-3.glb, só com os níveis que existirem
 // (sem o arquivo de um nível, usa o maior nível pronto abaixo dele; o prédio feito no código aparece até carregar)
 const MODELS3D = {
-  'Salão de beleza': ['assets/predios/beleza-natural', 0, 1, 2],
+  'Salão de beleza': ['assets/predios/beleza-natural', 0, 1, 2, 3],
 };
 const modelLvl = (lvs, want) => Math.max(...lvs.filter(x => x <= want), Math.min(...lvs));
 const bizGlb = {};
@@ -2424,10 +2424,12 @@ function evolveDeco(g, i, lvl, bb, s, top, color, tk) {
   return { y: by + .95, z: bz + .06 };
 }
 // encaixa o modelo 3D próprio no terreno (2,4 de largura, apoiado no chão)
-function fitGLB(src) {
+// largura de frente do prédio 3D por estrelas: cresce a cada nível e pode passar um pouco dos lados do terreno (a moldura mede 2,8)
+const GLB_W = [3.3, 3.6, 4.0, 4.4];
+function fitGLB(src, W = 2.8) {
   const m = src.clone(true);
   const bb = new THREE.Box3().setFromObject(m), sz = bb.getSize(new THREE.Vector3());
-  const k = 2.8 / Math.max(sz.x, sz.z, .001);   // ocupa o terreno inteiro (a moldura mede 2,8)
+  const k = W / Math.max(sz.x, .001);   // pela largura de frente (a moldura mede 2,8)
   m.scale.setScalar(k);
   m.position.set(-(bb.min.x + bb.max.x) / 2 * k, -bb.min.y * k, -(bb.min.z + bb.max.z) / 2 * k - .1);
   m.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
@@ -2459,7 +2461,7 @@ function makeBusiness(i, lvl, color) {
   // modelo 3D próprio do imóvel, se houver: troca o prédio feito no código assim que carregar
   const [base, ...lvs] = MODELS3D[SPACES[i].n] || [];
   if (base) loadGLB(`${base}-${modelLvl(lvs, lvl)}.glb`).then(src => {
-    const { m, h: gh } = fitGLB(src);
+    const { m, h: gh } = fitGLB(src, GLB_W[Math.min(lvl, 3)]);
     model.clear(); model.scale.setScalar(1); model.add(m);
     placeStars(gh);
   }).catch(e => console.warn('modelo 3D', base, lvl, e));
