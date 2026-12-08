@@ -4189,7 +4189,7 @@ function chooseProp(question, list, label, okText, skipText, who = players[turn]
 // fotos 3D de cada estabelecimento e do rosto de cada personagem, geradas uma vez num renderizador separado
 const thumbs = {}, thumbsSq = {}, avatars = [], fulls = [];
 // foto pronta de um imóvel: vale em todos os painéis (loja, Meus imóveis, Todos os imóveis, cartão da casa, avisos)
-const THUMB_IMG = { "Salão de beleza": "assets/predios/beleza-natural.png", "Havaianas": "assets/predios/havaianas.png?v=2" };
+const THUMB_IMG = { "Salão de beleza": "assets/predios/beleza-natural.png", "Havaianas": "assets/predios/havaianas.png?v=3" };
 SPACES.forEach((sp, i) => { if (THUMB_IMG[sp.n]) thumbs[i] = thumbsSq[i] = THUMB_IMG[sp.n]; });
 function fillPicks() { renderCharRow(); }
 // recorta a foto no que aparece de verdade (pixels não transparentes) e centraliza num quadrado com uma margem pequena
