@@ -1141,7 +1141,10 @@ window.__mbOK = true;
 
 // ================== REGRAS ==================
 const MAX_PLAYERS = 6;   // até 6 por partida (são 10 personagens para escolher)
-const START_MONEY = 5000, PASS_BONUS = 800, RECOVERY_MONEY = 800;
+const START_MONEY = 5000, PASS_BONUS = 800, PASS_BONUS_LATE = 1200, RECOVERY_MONEY = 800;
+// da 3ª passagem pela Largada em diante, a volta paga mais
+const LOTTO_MAX = 4000;   // prêmio máximo de uma Lotérica
+const passBonus = p => (p.laps || 0) >= 3 ? PASS_BONUS_LATE : PASS_BONUS;
 const STAR_BONUS = .5, STAR_COST = .4, MAX_STARS = 3;
 const STAR_MIN_PROPS = 4, STAR_MIN_CASH = 10000;   // comprar estrela: só com 4 imóveis e pelo menos R$ 10.000 na conta (por estrela)
 const CATS = [
@@ -1202,6 +1205,11 @@ const TRICK = {
   let a = 20261204; const r = () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
   for (let k = cores.length - 1; k > 0; k--) { const j = Math.floor(r() * (k + 1)); [cores[k], cores[j]] = [cores[j], cores[k]]; }
   let k = 0; SPACES.forEach(s => { if (s.t === 'trick') s.c = cores[k++]; });
+  // segunda Lotérica do outro lado do tabuleiro, no lugar da pegadinha azul mais perto do ponto oposto à primeira
+  const l1 = SPACES.findIndex(s => s.t === 'pot'), N = SPACES.length, opp = (l1 + Math.floor(N / 2)) % N;
+  const dist = i => Math.min(Math.abs(i - opp), N - Math.abs(i - opp));
+  const az = SPACES.map((s, i) => i).filter(i => SPACES[i].t === 'trick' && SPACES[i].c === 'azul').sort((a, b) => dist(a) - dist(b))[0];
+  if (az != null) SPACES[az] = { t: 'pot', n: 'Lotérica', ico: '🍀' };
 }
 // marca de cada imóvel (jogo interno): a famosa de referência; onde não há, a fictícia da tabela
 const BRANDS = {
@@ -1630,6 +1638,7 @@ const CARD_CATS = {
   estab: { label: 'Estabelecimentos', color: '#1e63c8' },
   risco: { label: 'Risco', color: '#e65100' },
   rara: { label: 'Rara', color: '#a07400' },
+  sorte: { label: 'Sorte', color: '#2e9d3a' },
 };
 function rr(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
 function goldGrad(g, x0, y0, x1, y1) {
@@ -2369,6 +2378,7 @@ const BIZ = {
 const MODELS3D = {
   'Salão de beleza': ['assets/predios/beleza-natural', 0, 1, 2, 3],
   'Havaianas': ['assets/predios/havaianas', 0, 1, 2, 3],
+  'Livraria': ['assets/predios/saraiva', 0, 1, 2, 3],
 };
 const modelLvl = (lvs, want) => Math.max(...lvs.filter(x => x <= want), Math.min(...lvs));
 const bizGlb = {};
@@ -2439,6 +2449,15 @@ function evolveDeco(g0, i, lvl, bb, s, top, color, tk0, foot = null) {
 // encaixa o modelo 3D próprio no terreno (2,4 de largura, apoiado no chão)
 // largura de frente do prédio 3D por estrelas: cresce a cada nível e pode passar um pouco dos lados do terreno (a moldura mede 2,8)
 const GLB_W = [3.3, 3.6, 4.0, 4.4];
+// todos os prédios 3D do mesmo nível ficam do mesmo porte do Salão de beleza (referência) nesse nível:
+// o tamanho total (largura × fundo × altura) é igualado ao do salão, cada um com as suas proporções
+const GLB_REF = 'assets/predios/beleza-natural', GLB_REF_LVS = [0, 1, 2, 3];
+const glbSz = src => src.userData.sz || (src.userData.sz = new THREE.Box3().setFromObject(src).getSize(new THREE.Vector3()));
+const vol3 = s => Math.cbrt(Math.max(s.x * s.y * s.z, 1e-6));
+function glbWidth(src, ref, lvl) {
+  const W = GLB_W[Math.min(lvl, 3)], rs = glbSz(ref), ms = glbSz(src);
+  return vol3(rs) * W / Math.max(rs.x, .001) / vol3(ms) * ms.x;
+}
 function fitGLB(src, W = 2.8) {
   const m = src.clone(true);
   const bb = new THREE.Box3().setFromObject(m), sz = bb.getSize(new THREE.Vector3());
@@ -2473,8 +2492,8 @@ function makeBusiness(i, lvl, color) {
   placeStars(h * s);
   // modelo 3D próprio do imóvel, se houver: troca o prédio feito no código assim que carregar
   const [base, ...lvs] = MODELS3D[SPACES[i].n] || [];
-  if (base) loadGLB(`${base}-${modelLvl(lvs, lvl)}.glb`).then(src => {
-    const { m, h: gh, foot } = fitGLB(src, GLB_W[Math.min(lvl, 3)]);
+  if (base) Promise.all([loadGLB(`${base}-${modelLvl(lvs, lvl)}.glb`), loadGLB(`${GLB_REF}-${modelLvl(GLB_REF_LVS, lvl)}.glb`)]).then(([src, ref]) => {
+    const { m, h: gh, foot } = fitGLB(src, glbWidth(src, ref, lvl));
     // empurra o prédio para trás até a frente só encostar na casa do tabuleiro
     const over = foot.cz + foot.hd - (LOT - D / 2);
     if (over > 0) { m.position.z -= over; foot.cz -= over; }
@@ -3876,9 +3895,9 @@ function tileInfo(i) {
     s += st.owner != null ? `\nDono: ${players[st.owner].name} · ${starsTxt(st.stars)}` : '\nÀ venda';
     if (st.mort) s += `\n🏦 Hipotecado: não cobra aluguel (recupera por ${fmt(redeemCost(i))})`;
   } else s += {
-    start: `\nGanhe ${fmt(PASS_BONUS)} a cada volta`, card: sp.n === 'Correios' ? '\nChegou correspondência: tire uma carta Muda Brasil' : '\nTire uma carta Muda Brasil', tax: `\nPague ${fmt(sp.amt || 0)} ao Fundo Brasil`,
+    start: `\nGanhe ${fmt(PASS_BONUS)} a cada volta (da 3ª volta em diante, ${fmt(PASS_BONUS_LATE)})`, card: sp.n === 'Correios' ? '\nChegou correspondência: tire uma carta Muda Brasil' : '\nTire uma carta Muda Brasil', tax: `\nPague ${fmt(sp.amt || 0)} ao Fundo Brasil`,
     toll: `\nPague ${fmt(sp.amt || 0)} ao Fundo Brasil`, fair: `\nReceba ${fmt(sp.amt || 0)}`,
-    jam: '\nPerde a próxima rodada', pot: `\nLeve o Fundo Brasil: ${fmt(pot)}`, rest: '\nDescanso: nada acontece', jail: `\nSó visitando. Quem é preso fica ${JAIL_TURNS} rodadas ou paga ${fmt(JAIL_BAIL)} de fiança`, gojail: '\nVai direto para a Cadeia', trip: `\nAvance ${sp.amt} casas`, trick: sp.c ? `\n${TRICK[sp.c].ico} Casa ${sp.c}: ${TRICK[sp.c].nome}` : '',
+    jam: '\nPerde a próxima rodada', pot: `\nLeve o Fundo Brasil (${fmt(pot)}): até o triplo do seu saldo, no máximo ${fmt(LOTTO_MAX)}`, rest: '\nDescanso: nada acontece', jail: `\nSó visitando. Quem é preso fica ${JAIL_TURNS} rodadas ou paga ${fmt(JAIL_BAIL)} de fiança`, gojail: '\nVai direto para a Cadeia', trip: `\nAvance ${sp.amt} casas`, trick: sp.c ? `\n${TRICK[sp.c].ico} Casa ${sp.c}: ${TRICK[sp.c].nome}` : '',
   }[sp.t];
   return s;
 }
@@ -4063,21 +4082,21 @@ function floatText(p, text, color) {
   $('#stageWrap').appendChild(d); setTimeout(() => d.remove(), 1600);
 }
 // ================== 🎁 CAIXINHA SURPRESA (a cada 5 rodadas) ==================
-// No começo das rodadas 5, 10, 15… cada jogador recebe uma caixinha. Na sua vez, toca para abrir: pode vir coisa boa ou ruim.
+// No começo das rodadas 3, 6, 9… quem tirou dados iguais nas últimas 3 rodadas recebe uma caixinha. Na sua vez, toca para abrir: pode vir coisa boa ou ruim.
 // amt: valor grande no resultado · sub: explicação embaixo · btn: botão para continuar · img: ilustração (assets/caixinha/*.jpg)
-const BOX_EVERY = 5;
+const BOX_EVERY = 3;   // a cada 3 rodadas, só para quem tirou dados iguais nesse meio-tempo
 const BOX = [
-  { good: true, ico: '💰', t: 'Dinheiro achado!', amt: '+ R$ 500', sub: 'Receba do banco', btn: 'Receber e continuar', img: 'dinheiro', run: p => gain(p, 500, 'caixinha surpresa') },
-  { good: true, ico: '💎', t: 'Prêmio da caixinha!', amt: '+ R$ 1.000', sub: 'Receba do banco', btn: 'Receber e continuar', img: 'premio', run: p => gain(p, 1000, 'caixinha surpresa') },
-  { good: true, ico: '🎁', t: 'Presente dos amigos', amt: '+ R$ 150', sub: 'De cada adversário', btn: 'Receber e continuar', img: 'presente', run: async p => { for (const q of players.filter(q => q !== p && !q.out)) await pay(q, 150, p, 'presente da caixinha'); } },
-  { good: true, ico: '⭐', t: 'Estrela de presente!', amt: '+1 ⭐', sub: 'Um imóvel seu ganha 1 estrela (sem imóvel para subir: R$ 600)', btn: 'Continuar', run: p => boxStar(p, 1, () => gain(p, 600, 'caixinha surpresa')) },
+  { good: true, ico: '💰', t: 'Dinheiro achado!', amt: '+ R$ 300', sub: 'Receba do banco', btn: 'Receber e continuar', img: 'dinheiro', run: p => gain(p, 300, 'caixinha surpresa') },
+  { good: true, ico: '💎', t: 'Prêmio da caixinha!', amt: '+ R$ 600', sub: 'Receba do banco', btn: 'Receber e continuar', img: 'premio', run: p => gain(p, 600, 'caixinha surpresa') },
+  { good: true, ico: '🎁', t: 'Presente dos amigos', amt: '+ R$ 100', sub: 'De cada adversário', btn: 'Receber e continuar', img: 'presente', run: async p => { for (const q of players.filter(q => q !== p && !q.out)) await pay(q, 100, p, 'presente da caixinha'); } },
+  { good: true, ico: '⭐', t: 'Estrela de presente!', amt: '+1 ⭐', sub: 'Um imóvel seu ganha 1 estrela (sem imóvel para subir: R$ 400)', btn: 'Continuar', run: p => boxStar(p, 1, () => gain(p, 400, 'caixinha surpresa')) },
   { good: true, ico: '🚀', t: 'Atalho secreto', amt: '+3 casas', sub: 'Avance 3 casas no tabuleiro', btn: 'Avançar', run: async p => { await moveSteps(p, 3); await resolve(p, 3); } },
-  { good: true, ico: '🍀', t: 'Dia de sorte', amt: '+ R$ 300', sub: 'Receba do banco', btn: 'Receber e continuar', run: p => gain(p, 300, 'caixinha surpresa') },
+  { good: true, ico: '🍀', t: 'Dia de sorte', amt: '+ R$ 200', sub: 'Receba do banco', btn: 'Receber e continuar', run: p => gain(p, 200, 'caixinha surpresa') },
   { good: false, ico: '🕳️', t: 'Caixinha vazia', amt: '', sub: 'Não veio nada… fica para a próxima', btn: 'Continuar', run: () => { } },
-  { good: false, ico: '💸', t: 'Multa surpresa', amt: '- R$ 400', sub: 'Pague ao Fundo Brasil', btn: 'Pagar e continuar', img: 'conta', run: p => pay(p, 400, 'pot', 'multa da caixinha') },
-  { good: false, ico: '🧾', t: 'Conta atrasada', amt: '- R$ 700', sub: 'Pague ao Fundo Brasil', btn: 'Pagar e continuar', img: 'conta', run: p => pay(p, 700, 'pot', 'conta da caixinha') },
-  { good: false, ico: '🎉', t: 'Você paga a festa', amt: '- R$ 150', sub: 'Para cada adversário', btn: 'Pagar e continuar', img: 'conta', run: async p => { for (const q of players.filter(q => q !== p && !q.out)) { if (p.out) break; await pay(p, 150, q, 'festa da caixinha'); } } },
-  { good: false, ico: '🌧️', t: 'Goteira na loja', amt: '-1 ⭐', sub: 'Um imóvel seu perde 1 estrela (sem estrelas: pague R$ 300)', btn: 'Continuar', run: p => boxStar(p, -1, () => pay(p, 300, 'pot', 'goteira da caixinha')) },
+  { good: false, ico: '💸', t: 'Multa surpresa', amt: '- R$ 250', sub: 'Pague ao Fundo Brasil', btn: 'Pagar e continuar', img: 'conta', run: p => pay(p, 250, 'pot', 'multa da caixinha') },
+  { good: false, ico: '🧾', t: 'Conta atrasada', amt: '- R$ 400', sub: 'Pague ao Fundo Brasil', btn: 'Pagar e continuar', img: 'conta', run: p => pay(p, 400, 'pot', 'conta da caixinha') },
+  { good: false, ico: '🎉', t: 'Você paga a festa', amt: '- R$ 100', sub: 'Para cada adversário', btn: 'Pagar e continuar', img: 'conta', run: async p => { for (const q of players.filter(q => q !== p && !q.out)) { if (p.out) break; await pay(p, 100, q, 'festa da caixinha'); } } },
+  { good: false, ico: '🌧️', t: 'Goteira na loja', amt: '-1 ⭐', sub: 'Um imóvel seu perde 1 estrela (sem estrelas: pague R$ 200)', btn: 'Continuar', run: p => boxStar(p, -1, () => pay(p, 200, 'pot', 'goteira da caixinha')) },
 ];
 // as ilustrações já ficam baixadas antes de a caixinha aparecer
 ['fechada', ...new Set(BOX.map(o => o.img).filter(Boolean))].forEach(n => { new Image().src = `assets/caixinha/${n}.jpg`; });
@@ -4091,9 +4110,11 @@ async function boxStar(p, dir, none) {
   renderPanel();
 }
 function boxStart() {
-  players.forEach(q => { if (!q.out) q.box = true; });
+  const lucky = players.filter(q => !q.out && q.dbl); players.forEach(q => { q.dbl = false; });
+  if (!lucky.length) return;
+  lucky.forEach(q => { q.box = true; });
   banner('🎁 Rodada da caixinha surpresa!', '#c2185b');
-  log('🎁 Rodada da caixinha surpresa: cada jogador abre a sua na própria vez');
+  log(`🎁 Rodada da caixinha surpresa: quem tirou dados iguais nas últimas ${BOX_EVERY} rodadas (${lucky.map(q => esc(q.name)).join(', ')}) abre a sua na própria vez`);
 }
 async function mysteryBox(p) {
   const el = $('#boxFx'), mine = isLocal(p);
@@ -4189,7 +4210,7 @@ function chooseProp(question, list, label, okText, skipText, who = players[turn]
 // fotos 3D de cada estabelecimento e do rosto de cada personagem, geradas uma vez num renderizador separado
 const thumbs = {}, thumbsSq = {}, avatars = [], fulls = [];
 // foto pronta de um imóvel: vale em todos os painéis (loja, Meus imóveis, Todos os imóveis, cartão da casa, avisos)
-const THUMB_IMG = { "Salão de beleza": "assets/predios/beleza-natural.png", "Havaianas": "assets/predios/havaianas.png?v=3" };
+const THUMB_IMG = { "Salão de beleza": "assets/predios/beleza-natural.png", "Havaianas": "assets/predios/havaianas.png?v=3", "Livraria": "assets/predios/saraiva.png" };
 SPACES.forEach((sp, i) => { if (THUMB_IMG[sp.n]) thumbs[i] = thumbsSq[i] = THUMB_IMG[sp.n]; });
 function fillPicks() { renderCharRow(); }
 // recorta a foto no que aparece de verdade (pixels não transparentes) e centraliza num quadrado com uma margem pequena
@@ -4830,7 +4851,7 @@ async function step(p, dir, ms) {
 async function passStart(p) {
   p.laps = (p.laps || 0) + 1;
   p.passedStart = true;   // comemora quando parar de andar (andando, o gesto seria cortado)
-  gain(p, PASS_BONUS, 'passou pela Largada');
+  gain(p, passBonus(p), 'passou pela Largada');
   if (p.bico > 0) { const v = p.bico; p.bico = 0; await sleep(400); gain(p, v, 'bico de fim de semana'); }
   if (p.carDebt > 0) {
     p.carDebt--;
@@ -4857,6 +4878,26 @@ async function goJam(p) {
   await walkTo(p, slotFor(p), 1400, 7, 2);
   settleOthers(p);
   log(`🚔 ${esc(p.name)} foi para a Cadeia: fica ${JAIL_TURNS} rodadas sem jogar ou paga ${fmt(JAIL_BAIL)} de fiança`);
+  await jailBars(p);   // a vez só passa depois da cena das grades
+}
+// cena da prisão: uma cela de grades cai do céu em volta do personagem, ele fica triste e depois a cela sobe e some
+const barMat = new THREE.MeshStandardMaterial({ color: '#5b6470', metalness: .75, roughness: .35 });
+async function jailBars(p) {
+  if (!p.ch || p.out) return;
+  const g = new THREE.Group(), R = .62, H = 2.3;
+  for (let k = 0; k < 10; k++) { const a = k / 10 * Math.PI * 2; cyl(.035, .035, H, barMat, 8, Math.cos(a) * R, H / 2, Math.sin(a) * R, g); }
+  [.04, H].forEach(y => { const ring = new THREE.Mesh(new THREE.TorusGeometry(R, .05, 6, 28), barMat); ring.rotation.x = Math.PI / 2; ring.position.y = y; g.add(ring); });
+  const lid = new THREE.Mesh(new THREE.CircleGeometry(R + .04, 28), barMat); lid.rotation.x = -Math.PI / 2; lid.position.y = H; g.add(lid);
+  g.traverse(o => { if (o.isMesh) o.castShadow = true; });
+  const base = p.ch.position.clone(); g.position.set(base.x, base.y + 6, base.z); scene.add(g);
+  focusOn(base, 3600); sfx.siren();
+  await tween(550, e => { g.position.y = base.y + 6 * (1 - e); }, e => e * e);
+  sfx.pay(); g.scale.set(1.08, .92, 1.08); await tween(220, e => { const s = 1 + .08 * (1 - e); g.scale.set(s, 2 - s, s); });
+  if (p.ch) charEmote(p.ch, 'sad');
+  banner(`🔒 ${p.name} está atrás das grades!`, '#37474f');
+  await sleep(1900);
+  await tween(450, e => { g.position.y = base.y + 6 * e; });
+  scene.remove(g); g.traverse(o => { if (o.isMesh && o.geometry) o.geometry.dispose(); });
 }
 
 // ================== CARTAS MUDA BRASIL: baralho de 100 cartas (20 clássicas, 20 de caos, 20 de estabelecimentos, 20 de risco e 20 raras), cada uma com a arte em assets/cartas/NNN.webp ==================
@@ -4939,6 +4980,16 @@ async function riskRoll(p, label) {
     if (again) { useHeld(p, 'planob'); sfx.card(); log(`💡 ${esc(p.name)} usou o <b>Plano B</b>`); v = await rollOne(p, label + ' (Plano B)'); }
   }
   return v;
+}
+// duelo de dados nas brigas entre jogadores: cada um rola um dado no tabuleiro, quem tirar mais vence (empate rola de novo)
+async function diceDuel(a, b, label) {
+  banner(`🎲 Duelo de dados: ${a.name} × ${b.name}`, '#2f80d8'); await sleep(900);
+  for (;;) {
+    const roll = async q => { await ask(`🎲 <b>${esc(q.name)}</b>, role o dado do duelo (${label})`, ['🎲 Rolar o dado'], false, q); return rollOne(q, `${q.name} no duelo`); };
+    const va = await roll(a), vb = await roll(b);
+    if (va !== vb) { const w = va > vb ? a : b; banner(`🏆 ${w.name} venceu o duelo (${Math.max(va, vb)} × ${Math.min(va, vb)})`, '#1b8a3a'); await sleep(1100); return w; }
+    banner(`🤝 Empate em ${va}! Rolem de novo`, '#ef6c00'); await sleep(1000);
+  }
 }
 // "você pode pagar…": pergunta e já paga ao Fundo Brasil
 async function optIn(p, cost, q, yes, why) {
@@ -5458,6 +5509,45 @@ const CARDS = [
     gain(p, 1000, 'final feliz, por enquanto');
     opponents(p).forEach(o => gain(o, 200, `final feliz de ${p.name}`));
   }, { img: '100' }),
+  // ---------- 20 cartas de sorte: pequenas recompensas pagas pelo banco (ninguém perde dinheiro), para equilibrar a economia ----------
+  ...[['🤑 Pix da vó', 'Sua avó mandou um dinheiro escondido.', 150],
+    ['🧾 CPF na nota', 'Você finalmente ganhou no programa de notas fiscais.', 200],
+    ['👖 Dinheiro na calça', 'Encontrou dinheiro no bolso de uma calça antiga.', 100],
+    ['📄 O boleto estava pago!', 'Você recebeu o reembolso de uma cobrança duplicada.', 250],
+    ['📱 Virou blogueirinho', 'Um vídeo seu viralizou nas redes sociais.', 300],
+    ['📦 Desapegou na internet', 'Vendeu um objeto que estava juntando poeira.', 200],
+    ['🍖 Churrasco cancelado', 'A festa foi cancelada e devolveram sua contribuição.', 150],
+    ['🤝 O caloteiro pagou', 'Aquele amigo que devia dinheiro finalmente pagou.', 250],
+    ['⚖️ Processou e ganhou', 'Uma empresa fez uma cobrança indevida e precisou indenizar você.', 350],
+    ['🎄 Caiu o décimo terceiro', 'Uma pequena parcela do seu décimo terceiro chegou.', 400],
+    ['🎁 O presente repetido', 'Trocou um presente de aniversário por dinheiro.', 150],
+    ['😂 Seu meme virou figurinha', 'Você recebeu dinheiro pelo sucesso do seu meme.', 200],
+    ['📺 Garoto-propaganda', 'Foi contratado para participar de uma propaganda duvidosa.', 300],
+    ['🏺 Achou uma relíquia', 'Um objeto antigo da sua casa acabou valendo dinheiro.', 250],
+    ['💼 O patrão acordou generoso', 'Recebeu uma bonificação inesperada.', 350],
+  ].map(([t, d, v]) => K('sorte', t, `${d} Receba ${fmt(v)} do banco.`, p => gain(p, v, cardTitle(t).toLowerCase()))),
+  K('sorte', '🎟️ Raspadinha da sorte', 'Lance dois dados. Receba R$ 25 do banco por ponto (até R$ 300).', async p => {
+    const a = await rollOne(p, 'raspadinha'), b = await rollOne(p, 'raspadinha');
+    gain(p, (a + b) * 25, 'raspadinha da sorte');
+  }),
+  K('sorte', '🎩 O tio rico chegou', 'Sorteie um jogador entre os que têm menos de R$ 2.000. Ele recebe R$ 400 do banco. Se ninguém tiver, tire outra carta.', async (p, dice, depth) => {
+    const l = alive().filter(q => q.money < 2000);
+    if (!l.length) { log('🎩 Ninguém tem menos de R$ 2.000: tira outra carta'); if ((depth || 0) < 3) await playCard(p, drawFromDeck(), dice, { depth: (depth || 0) + 1 }); return; }
+    const q = l[Math.floor(rng() * l.length)];
+    banner(`🎩 O tio rico escolheu ${q.name}!`, '#a07400'); await sleep(900);
+    gain(q, 400, 'o tio rico chegou');
+  }),
+  K('sorte', '💃 Dança dos milionários', 'Todos lançam um dado. Quem tirar o maior número recebe R$ 300 do banco. Empatados lançam de novo.', async p => {
+    let l = alive();
+    while (l.length > 1) {
+      const vals = []; for (const q of l) vals.push(await rollOne(q, `${q.name} na dança`));
+      const top = Math.max(...vals); l = l.filter((q, k) => vals[k] === top);
+      if (l.length > 1) { banner(`🤝 Empate em ${top}! ${l.map(q => q.name).join(' e ')} lançam de novo`, '#ef6c00'); await sleep(1000); }
+    }
+    if (l[0]) { banner(`💃 ${l[0].name} venceu a dança!`, '#1b8a3a'); await sleep(800); gain(l[0], 300, 'dança dos milionários'); }
+  }),
+  K('sorte', '🛟 Auxílio sobrevivência', 'Se tiver menos de R$ 1.000 em dinheiro, receba R$ 400 do banco. Caso contrário, receba R$ 100.', p => gain(p, p.money < 1000 ? 400 : 100, 'auxílio sobrevivência')),
+  K('sorte', '🐔 A galinha dos ovos de ouro', 'Lance um dado. Receba R$ 50 do banco por ponto (até R$ 300).', async p => { const v = await rollOne(p, 'galinha dos ovos de ouro'); gain(p, v * 50, 'galinha dos ovos de ouro'); }),
 ];
 const isNeg = (c, p) => typeof c.neg === 'function' ? c.neg(p) : !!c.neg;
 
@@ -5701,7 +5791,13 @@ async function resolve(p, dice) {
   } else if (sp.t === 'card') {
     await drawCard(p, dice);
   } else if (sp.t === 'pot') {
-    if (pot > 0) { banner(`💰 ${fmt(pot)} no Fundo Brasil!`, 'var(--money)'); const v = pot; pot = 0; gain(p, v, 'prêmio do Fundo Brasil'); await celebrate(p, 1); }
+    // prêmio limitado: no máximo o triplo do que a pessoa já tem em conta, e nunca mais que R$ 4.000; o resto fica no Fundo
+    const v = Math.max(0, Math.min(pot, 3 * Math.max(0, p.money), LOTTO_MAX));
+    if (v > 0) {
+      banner(`💰 ${fmt(v)} do Fundo Brasil!`, 'var(--money)'); pot -= v; gain(p, v, 'prêmio do Fundo Brasil');
+      if (pot > 0) log(`🍀 Ficaram ${fmt(pot)} no Fundo Brasil (o prêmio é até o triplo do saldo, no máximo ${fmt(LOTTO_MAX)})`);
+      await celebrate(p, 1);
+    } else if (pot > 0) log(`🍀 ${esc(p.name)} passou na ${sp.n}, mas sem saldo não leva prêmio (até o triplo do que tem em conta)`);
     else log(`🍀 ${esc(p.name)} passou na ${sp.n}, mas o Fundo Brasil estava vazio`);
   } else if (sp.t === 'jam') {
     p.skip = 1; log(`🎒 ${esc(p.name)} foi para a ${sp.n} (perde a próxima rodada)`);
@@ -5868,7 +5964,7 @@ const pickOne = list => list[Math.floor(rng() * list.length)];
 // Fica disponível depois de 3 voltas completas (do jogador mais adiantado); a primeira casa verde em que alguém cair
 // chama o ladrão. Depois ele some por mais 3 ou 4 voltas. A sirene pisca, o ladrão algemado entra no canto da tela,
 // o caça-níquel sorteia quem será roubado e 3 dados definem o valor: cada ponto vale R$ 50.
-const THIEF_PIP = 50;
+const THIEF_PIP = 30;
 let thiefAt = 3;
 const nextThief = from => from + 3 + Math.floor(rng() * 2);
 async function thiefEvent() {
@@ -5901,8 +5997,8 @@ async function thiefEvent() {
 
 // ================== 🟠 PENSÃO SURPRESA (casa laranja) ==================
 // A partir da 2ª volta. A mãe chega com os dois filhos e pergunta "Quem é o pai?": o caça-níquel sorteia um jogador,
-// que paga R$ 300 em cada uma das próximas 3 passagens pela Largada. Depois ela só volta 3 a 5 voltas mais tarde.
-const PENSION_VAL = 300, PENSION_TIMES = 3;
+// que paga PENSION_VAL em cada uma das próximas 3 passagens pela Largada. Depois ela só volta 3 a 5 voltas mais tarde.
+const PENSION_VAL = 180, PENSION_TIMES = 3;
 let pensionAt = 2;
 const nextPension = from => from + 3 + Math.floor(rng() * 3);
 const momFx = $('#momFx'), momBubble = $('#momBubble');
@@ -5941,8 +6037,8 @@ async function momCharge(p) {
 
 // ================== 🔵 PROCESSO JUDICIAL (casa azul) ==================
 // O juiz bate o martelo e sorteia um autor e um réu. Um dado decide: 1 a 3 ganha o autor, 4 a 6 ganha o réu.
-// O perdedor paga R$ 600 ao vencedor.
-const LAWSUIT_VAL = 600;
+// O perdedor paga LAWSUIT_VAL ao vencedor.
+const LAWSUIT_VAL = 350;
 async function judgeEvent() {
   const list = alive();
   if (list.length < 2) return;
@@ -5972,9 +6068,9 @@ const FORTUNES = [
   { good: true,  t: 'Vejo dinheiro chegando de um cliente misterioso!', v: 600 },
   { good: true,  t: 'Os astros abençoam os seus negócios!', v: 400 },
   { good: true,  t: 'Tem um bilhete premiado esquecido no seu bolso!', v: 800 },
-  { good: false, t: 'Vejo uma conta atrasada batendo na sua porta…', v: 300 },
-  { good: false, t: 'Mau-olhado nos negócios!', v: 500 },
-  { good: false, t: 'Cuidado: o seu carro vai quebrar…', v: 400 },
+  { good: false, t: 'Vejo uma conta atrasada batendo na sua porta…', v: 180 },
+  { good: false, t: 'Mau-olhado nos negócios!', v: 300 },
+  { good: false, t: 'Cuidado: o seu carro vai quebrar…', v: 250 },
 ];
 async function psychicEvent(p) {
   const f = pickOne(FORTUNES);
@@ -5993,7 +6089,7 @@ async function psychicEvent(p) {
 
 // ================== 🩷 CARNAVAL FORA DE ÉPOCA (casa rosa) ==================
 // Confete, música e gente dançando: o jogador mais rico banca a festa, pagando R$ 150 a cada adversário.
-const CARNIVAL_VAL = 150;
+const CARNIVAL_VAL = 100;
 async function carnivalEvent() {
   if (alive().length < 2) return;
   const rich = richest(), others = opponents(rich);
@@ -6072,15 +6168,15 @@ async function inheritEvent() {
 const otherOf = p => pickOne(opponents(p));
 const COMMON = {
   verde: [
-    p => ({ t: 'Golpe do Pix', ico: '📲', txt: `Caiu no golpe do Pix: perdeu ${fmt(250)}`, run: () => pay(p, 250, null, 'golpe do Pix') }),
-    p => ({ t: 'Carteira roubada', ico: '👛', txt: `Levaram a sua carteira no ônibus: ${fmt(150)}`, run: () => pay(p, 150, null, 'carteira roubada') }),
-    p => { const v = Math.min(500, Math.max(100, Math.round(p.money * .05 / 10) * 10)); return { t: 'Cofrinho fugitivo', ico: '🐷', txt: `O cofrinho fugiu com 5% do seu dinheiro: ${fmt(v)}`, run: () => pay(p, v, null, 'cofrinho fugitivo') }; },
+    p => ({ t: 'Golpe do Pix', ico: '📲', txt: `Caiu no golpe do Pix: perdeu ${fmt(150)}`, run: () => pay(p, 150, null, 'golpe do Pix') }),
+    p => ({ t: 'Carteira roubada', ico: '👛', txt: `Levaram a sua carteira no ônibus: ${fmt(100)}`, run: () => pay(p, 100, null, 'carteira roubada') }),
+    p => { const v = Math.min(300, Math.max(60, Math.round(p.money * .03 / 10) * 10)); return { t: 'Cofrinho fugitivo', ico: '🐷', txt: `O cofrinho fugiu com 3% do seu dinheiro: ${fmt(v)}`, run: () => pay(p, v, null, 'cofrinho fugitivo') }; },
   ],
   laranja: [
-    p => ({ t: 'Divórcio', ico: '💔', txt: `O divórcio saiu caro: pague ${fmt(400)}`, run: () => pay(p, 400, null, 'divórcio') }),
-    p => ({ t: 'Casamento', ico: '💍', txt: `Você casou! A festa custou ${fmt(300)}`, run: () => pay(p, 300, null, 'festa de casamento') }),
-    p => ({ t: 'A sogra chegou', ico: '👵', txt: `A sogra veio passar o mês: ${fmt(200)} de despesas`, run: () => pay(p, 200, null, 'visita da sogra') }),
-    p => { const q = otherOf(p); return { t: 'Ex cobrando dívida', ico: '📞', txt: `Seu ex lembrou da dívida: pague ${fmt(250)} a ${esc(q.name)}`, run: () => pay(p, 250, q, 'dívida com o ex') }; },
+    p => ({ t: 'Divórcio', ico: '💔', txt: `O divórcio saiu caro: pague ${fmt(250)}`, run: () => pay(p, 250, null, 'divórcio') }),
+    p => ({ t: 'Casamento', ico: '💍', txt: `Você casou! A festa custou ${fmt(180)}`, run: () => pay(p, 180, null, 'festa de casamento') }),
+    p => ({ t: 'A sogra chegou', ico: '👵', txt: `A sogra veio passar o mês: ${fmt(120)} de despesas`, run: () => pay(p, 120, null, 'visita da sogra') }),
+    p => { const q = otherOf(p); return { t: 'Ex cobrando dívida', ico: '📞', txt: `Seu ex lembrou da dívida: pague ${fmt(150)} a ${esc(q.name)}`, run: () => pay(p, 150, q, 'dívida com o ex') }; },
   ],
   amarelo: [
     p => ({ t: 'Dinheiro encontrado', ico: '💵', txt: `Achou dinheiro no casaco velho: + ${fmt(200)}`, run: () => gain(p, 200, 'dinheiro encontrado') }),
@@ -6088,30 +6184,30 @@ const COMMON = {
     p => ({ t: 'Bônus de vendas', ico: '📈', txt: `Mês de vendas recorde: + ${fmt(300)}`, run: () => gain(p, 300, 'bônus de vendas') }),
   ],
   vermelho: [
-    p => ({ t: 'Impostos atrasados', ico: '🧾', txt: `Pague ${fmt(300)} de impostos ao Fundo Brasil`, run: () => pay(p, 300, 'pot', 'impostos atrasados') }),
-    p => ({ t: 'Multa de trânsito', ico: '🚦', txt: `Passou no sinal vermelho: ${fmt(200)} ao Fundo Brasil`, run: () => pay(p, 200, 'pot', 'multa de trânsito') }),
-    p => { const v = Math.max(150, owned(p).length * 100); return { t: 'Fiscalização', ico: '🔎', txt: `A fiscalização visitou seus imóveis: ${fmt(v)} ao Fundo Brasil (${fmt(100)} por imóvel)`, run: () => pay(p, v, 'pot', 'fiscalização') }; },
-    p => ({ t: 'Acidente de carro', ico: '🚗', txt: `Bateu o carro: o conserto custa ${fmt(350)}`, run: () => pay(p, 350, null, 'acidente de carro') }),
+    p => ({ t: 'Impostos atrasados', ico: '🧾', txt: `Pague ${fmt(180)} de impostos ao Fundo Brasil`, run: () => pay(p, 180, 'pot', 'impostos atrasados') }),
+    p => ({ t: 'Multa de trânsito', ico: '🚦', txt: `Passou no sinal vermelho: ${fmt(120)} ao Fundo Brasil`, run: () => pay(p, 120, 'pot', 'multa de trânsito') }),
+    p => { const v = Math.max(100, owned(p).length * 60); return { t: 'Fiscalização', ico: '🔎', txt: `A fiscalização visitou seus imóveis: ${fmt(v)} ao Fundo Brasil (${fmt(60)} por imóvel)`, run: () => pay(p, v, 'pot', 'fiscalização') }; },
+    p => ({ t: 'Acidente de carro', ico: '🚗', txt: `Bateu o carro: o conserto custa ${fmt(200)}`, run: () => pay(p, 200, null, 'acidente de carro') }),
   ],
   roxo: [
-    p => { const ok = rng() < .5; return { t: 'Mala misteriosa', ico: '🧳', txt: ok ? `Abriu a mala: tinha ${fmt(500)}!` : `Abriu a mala: era uma conta de ${fmt(300)}…`, run: () => ok ? gain(p, 500, 'mala misteriosa') : pay(p, 300, null, 'mala misteriosa') }; },
+    p => { const ok = rng() < .5; return { t: 'Mala misteriosa', ico: '🧳', txt: ok ? `Abriu a mala: tinha ${fmt(500)}!` : `Abriu a mala: era uma conta de ${fmt(180)}…`, run: () => ok ? gain(p, 500, 'mala misteriosa') : pay(p, 180, null, 'mala misteriosa') }; },
     p => ({ t: 'Gênio da lâmpada', ico: '🧞', txt: `O gênio realizou um desejo: + ${fmt(300)}`, run: () => gain(p, 300, 'gênio da lâmpada') }),
-    p => ({ t: 'Mau-olhado', ico: '🧿', txt: `Alguém pôs mau-olhado: perdeu ${fmt(200)}`, run: () => pay(p, 200, null, 'mau-olhado') }),
+    p => ({ t: 'Mau-olhado', ico: '🧿', txt: `Alguém pôs mau-olhado: perdeu ${fmt(120)}`, run: () => pay(p, 120, null, 'mau-olhado') }),
   ],
   azul: [
-    p => { const q = otherOf(p); return { t: 'Briga de vizinhos', ico: '🏠', txt: `Você perdeu a briga com ${esc(q.name)}: pague ${fmt(200)}`, run: () => pay(p, 200, q, 'briga de vizinhos') }; },
+    p => { const q = otherOf(p); return { t: 'Briga de vizinhos', ico: '🏠', txt: `Briga com ${esc(q.name)}! Cada um rola um dado: quem tirar menos paga ${fmt(120)} ao outro`, run: async () => { const w = await diceDuel(p, q, 'briga de vizinhos'); await pay(w === p ? q : p, 120, w, 'perdeu a briga de vizinhos'); } }; },
     p => { const q = otherOf(p); return { t: 'Acordo na justiça', ico: '🤝', txt: `${esc(q.name)} fez um acordo e paga ${fmt(200)} a você`, run: () => pay(q, 200, p, 'acordo na justiça') }; },
-    p => { const q = richest() === p ? otherOf(p) : richest(); return { t: 'Rivalidade', ico: '🥊', txt: `A rivalidade com ${esc(q.name)} custou ${fmt(150)}`, run: () => pay(p, 150, q, 'rivalidade nos negócios') }; },
+    p => { const q = richest() === p ? otherOf(p) : richest(); return { t: 'Rivalidade', ico: '🥊', txt: `Rivalidade nos negócios com ${esc(q.name)}! Cada um rola um dado: quem tirar menos paga ${fmt(100)} ao outro`, run: async () => { const w = await diceDuel(p, q, 'rivalidade'); await pay(w === p ? q : p, 100, w, 'perdeu a rivalidade nos negócios'); } }; },
   ],
   preto: [
-    p => ({ t: 'Falha tecnológica', ico: '💻', txt: `O sistema da empresa caiu: ${fmt(300)} de prejuízo`, run: () => pay(p, 300, null, 'falha tecnológica') }),
-    p => ({ t: 'Crise econômica', ico: '📉', txt: `Crise na cidade: todos pagam ${fmt(100)} ao Fundo Brasil`, run: async () => { for (const q of alive()) { await pay(q, 100, 'pot', 'crise econômica'); await sleep(250); } } }),
-    p => ({ t: 'Apagão', ico: '🔌', txt: `Apagão no bairro: ${fmt(200)} de prejuízo`, run: () => pay(p, 200, null, 'apagão') }),
+    p => ({ t: 'Falha tecnológica', ico: '💻', txt: `O sistema da empresa caiu: ${fmt(180)} de prejuízo`, run: () => pay(p, 180, null, 'falha tecnológica') }),
+    p => ({ t: 'Crise econômica', ico: '📉', txt: `Crise na cidade: todos pagam ${fmt(60)} ao Fundo Brasil`, run: async () => { for (const q of alive()) { await pay(q, 60, 'pot', 'crise econômica'); await sleep(250); } } }),
+    p => ({ t: 'Apagão', ico: '🔌', txt: `Apagão no bairro: ${fmt(120)} de prejuízo`, run: () => pay(p, 120, null, 'apagão') }),
   ],
   rosa: [
     p => ({ t: 'Aniversário', ico: '🎂', txt: `É o seu aniversário: cada adversário dá ${fmt(100)} de presente`, run: async () => { for (const q of opponents(p)) { await pay(q, 100, p, 'presente de aniversário'); await sleep(250); } } }),
     p => { const q = otherOf(p); return { t: 'Amigo secreto', ico: '🎁', txt: `${esc(q.name)} tirou você no amigo secreto: + ${fmt(150)}`, run: () => pay(q, 150, p, 'amigo secreto') }; },
-    p => ({ t: 'Festa junina', ico: '🌽', txt: `Festa junina da cidade: todos pagam ${fmt(100)} ao Fundo Brasil`, run: async () => { for (const q of alive()) { await pay(q, 100, 'pot', 'festa junina'); await sleep(250); } } }),
+    p => ({ t: 'Festa junina', ico: '🌽', txt: `Festa junina da cidade: todos pagam ${fmt(60)} ao Fundo Brasil`, run: async () => { for (const q of alive()) { await pay(q, 60, 'pot', 'festa junina'); await sleep(250); } } }),
   ],
 };
 async function commonTrick(p, c) {
@@ -6303,6 +6399,7 @@ async function takeTurn() {
     const total = a + b;
     $('#diceTxt').textContent = `🎲 ${a} + ${b} = ${total}${a === b ? ' (dupla!)' : ''}`;
     log(`🎲 ${esc(p.name)} tirou ${a} + ${b} nos dados${a === b ? " (dupla!)" : ""}`);
+    if (a === b) p.dbl = true;   // tirou dados iguais: ganha a caixinha surpresa da próxima rodada de caixinhas
     await sleep(250);
     await moveSteps(p, total);
     await resolve(p, total);
