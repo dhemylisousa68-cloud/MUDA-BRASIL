@@ -1681,7 +1681,7 @@ function drawCardBack(g) {
 const BR_PTS = [[.30, .04], [.42, .09], [.52, .02], [.60, .10], [.70, .12], [.80, .20], [.95, .27], [1, .36], [.92, .47], [.86, .60], [.80, .70], [.70, .78], [.60, .86], [.52, .98], [.46, .92], [.48, .82], [.40, .72], [.36, .60], [.24, .55], [.14, .50], [.04, .42], [0, .32], [.08, .22], [.18, .20], [.22, .10]];
 // ilustrações das cartas (assets/cartas/*.jpg): carregam no começo da partida; sem a imagem, entra a cena com o ícone
 const CARD_IMGS = {};
-function cardImg(k) { if (!CARD_IMGS[k]) { const im = new Image(); im.src = `assets/cartas/${k}.webp`; CARD_IMGS[k] = im; } return CARD_IMGS[k]; }
+function cardImg(k) { if (!CARD_IMGS[k]) { const im = new Image(); im.src = `assets/cartas/${k.includes(".") ? k : k + ".webp"}`; CARD_IMGS[k] = im; } return CARD_IMGS[k]; }   // "sorte/01.png": caminho com extensão
 const cardTitle = t => t.replace(/^\p{Extended_Pictographic}[️‍\p{Extended_Pictographic}\p{Emoji_Modifier}]*\s*/u, '');
 function drawCardFront(g, c) {
   // com a arte pronta (assets/cartas), a frente é a carta inteira, do jeito que foi desenhada (com texto e número),
@@ -5525,18 +5525,18 @@ const CARDS = [
     ['📺 Garoto-propaganda', 'Foi contratado para participar de uma propaganda duvidosa.', 300],
     ['🏺 Achou uma relíquia', 'Um objeto antigo da sua casa acabou valendo dinheiro.', 250],
     ['💼 O patrão acordou generoso', 'Recebeu uma bonificação inesperada.', 350],
-  ].map(([t, d, v]) => K('sorte', t, `${d} Receba ${fmt(v)} do banco.`, p => gain(p, v, cardTitle(t).toLowerCase()))),
+  ].map(([t, d, v], k) => K('sorte', t, `${d} Receba ${fmt(v)} do banco.`, p => gain(p, v, cardTitle(t).toLowerCase()), { img: `sorte/${String(k + 1).padStart(2, '0')}.png` })),
   K('sorte', '🎟️ Raspadinha da sorte', 'Lance dois dados. Receba R$ 25 do banco por ponto (até R$ 300).', async p => {
     const a = await rollOne(p, 'raspadinha'), b = await rollOne(p, 'raspadinha');
     gain(p, (a + b) * 25, 'raspadinha da sorte');
-  }),
+  }, { img: 'sorte/16.png' }),
   K('sorte', '🎩 O tio rico chegou', 'Sorteie um jogador entre os que têm menos de R$ 2.000. Ele recebe R$ 400 do banco. Se ninguém tiver, tire outra carta.', async (p, dice, depth) => {
     const l = alive().filter(q => q.money < 2000);
     if (!l.length) { log('🎩 Ninguém tem menos de R$ 2.000: tira outra carta'); if ((depth || 0) < 3) await playCard(p, drawFromDeck(), dice, { depth: (depth || 0) + 1 }); return; }
     const q = l[Math.floor(rng() * l.length)];
     banner(`🎩 O tio rico escolheu ${q.name}!`, '#a07400'); await sleep(900);
     gain(q, 400, 'o tio rico chegou');
-  }),
+  }, { img: 'sorte/17.png' }),
   K('sorte', '💃 Dança dos milionários', 'Todos lançam um dado. Quem tirar o maior número recebe R$ 300 do banco. Empatados lançam de novo.', async p => {
     let l = alive();
     while (l.length > 1) {
@@ -5545,9 +5545,9 @@ const CARDS = [
       if (l.length > 1) { banner(`🤝 Empate em ${top}! ${l.map(q => q.name).join(' e ')} lançam de novo`, '#ef6c00'); await sleep(1000); }
     }
     if (l[0]) { banner(`💃 ${l[0].name} venceu a dança!`, '#1b8a3a'); await sleep(800); gain(l[0], 300, 'dança dos milionários'); }
-  }),
-  K('sorte', '🛟 Auxílio sobrevivência', 'Se tiver menos de R$ 1.000 em dinheiro, receba R$ 400 do banco. Caso contrário, receba R$ 100.', p => gain(p, p.money < 1000 ? 400 : 100, 'auxílio sobrevivência')),
-  K('sorte', '🐔 A galinha dos ovos de ouro', 'Lance um dado. Receba R$ 50 do banco por ponto (até R$ 300).', async p => { const v = await rollOne(p, 'galinha dos ovos de ouro'); gain(p, v * 50, 'galinha dos ovos de ouro'); }),
+  }, { img: 'sorte/18.png' }),
+  K('sorte', '🛟 Auxílio sobrevivência', 'Se tiver menos de R$ 1.000 em dinheiro, receba R$ 400 do banco. Caso contrário, receba R$ 100.', p => gain(p, p.money < 1000 ? 400 : 100, 'auxílio sobrevivência'), { img: 'sorte/19.png' }),
+  K('sorte', '🐔 A galinha dos ovos de ouro', 'Lance um dado. Receba R$ 50 do banco por ponto (até R$ 300).', async p => { const v = await rollOne(p, 'galinha dos ovos de ouro'); gain(p, v * 50, 'galinha dos ovos de ouro'); }, { img: 'sorte/20.png' }),
 ];
 const isNeg = (c, p) => typeof c.neg === 'function' ? c.neg(p) : !!c.neg;
 
