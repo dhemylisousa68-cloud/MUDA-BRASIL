@@ -6108,6 +6108,9 @@ async function carnivalEvent() {
 // ================== ⚫ ABDUÇÃO EMPRESARIAL (casa preta) ==================
 // Um disco voador para sobre um imóvel de quem caiu na casa (sorteado entre os dele que têm estrela) e abduz uma estrela com o raio.
 const ufoFx = $('#ufoFx');
+// o disco voador aparece no máximo UFO_MAX vezes para cada pessoa, com pelo menos UFO_GAP voltas dela entre uma e outra
+const UFO_MAX = 2, UFO_GAP = 4;
+const ufoOk = p => starredOf(p).length > 0 && (p.ufoN || 0) < UFO_MAX && (p.laps || 0) >= (p.ufoNext || 0);
 // (sem imóvel com estrela, a casa preta sai como pegadinha comum)
 async function ufoEvent(p) {
   const list = starredOf(p);
@@ -6239,7 +6242,7 @@ async function trickTile(p, c) {
   else if (c === 'laranja') { if (two && L >= pensionAt) special = () => { pensionAt = nextPension(L); return momEvent(); }; }
   else if (ready) special = {
     azul: two && judgeEvent, roxo: () => psychicEvent(p), rosa: two && carnivalEvent,
-    preto: starredOf(p).length > 0 && (() => ufoEvent(p)), amarelo: inheritEvent,
+    preto: ufoOk(p) && (() => { p.ufoN = (p.ufoN || 0) + 1; p.ufoNext = (p.laps || 0) + UFO_GAP; return ufoEvent(p); }), amarelo: inheritEvent,
   }[c] || null;
   banner(`${T.ico} Pegadinha ${c}!`, T.cor);
   controls.enabled = false;   // tabuleiro travado durante a animação
