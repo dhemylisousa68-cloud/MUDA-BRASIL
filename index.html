@@ -1146,7 +1146,7 @@ const START_MONEY = 5000, PASS_BONUS = 800, PASS_BONUS_LATE = 1200, RECOVERY_MON
 const LOTTO_MAX = 4000;   // prêmio máximo de uma Lotérica
 const passBonus = p => (p.laps || 0) >= 3 ? PASS_BONUS_LATE : PASS_BONUS;
 const STAR_BONUS = .5, STAR_COST = .4, MAX_STARS = 3;
-const STAR_MIN_PROPS = 4, STAR_MIN_CASH = 10000;   // comprar estrela: só com 4 imóveis e pelo menos R$ 10.000 na conta (por estrela)
+const STAR_MIN_PROPS = 2, STAR_MIN_CASH = 3000;   // comprar estrela ao parar no próprio imóvel: com pelo menos 2 imóveis e R$ 3.000 na conta
 const CATS = [
   { n: 'Barato', color: '#43a047' },
   { n: 'Intermediário', color: '#1e88e5' },
@@ -1171,7 +1171,7 @@ const SPACES = [
   { t: 'tax', n: 'Impostos', ico: '💸', amt: 400 }, TR(),
   EV(), TR(),
   P('Floricultura', 0, 500, 100), TR(), P('Livraria', 0, 650, 130), TR(), P('Havaianas', 0, 600, 120), TR(),
-  P('Salão de beleza', 0, 700, 140), TR(), P('Pet shop', 0, 800, 160), TR(), P('Autoescola', 1, 900, 200), EV(),
+  P('Salão de beleza', 0, 700, 140), TR(), P('Petz', 0, 800, 160), TR(), P('Autoescola', 1, 900, 200), EV(),
   P('Ferrovia', 4, 2400, 300),
   P('Oficina mecânica', 1, 1300, 280), TR(), P('Academia', 1, 1100, 240), TR(), P('Hamburgueria', 1, 1200, 260), TR(),
   P('Padaria', 1, 1000, 220), TR(), P('Restaurante', 2, 1800, 400), TR(), P('Pizzaria', 2, 1700, 380), TR(),
@@ -1213,7 +1213,7 @@ const TRICK = {
 }
 // marca de cada imóvel (jogo interno): a famosa de referência; onde não há, a fictícia da tabela
 const BRANDS = {
-  'Livraria': 'Saraiva', 'Salão de beleza': 'Beleza Natural', 'Pet shop': 'Petz',
+  'Livraria': 'Saraiva', 'Salão de beleza': 'Beleza Natural',
   'Autoescola': 'CNH Express', 'Padaria': 'Pão de Ouro', 'Academia': 'Smart Fit', 'Hamburgueria': "McDonald's",
   'Oficina mecânica': 'Bosch', 'Universidade': 'Estácio', 'Supermercado': 'Carrefour', 'Pizzaria': "Domino's",
   'Restaurante': 'Outback', 'Loja de eletrônicos': 'Magazine Luiza', 'Clínica particular': 'Saúde Prime', 'Laboratório': 'Fleury',
@@ -1406,7 +1406,7 @@ const easeOutBack = t => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * (t -
 
 // ================== TABULEIRO 3D (81 casas num retângulo de cantos arredondados) ==================
 // T: comprimento da casa ao longo do caminho · D: profundidade · LOT: distância do terreno até a casa
-const T = 2.6, D = 3, TOP = 0.17, LOT = 3.3, CHAR_S = 1.05;
+const T = 2.6, D = 3, TOP = 0.17, LOT = 3.3, CHAR_S = 1.05, PAWN_K = .62, PAWN_S = CHAR_S * PAWN_K;   // PAWN_S: tamanho do personagem no tabuleiro (menor, para os prédios aparecerem de perto)
 const PATH_L = N * T, BR = 6, BB = 19;                          // raio dos cantos e meia altura
 const BA = (PATH_L - 4 * BB + 8 * BR - 2 * Math.PI * BR) / 4;     // meia largura (fecha o perímetro)
 // o caminho começa na Largada (meio da borda de baixo) e segue para a esquerda
@@ -1988,8 +1988,8 @@ const BIZ = {
     tk.push(t => { pole.rotation.y = t * 2; });
     return h;
   },
-  'Pet shop': (g, tk) => {
-    const h = shopBase(g, { w: 1.7, h: 1.05, d: 1.2, wall: '#e3f2fd', trim: '#1e88e5', sign: 'PET SHOP', signBg: '#1565c0', awning: ['#42a5f5', '#ffffff'] });
+  'Petz': (g, tk) => {
+    const h = shopBase(g, { w: 1.7, h: 1.05, d: 1.2, wall: '#e3f2fd', trim: '#1e88e5', sign: 'PETZ', signBg: '#1565c0', awning: ['#42a5f5', '#ffffff'] });
     const dog = new THREE.Group(); dog.position.set(.55, 0, .65); dog.rotation.y = -.6; g.add(dog);
     const fur = '#c58b4c';
     box(.42, .2, .18, fur, 0, .26, 0, dog);
@@ -2379,6 +2379,7 @@ const MODELS3D = {
   'Salão de beleza': ['assets/predios/beleza-natural', 0, 1, 2, 3],
   'Havaianas': ['assets/predios/havaianas', 0, 1, 2, 3],
   'Livraria': ['assets/predios/saraiva', 0, 1, 2, 3],
+  'Petz': ['assets/predios/petz', 0, 1, 2, 3],
 };
 const modelLvl = (lvs, want) => Math.max(...lvs.filter(x => x <= want), Math.min(...lvs));
 const bizGlb = {};
@@ -2448,7 +2449,7 @@ function evolveDeco(g0, i, lvl, bb, s, top, color, tk0, foot = null) {
 }
 // encaixa o modelo 3D próprio no terreno (2,4 de largura, apoiado no chão)
 // largura de frente do prédio 3D por estrelas: cresce a cada nível e pode passar um pouco dos lados do terreno (a moldura mede 2,8)
-const GLB_W = [3.3, 3.6, 4.0, 4.4];
+const GLB_W = [3.3, 3.9, 4.5, 5.1];
 // todos os prédios 3D do mesmo nível ficam do mesmo porte do Salão de beleza (referência) nesse nível:
 // o tamanho total (largura × fundo × altura) é igualado ao do salão, cada um com as suas proporções
 const GLB_REF = 'assets/predios/beleza-natural', GLB_REF_LVS = [0, 1, 2, 3];
@@ -2473,7 +2474,7 @@ function makeBusiness(i, lvl, color) {
   const h = BIZ[SPACES[i].n](model, tk);
   const bb = new THREE.Box3().setFromObject(model);
   const wide = Math.max(bb.max.x - bb.min.x, .1);
-  const s = lvl ? Math.min(1 + lvl * .07, Math.max(1, 2.55 / wide)) : 1; // cresce a cada estrela, sem sair do terreno
+  const s = lvl ? Math.min(1 + lvl * .12, Math.max(1, 3.0 / wide)) : 1; // cresce a cada estrela
   model.scale.setScalar(s);
   // moldura e bandeira na cor do dono (moldura dourada no nível máximo)
   [[0, 1.5, 2.8, .12], [0, -1.5, 2.8, .12], [1.4, 0, .12, 3.1], [-1.4, 0, .12, 3.1]].forEach(([x, z, w, d]) => box(w, .08, d, lvl >= 3 ? goldMat : color, x, .07, z, g).castShadow = false);
@@ -3891,7 +3892,7 @@ function tileInfo(i) {
   const sp = SPACES[i], st = props[i];
   let s = sp.n + (sp.brand ? ` · ${sp.brand}` : "");
   if (sp.t === 'prop') {
-    s += `\nCategoria: ${CATS[sp.g].n}\nCompra: ${fmt(sp.price)}\nAluguel: ${[0, 1, 2, 3].map(k => fmt(rentOf(sp, k))).join(' / ')}\nEstrelas: por cartas, ou compre com 4 imóveis e ${fmt(STAR_MIN_CASH)} na conta`;
+    s += `\nCategoria: ${CATS[sp.g].n}\nCompra: ${fmt(sp.price)}\nAluguel: ${[0, 1, 2, 3].map(k => fmt(rentOf(sp, k))).join(' / ')}\nEstrelas: por cartas, ou compre ao parar no seu imóvel (com ${STAR_MIN_PROPS} imóveis e ${fmt(STAR_MIN_CASH)} na conta)`;
     s += st.owner != null ? `\nDono: ${players[st.owner].name} · ${starsTxt(st.stars)}` : '\nÀ venda';
     if (st.mort) s += `\n🏦 Hipotecado: não cobra aluguel (recupera por ${fmt(redeemCost(i))})`;
   } else s += {
@@ -3914,7 +3915,7 @@ const avaHTML = q => avatars[q.piece]
 const coinSVG = '<svg width="22" height="22"><use href="#iCoins"/></svg>';
 const plural = (n, a, b) => `${n} ${n === 1 ? a : b}`;
 // ícone de cada estabelecimento (avisos e últimos acontecimentos)
-const BIZ_ICO = { 'Floricultura': '💐', 'Havaianas': '🩴', 'Salão de beleza': '💇', 'Pet shop': '🐶', 'Padaria': '🥖', 'Academia': '🏋️', 'Hamburgueria': '🍔', 'Oficina mecânica': '🔧', 'Supermercado': '🛒', 'Restaurante': '🍴', 'Loja de eletrônicos': '📱', 'Clínica particular': '🏥', 'Concessionária': '🚗', 'Hotel de luxo': '🏨', 'Empresa de tecnologia': '💻', 'Empresa de investimentos': '📈', 'Shopping center': '🛍️', 'Livraria': '📚', 'Autoescola': '🚦', 'Pizzaria': '🍕', 'Laboratório': '🔬', 'Resort': '🏝️', 'Construtora': '🏗️', 'Imobiliária': '🏠', 'Universidade': '🎓', 'Barbearia': '✂️', 'Farmácia': '💊', 'Cinema': '🎬', 'Saneamento básico': '💧', 'Provedora de energia': '⚡', 'Estação de energia': '🌬️', 'Aeroporto': '✈️', 'Estação Central': '🚉', 'Estação Rodoviária': '🚌', 'Ferrovia': '🚆' };
+const BIZ_ICO = { 'Floricultura': '💐', 'Havaianas': '🩴', 'Salão de beleza': '💇', 'Petz': '🐾', 'Padaria': '🥖', 'Academia': '🏋️', 'Hamburgueria': '🍔', 'Oficina mecânica': '🔧', 'Supermercado': '🛒', 'Restaurante': '🍴', 'Loja de eletrônicos': '📱', 'Clínica particular': '🏥', 'Concessionária': '🚗', 'Hotel de luxo': '🏨', 'Empresa de tecnologia': '💻', 'Empresa de investimentos': '📈', 'Shopping center': '🛍️', 'Livraria': '📚', 'Autoescola': '🚦', 'Pizzaria': '🍕', 'Laboratório': '🔬', 'Resort': '🏝️', 'Construtora': '🏗️', 'Imobiliária': '🏠', 'Universidade': '🎓', 'Barbearia': '✂️', 'Farmácia': '💊', 'Cinema': '🎬', 'Saneamento básico': '💧', 'Provedora de energia': '⚡', 'Estação de energia': '🌬️', 'Aeroporto': '✈️', 'Estação Central': '🚉', 'Estação Rodoviária': '🚌', 'Ferrovia': '🚆' };
 // quem "sou eu" neste aparelho: online, o meu jogador; offline, o humano da vez (ou o primeiro humano)
 const meNow = () => net.on ? players.find(q => q.owner === net.id && !q.cpu) : (!players[turn]?.cpu ? players[turn] : players.find(q => !q.cpu));
 // pendências de um jogador, além das cartas guardadas: o que ainda vai pagar (parcelas, sogra, aluguel dividido,
@@ -4210,7 +4211,7 @@ function chooseProp(question, list, label, okText, skipText, who = players[turn]
 // fotos 3D de cada estabelecimento e do rosto de cada personagem, geradas uma vez num renderizador separado
 const thumbs = {}, thumbsSq = {}, avatars = [], fulls = [];
 // foto pronta de um imóvel: vale em todos os painéis (loja, Meus imóveis, Todos os imóveis, cartão da casa, avisos)
-const THUMB_IMG = { "Salão de beleza": "assets/predios/beleza-natural.png", "Havaianas": "assets/predios/havaianas.png?v=3", "Livraria": "assets/predios/saraiva.png" };
+const THUMB_IMG = { "Salão de beleza": "assets/predios/beleza-natural.png", "Havaianas": "assets/predios/havaianas.png?v=3", "Livraria": "assets/predios/saraiva.png", "Petz": "assets/predios/petz.png" };
 SPACES.forEach((sp, i) => { if (THUMB_IMG[sp.n]) thumbs[i] = thumbsSq[i] = THUMB_IMG[sp.n]; });
 function fillPicks() { renderCharRow(); }
 // recorta a foto no que aparece de verdade (pixels não transparentes) e centraliza num quadrado com uma margem pequena
@@ -4787,7 +4788,7 @@ async function bankrupt(p) {
   owned(p).forEach(i => { props[i].owner = null; props[i].stars = 0; props[i].mort = 0; updateCell(i); });
   const ch = p.ch;
   await tween(600, e => { ch.userData.model.rotation.x = -e * e * Math.PI / 2; });
-  await tween(500, e => ch.scale.setScalar(CHAR_S * (1 - e) + .001));
+  await tween(500, e => ch.scale.setScalar(PAWN_S * (1 - e) + .001));
   scene.remove(ch); renderPanel();
   const alive = players.filter(q => !q.out);
   if (alive.length === 1) finish(alive[0], 'é o último empresário de pé!');
@@ -4806,13 +4807,15 @@ const starable = p => owned(p).filter(i => props[i].stars < MAX_STARS);
 const propLabel = i => `${SPACES[i].n} · ${starsTxt(props[i].stars)} · aluguel ${fmt(rentOf(SPACES[i], props[i].stars))}`;
 // escolha automática do computador: o imóvel de maior aluguel
 const bestStarTarget = list => [...list].sort((a, b) => SPACES[b].rent - SPACES[a].rent)[0];
-// ⭐ comprar estrela: quando para no próprio imóvel, só quem tem 4 imóveis ou mais e pelo menos R$ 10.000 na conta
+// ⭐ comprar estrela: quando para no próprio imóvel, com pelo menos STAR_MIN_PROPS imóveis e STAR_MIN_CASH na conta
 const canBuyStar = p => owned(p).length >= STAR_MIN_PROPS && p.money >= STAR_MIN_CASH;
 async function offerStarPurchase(p, i) {
   const st = props[i], sp = SPACES[i], cost = starCost(sp);
   if (st.owner !== p.idx || st.mort || st.stars >= MAX_STARS) return;
   if (!canBuyStar(p) || p.money < cost) {
-    log(`⭐ ${esc(p.name)} parou em ${sp.n}, mas para comprar estrela precisa de ${STAR_MIN_PROPS} imóveis e ${fmt(STAR_MIN_CASH)} na conta`);
+    const why = `Para comprar estrela é preciso ter ${STAR_MIN_PROPS} imóveis, ${fmt(STAR_MIN_CASH)} na conta e o valor da estrela (${fmt(cost)})`;
+    if (!p.cpu) toast(`⭐ ${esc(p.name)} parou em ${sp.n}`, why, thumbs[i] || "⭐");
+    log(`⭐ ${esc(p.name)} parou em ${sp.n}, mas não pôde comprar estrela: ${why.toLowerCase()}`);
     return;
   }
   const buy = p.cpu ? (await sleep(400), true)
@@ -4884,7 +4887,7 @@ async function goJam(p) {
 const barMat = new THREE.MeshStandardMaterial({ color: '#5b6470', metalness: .75, roughness: .35 });
 async function jailBars(p) {
   if (!p.ch || p.out) return;
-  const g = new THREE.Group(), R = .62, H = 2.3;
+  const g = new THREE.Group(), R = .62, H = 2.3; g.scale.setScalar(PAWN_K + .1);
   for (let k = 0; k < 10; k++) { const a = k / 10 * Math.PI * 2; cyl(.035, .035, H, barMat, 8, Math.cos(a) * R, H / 2, Math.sin(a) * R, g); }
   [.04, H].forEach(y => { const ring = new THREE.Mesh(new THREE.TorusGeometry(R, .05, 6, 28), barMat); ring.rotation.x = Math.PI / 2; ring.position.y = y; g.add(ring); });
   const lid = new THREE.Mesh(new THREE.CircleGeometry(R + .04, 28), barMat); lid.rotation.x = -Math.PI / 2; lid.position.y = H; g.add(lid);
@@ -4892,7 +4895,7 @@ async function jailBars(p) {
   const base = p.ch.position.clone(); g.position.set(base.x, base.y + 6, base.z); scene.add(g);
   focusOn(base, 3600); sfx.siren();
   await tween(550, e => { g.position.y = base.y + 6 * (1 - e); }, e => e * e);
-  sfx.pay(); g.scale.set(1.08, .92, 1.08); await tween(220, e => { const s = 1 + .08 * (1 - e); g.scale.set(s, 2 - s, s); });
+  const gk = PAWN_K + .1; sfx.pay(); g.scale.set(1.08 * gk, .92 * gk, 1.08 * gk); await tween(220, e => { const s = 1 + .08 * (1 - e); g.scale.set(s * gk, (2 - s) * gk, s * gk); });
   if (p.ch) charEmote(p.ch, 'sad');
   banner(`🔒 ${p.name} está atrás das grades!`, '#37474f');
   await sleep(1900);
@@ -5217,7 +5220,7 @@ const CARDS = [
     if (st.stars > 0) await loseStar(o, i, 'barata no hambúrguer');
     else await pay(o, 300, null, 'barata no hambúrguer', CARD_PAY);
   }, { neg: p => ownerIs('Hamburgueria', p), img: '041' }),
-  { ...E('estab', '🛋️ Seu cachorro comeu o sofá', 'Pague R$ 350 ao dono do pet shop.', 'Pet shop', 350, 'o cachorro comeu o sofá'), img: '042' },
+  { ...E('estab', '🛋️ Seu cachorro comeu o sofá', 'Pague R$ 350 ao dono da Petz.', 'Petz', 350, 'o cachorro comeu o sofá'), img: '042' },
   { ...E('estab', '✂️ Era só aparar as pontinhas', 'Pague R$ 250 ao dono do salão de beleza.', 'Salão de beleza', 250, 'era só aparar as pontinhas'), img: '043' },
   { ...E('estab', '🏋️ Academia paga, sofá frequentado', 'Pague R$ 300 ao dono da academia.', 'Academia', 300, 'academia paga, sofá frequentado'), img: '044' },
   { ...E('estab', '📱 Celular novo, mesmas mensagens', 'Pague R$ 600 ao dono da loja de eletrônicos.', 'Loja de eletrônicos', 600, 'celular novo, mesmas mensagens'), img: '045' },
@@ -5235,12 +5238,12 @@ const CARDS = [
   { ...E('estab', '🚘 Carro novo para o ex ver', 'Pague R$ 800 ao dono da concessionária.', 'Concessionária', 800, 'carro novo para o ex ver'), img: '052' },
   { ...E('estab', '🚗 Reprovou na baliza', 'Pague R$ 250 ao dono da autoescola.', 'Autoescola', 250, 'reprovou na baliza'), img: '053' },
   { ...E('estab', '📚 Comprou livros para decorar', 'Pague R$ 200 ao dono da livraria.', 'Livraria', 200, 'comprou livros para decorar'), img: '054' },
-  K('estab', '🐾 Pet influencer', 'O dono do pet shop escolhe: R$ 350 do banco ou uma estrela no pet shop. Se estiver livre, nada acontece.', async () => {
-    const i = propIndex('Pet shop'), st = props[i];
-    if (st.owner == null) return log('🐾 O pet shop não tem dono: nada acontece');
+  K('estab', '🐾 Pet influencer', 'O dono da Petz escolhe: R$ 350 do banco ou uma estrela na Petz. Se estiver livre, nada acontece.', async () => {
+    const i = propIndex('Petz'), st = props[i];
+    if (st.owner == null) return log('🐾 A Petz não tem dono: nada acontece');
     const o = players[st.owner];
     let star = false;
-    if (st.stars < MAX_STARS) star = o.cpu ? true : (await ask(`🐾 ${esc(o.name)}, o pet shop virou influencer! O que você prefere?`, ['Estrela no pet shop', 'Receber R$ 350'], false, o)) === 0;
+    if (st.stars < MAX_STARS) star = o.cpu ? true : (await ask(`🐾 ${esc(o.name)}, a Petz virou influencer! O que você prefere?`, ['Estrela na Petz', 'Receber R$ 350'], false, o)) === 0;
     if (star) await addStar(o, i, 'pet influencer'); else gain(o, 350, 'pet influencer');
   }, { img: '055' }),
   K('estab', '🥩 Rodízio de respeito', 'O dono do restaurante recebe R$ 400 do banco. Se estiver livre, nada acontece.', async () => {
@@ -5815,7 +5818,7 @@ async function resolve(p, dice) {
   }
 }
 async function celebrate(p, times = 1) {
-  const ch = p.ch, s = CHAR_S, u = ch.userData;
+  const ch = p.ch, s = PAWN_S, u = ch.userData;
   for (let k = 0; k < times; k++) {
     await tween(170, e => { ch.scale.set(s * (1 + .12 * e), s * (1 - .16 * e), s); u.raise = Math.max(u.raise, e); });   // agacha e ergue os braços
     await tween(420, (e, t) => {                                                              // pula esticado
@@ -6822,7 +6825,7 @@ function loop() {
   const cur = players[turn];
   if (cur && !cur.out && !over) {
     marker.visible = true;
-    marker.position.set(cur.ch.position.x, cur.ch.position.y + 3.0 + Math.sin(t * 4) * .15, cur.ch.position.z);
+    marker.position.set(cur.ch.position.x, cur.ch.position.y + 3.0 * PAWN_K + .3 + Math.sin(t * 4) * .15, cur.ch.position.z);
     marker.rotation.y = t * 2;
   } else marker.visible = false;
   if (showcaseTick(now)) { /* 🎥 giro de destaque em volta do prédio */ }
@@ -6835,11 +6838,21 @@ function loop() {
     else { focus = null; if (diceRolling) { tgt = DICE_C; dice = true; } else if (cur && !cur.out) tgt = cur.ch.position; }
     if (tgt) {
       camTarget.set(tgt.x, dice ? 0 : .9, tgt.z);
-      // a câmera fica do lado de fora do tabuleiro, por cima dos prédios, olhando para dentro (as casas ficam de frente)
-      if (dice) camDir.set(0, 0, 1);
-      else if (cur && tgt === cur.ch.position) { const o = outward(cur.pos); camDir.set(o.x, 0, o.z); if (camDir.lengthSq() < .01) camDir.set(0, 0, 1); camDir.normalize(); }
-      else { camDir.set(tgt.x, 0, tgt.z); if (camDir.lengthSq() < 1) camDir.set(0, 0, 1); camDir.normalize(); }
-      camWant.copy(camTarget).addScaledVector(camDir, (dice ? 19 + diceSpread * .9 : 10) * camZoom); camWant.y += (dice ? 22 + diceSpread * 1.1 : 10) * camZoom;
+      if (dice) { camDir.set(0, 0, 1); camWant.copy(camTarget).addScaledVector(camDir, (19 + diceSpread * .9) * camZoom); camWant.y += (22 + diceSpread * 1.1) * camZoom; }
+      else if (cur && tgt === cur.ch.position) {
+        // 🎥 visão de trás: a câmera vai atrás do personagem, um pouco para o lado de dentro do tabuleiro,
+        // e olha para a frente e para fora, onde ficam os prédios (dá para ver os imóveis de perto)
+        // direção da caminhada pela casa de trás e a da frente (nas esquinas a curva fica suave)
+        const f = worldPos((cur.pos + 1) % N).sub(worldPos((cur.pos + N - 1) % N)).setY(0); if (f.lengthSq() < .01) f.set(1, 0, 0); f.normalize();
+        const o = new THREE.Vector3(f.z, 0, -f.x);   // para fora do tabuleiro
+        camTarget.addScaledVector(f, 3).addScaledVector(o, 1.8); camTarget.y = 1.2;
+        camDir.copy(f).multiplyScalar(-1).addScaledVector(o, -.3).normalize();
+        camWant.copy(cur.ch.position).addScaledVector(camDir, 9 * camZoom); camWant.y = TOP + 6.8 * camZoom;
+      } else {
+        // imóvel em destaque: a câmera fica do lado de fora, por cima dos prédios, olhando para dentro
+        camDir.set(tgt.x, 0, tgt.z); if (camDir.lengthSq() < 1) camDir.set(0, 0, 1); camDir.normalize();
+        camWant.copy(camTarget).addScaledVector(camDir, 10 * camZoom); camWant.y += 10 * camZoom;
+      }
       controls.target.lerp(camTarget, .08);
       camera.position.lerp(camWant, .06);
     }
@@ -7173,7 +7186,7 @@ function startGame(cfg) {
   players.forEach(p => scene.remove(p.ch));
   props = {}; SPACES.forEach((s, i) => { if (s.t === 'prop') props[i] = { owner: null, stars: 0, mort: 0 }; });
   players = roster.map((s, i) => {
-    const pc = PIECES[s.piece], ch = makeChar(pc); scene.add(ch);
+    const pc = PIECES[s.piece], ch = makeChar(pc); ch.scale.setScalar(PAWN_S); scene.add(ch);
     return { ...pc, idx: i, piece: s.piece, owner: s.owner, name: String(s.name).trim() || pc.name, cpu: s.cpu, pos: 0, money: START_MONEY, skip: 0, carDebt: 0, dues: 0, bico: 0, onca: null, marriedTo: null, held: [], out: false, moving: false, ch };
   });
   Object.keys(props).forEach(i => updateCell(+i, false));
@@ -7214,6 +7227,7 @@ window.__mb = {
   nextCard: q => { const id = typeof q === 'number' ? q : CARDS.findIndex(c => c.t.toLowerCase().includes(String(q).toLowerCase())); forcedCard = id >= 0 ? id : null; return id >= 0 ? CARDS[id].t : 'não encontrada'; },
   duel: (a, b) => showDuel(players[a], players[b]),
   inaug: (k, i) => showInaug(players[k], i),
+  pos: (i, k = turn) => { const p = players[k]; p.pos = i; p.ch.position.copy(slotFor(p)); p.ch.rotation.y = Math.atan2(tangent(i).x, tangent(i).z); follow = true; return i; },   // teste: coloca o personagem numa casa
   hold: (q, k = turn) => { const id = CARDS.findIndex(c => c.hold && c.t.toLowerCase().includes(String(q).toLowerCase())); if (id >= 0) { players[k].held.push(id); renderPanel(); } return id >= 0 ? CARDS[id].t : 'não encontrada'; },
   fronts: (cat = "classica") => CARDS.filter(c => c.cat === cat).map(c => { if (c.img) cardImg(c.img); const cv = document.createElement("canvas"); cv.width = CARD_W; cv.height = CARD_H; drawCardFront(cv.getContext("2d"), c); return cv.toDataURL("image/jpeg", .8); }),
   cards: () => CARDS.map((c, k) => `${k}: [${c.cat}] ${c.t}`),
