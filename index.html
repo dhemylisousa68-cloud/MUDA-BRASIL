@@ -82,6 +82,15 @@
   .pp-dur span { flex: none; color: #0f2456; font-size: 1.3cqw; font-weight: 900; }
   #panel .pp-dur select { flex: 1; min-width: 0; height: 80%; margin: 0; padding: 0 2.3cqw 0 .8cqw; border: 0; border-radius: 99cqw; appearance: none; -webkit-appearance: none; cursor: pointer; color: #17324d; font: 800 1.35cqw Nunito, "Segoe UI", system-ui, sans-serif; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 9l7 7 7-7' fill='none' stroke='%230b1a33' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right .9cqw center / 1.4cqw, #fff; box-shadow: inset 0 0 0 .12cqw #d8c9a3; }
   .pp-foot { position: absolute; left: 0; right: 0; bottom: 4%; text-align: center; font-size: 1.15cqw; font-weight: 700; opacity: .75; }
+  .rejoin { position: absolute; left: 50%; bottom: 5%; transform: translateX(-50%); z-index: 3; padding: .8rem 1.4rem; border: 3px solid #fff; border-radius: 999px; background: linear-gradient(#2fb24f, #1b8a3a); color: #fff; font: 800 clamp(14px, 1.6vw, 20px) system-ui, sans-serif; box-shadow: 0 6px 18px rgba(0,0,0,.35); cursor: pointer; white-space: nowrap; animation: rjPulse 1.6s ease-in-out infinite; }
+  .rejoin b { margin-left: .4rem; padding: .1rem .5rem; border-radius: 8px; background: rgba(0,0,0,.22); letter-spacing: .08em; }
+  @keyframes rjPulse { 50% { transform: translateX(-50%) scale(1.05); } }
+  #rejoinFx { position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center; background: rgba(12, 40, 24, .82); backdrop-filter: blur(4px); }
+  #rejoinFx[hidden] { display: none; }
+  .rj-box { display: grid; justify-items: center; gap: .6rem; padding: 1.6rem 2.2rem; border-radius: 18px; background: #fff; color: #17324d; font-family: system-ui, sans-serif; box-shadow: 0 12px 40px rgba(0,0,0,.4); text-align: center; }
+  .rj-box b { font-size: 1.3rem; } .rj-box span { color: #5b6b78; }
+  .rj-spin { width: 46px; height: 46px; border-radius: 50%; border: 5px solid #d9f0df; border-top-color: #1b8a3a; animation: rjSpin .8s linear infinite; }
+  @keyframes rjSpin { to { transform: rotate(360deg); } }
   .art-msg { position: absolute; left: 50%; bottom: 2%; transform: translateX(-50%); display: none; padding: .8rem 1rem; border-radius: 10px; background: #ffe5e5; color: #8a1f1f; font-weight: 600; width: 60%; text-align: center; }
   /* janelas no estilo do painel */
   .mb-modal { position: fixed; inset: 0; z-index: 60; display: none; place-items: center; background: #04140dcc; backdrop-filter: blur(3px); padding: 1rem; }
@@ -884,6 +893,7 @@
     <button class="hot" id="btnPlay" style="left:38.3%;top:44.9%;width:23.1%;height:11.4%" aria-label="Jogar"></button>
     <button class="hot" id="btnHow" style="left:40%;top:57.7%;width:19.9%;height:7%" aria-label="Como jogar"></button>
     <button class="hot" id="btnCfg" style="left:40%;top:66.3%;width:19.9%;height:7%" aria-label="Configurações"></button>
+    <button id="btnRejoin" class="rejoin" hidden>🔌 Voltar para a partida <b></b></button>
     <div id="err" class="art-msg">Não foi possível carregar o motor 3D (Three.js). Verifique a conexão com a internet e recarregue a página.</div>
   </div>
 </section>
@@ -967,6 +977,8 @@
   <div id="waitList"></div>
   <p class="note2" id="waitMsg">Conectando…</p>
 </div></div>
+
+<div id="rejoinFx" hidden><div class="rj-box"><div class="rj-spin"></div><b>Voltando para a partida…</b><span>Refazendo o que aconteceu enquanto você estava fora</span></div></div>
 
 <!-- ======= JOGO (tela inteira) ======= -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -1137,7 +1149,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-window.__mbOK = true;
+window.__mbOK = true; document.getElementById('err').style.display = '';   // carregou (mesmo que devagar): some o aviso de erro
 
 // ================== REGRAS ==================
 const MAX_PLAYERS = 6;   // até 6 por partida (são 10 personagens para escolher)
@@ -1255,7 +1267,10 @@ const PIECES = [
 ];
 
 const $ = s => document.querySelector(s);
-const sleep = ms => new Promise(r => setTimeout(r, ms));
+// ⏩ ff: quem volta para uma partida online refaz tudo o que já aconteceu bem depressa (sem esperas, sons nem avisos)
+let ff = false;
+const tick0 = () => new Promise(r => { const c = new MessageChannel(); c.port1.onmessage = () => r(); c.port2.postMessage(0); });
+const sleep = ms => ff ? tick0() : new Promise(r => setTimeout(r, ms));
 const esc = s => String(s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
 const fmt = v => 'R$ ' + Math.round(v).toLocaleString('pt-BR');
 const dotHTML = p => `<span class="dot" style="background:${p.color}">${esc(p.name[0] || '?').toUpperCase()}</span>`;
@@ -1264,7 +1279,7 @@ const starsTxt = n => n ? '⭐'.repeat(n) : 'sem estrela';
 // ================== SOM ==================
 let actx = null, muted = false;
 function beep(freq, dur = .08, type = 'sine', vol = .05, slide = 0) {
-  if (muted) return;
+  if (muted || ff) return;
   try {
     actx = actx || new (window.AudioContext || window.webkitAudioContext)();
     const o = actx.createOscillator(), g = actx.createGain(), t = actx.currentTime;
@@ -1300,7 +1315,7 @@ const sfx = {
 };
 // chiado curto (tesoura, palmas)
 function noise(dur = .05, vol = .08, hp = 1000) {
-  if (muted) return;
+  if (muted || ff) return;
   try {
     actx = actx || new (window.AudioContext || window.webkitAudioContext)();
     const n = Math.ceil(actx.sampleRate * dur), buf = actx.createBuffer(1, n, actx.sampleRate), d = buf.getChannelData(0);
@@ -1399,6 +1414,7 @@ function canvasTex(w, h, draw) {
 // ---------- animações ----------
 const tweens = [], anims = [];
 function tween(ms, fn, ease = t => t) {
+  if (ff) { try { fn(ease(1), 1); } catch (e) { } return tick0(); }
   return new Promise(res => tweens.push({ start: performance.now(), ms, fn, ease, res }));
 }
 const easeOut = t => 1 - (1 - t) ** 3;
@@ -3815,7 +3831,7 @@ async function grandOpening(i) {
   try { [meepleSrc, scissorsSrc] = await Promise.all([loadGLB('assets/inauguracao/meeple.glb'), loadGLB('assets/inauguracao/tesoura.glb')]); }
   catch (e) { console.warn('inauguração', e); return; }
   const g = new THREE.Group(); lot.add(g);
-  const wait = ms => new Promise(r => setTimeout(r, ms));
+  const wait = sleep;
   sfx.fanfare();
   // postes dourados e as duas metades da fita vermelha, com o laço no meio
   const Z = 1.55, PX = .82, RY = .62, stand = new THREE.Group(); stand.position.z = Z; stand.scale.setScalar(.01); g.add(stand);
@@ -4047,6 +4063,7 @@ function log(msg) {
 // aviso no topo da tela (some sozinho; o ✕ fecha antes). pic: foto do imóvel ou um emoji
 let toastT;
 function toast(title, sub = '', pic = '📣') {
+  if (ff) return;
   const el = $('#toastPic');
   if (/^(data:|assets\/)/.test(String(pic))) { el.textContent = ''; el.style.backgroundImage = `url(${pic})`; }
   else { el.textContent = pic; el.style.backgroundImage = ''; }
@@ -4065,6 +4082,7 @@ $('#toastX').onclick = () => { clearTimeout(toastT); $('#toast').classList.remov
 $('#logBtn').onclick = e => { const f = $('#hudLog').classList.toggle('full'); e.currentTarget.textContent = f ? 'Fechar histórico' : 'Ver histórico'; };
 let bannerT;
 function banner(text, color = '#17324d') {
+  if (ff) return;
   const b = $('#banner'), d = /^🎲 Dupla! (.*)$/.exec(text);
   if (d) b.innerHTML = `<span class="bn-dice">🎲</span><span class="bn-big">Dupla!</span><span class="bn-pill">${esc(d[1])}</span>`; else b.textContent = text;
   b.style.color = color; placeBanner();
@@ -4072,6 +4090,7 @@ function banner(text, color = '#17324d') {
   bannerT = setTimeout(() => b.classList.remove('show'), 1500);
 }
 function floatText(p, text, color) {
+  if (ff) return;
   // recebeu dinheiro: comemora com pulinhos (se o modelo 3D tiver o gesto)
   if (color === 'var(--money)') playerEmote(p, 'cheer');
   queueMicrotask(moneyBadges);   // mostra o + / − do lado do cartão na hora, sem esperar o painel
@@ -4164,6 +4183,7 @@ function decide(who, ui, auto) {
   return new Promise(res => {
     decWait.set(seq, res);
     if (decVals.has(seq)) return applyDecision(seq, decVals.get(seq), true);
+    if (ff) ffEnd();   // chegou numa decisão que ainda não aconteceu: a partida refeita alcançou o presente
     const mine = who === 'host' ? net.host : isLocal(who);
     if (mine) ui().then(v => netSubmit(seq, v));
     else if (who !== 'host') {
@@ -4393,7 +4413,52 @@ function openPeer(id) {
 }
 function netLeave() {
   try { net.peer && net.peer.destroy(); } catch (e) {}
-  Object.assign(net, { on: false, host: false, id: null, peer: null, conns: [], hostConn: null, code: '', gone: new Set(), pending: null, playing: false });
+  Object.assign(net, { on: false, host: false, id: null, peer: null, conns: [], hostConn: null, code: '', gone: new Set(), pending: null, playing: false, rejoining: false });
+}
+// 🔌 reconexão: quem entra numa sala guarda neste aparelho o código e a sua identidade;
+// se a página fechar ou a internet cair, volta como o mesmo jogador e o anfitrião manda tudo o que já aconteceu
+const SALA_KEY = 'mb-sala', SALA_MAX_H = 4;
+const salaSave = () => { try { localStorage.setItem(SALA_KEY, JSON.stringify({ code: net.code, id: net.id, name: net.me.name, piece: net.me.piece, t: Date.now() })); } catch (e) { } };
+const salaClear = () => { try { localStorage.removeItem(SALA_KEY); } catch (e) { } };
+function salaGet() {
+  try { const s = JSON.parse(localStorage.getItem(SALA_KEY) || 'null'); return s && s.code && s.id && Date.now() - s.t < SALA_MAX_H * 3600e3 ? s : null; } catch (e) { return null; }
+}
+const hostLost = () => { banner('🔌 O anfitrião saiu da sala', 'var(--bad)'); log('🔌 <b>A conexão com o anfitrião caiu.</b> A partida não pode continuar.'); $('#waitMsg').textContent = 'A conexão com o anfitrião caiu.'; salaClear(); };
+// a conexão caiu com a página aberta: tenta voltar sozinho por até 2 minutos
+async function netReconnect() {
+  if (net.rejoining || !net.code || !net.me) return;
+  net.rejoining = true;
+  banner('🔌 Conexão perdida: reconectando…', 'var(--bad)');
+  if (!net.playing) $('#waitMsg').textContent = '🔌 Conexão perdida: reconectando…';
+  for (let k = 0; k < 40 && net.rejoining; k++) {
+    try { await joinRoomSupa(net.code, net.me.name, net.me.piece, { id: net.id, rejoin: true }); net.rejoining = false; return; }
+    catch (e) { await new Promise(r => setTimeout(r, 3000)); }
+  }
+  if (net.rejoining) { net.rejoining = false; hostLost(); }
+}
+// voltar depois de fechar ou recarregar a página (botão na capa)
+async function rejoinSaved() {
+  const s = salaGet(); if (!s) return;
+  netLeave(); roster = []; net.me = { name: s.name, piece: s.piece };
+  $('#waitCode').textContent = s.code; $('#waitList').innerHTML = ''; $('#waitMsg').textContent = 'Voltando para a sala…';
+  openModal('mWait');
+  try { await joinRoomSupa(s.code, s.name, s.piece, { id: s.id, rejoin: true }); }
+  catch (e) { $('#waitMsg').textContent = '❌ ' + (e.message || 'Não foi possível voltar para a sala.'); salaClear(); netLeave(); $('#btnRejoin').hidden = true; }
+}
+// o anfitrião mandou a partida desde o começo: refaz tudo depressa, por trás de um aviso, até chegar no presente
+let resumeT0 = 0;
+function resumeGame(m) {
+  closeModals(); net.on = true; net.playing = true;
+  $('#rejoinFx').hidden = false; ff = true;
+  resumeT0 = Date.now() - m.el;
+  startGame({ ...m.cfg, decs: m.decs });
+}
+function ffEnd() {
+  if (!ff) return;
+  ff = false; $('#rejoinFx').hidden = true;
+  tweens.length = 0; renderPanel(); updateClock();
+  toast('✅ Você voltou para a partida', 'Tudo o que aconteceu enquanto você estava fora já está no tabuleiro.', '🔌');
+  log('🔌 <b>Você voltou para a partida</b>');
 }
 const genCode = () => Array.from({ length: 5 }, () => 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[Math.floor(Math.random() * 31)]).join('');
 // ---------- Supabase Realtime: as mensagens passam por um servidor na internet, então funciona em qualquer rede ----------
@@ -4417,18 +4482,19 @@ function relayConn(room, peerId) {
     close: () => { if (!c.open) return; room.ch.send({ type: 'broadcast', event: 'm', payload: { to: peerId, from: room.id, bye: true } }); c._drop(); },
     on: (ev, f) => { (h[ev] = h[ev] || []).push(f); },
     _data: m => h.data.forEach(f => f(m)),
-    _drop: () => { if (!c.open) return; c.open = false; room.conns.delete(peerId); h.close.forEach(f => f()); },
+    _drop: () => { if (!c.open) return; c.open = false; if (room.conns.get(peerId) === c) room.conns.delete(peerId); h.close.forEach(f => f()); },
   };
+  const old = room.conns.get(peerId); if (old && old !== c) old.open = false;   // voltou com a mesma identidade: a conexão antiga fica de lado
   room.conns.set(peerId, c); return c;
 }
-async function openRoom(code, host) {
+async function openRoom(code, host, fixedId) {
   await loadSupa();
   supa = supa || window.supabase.createClient(SUPA_URL, SUPA_KEY, { realtime: { params: { eventsPerSecond: 40 } } });
-  const id = (host ? 'h-' : 'g-') + Math.random().toString(36).slice(2, 10);
+  const id = fixedId || (host ? 'h-' : 'g-') + Math.random().toString(36).slice(2, 10);
   const ch = supa.channel(PEER_PREFIX + code, { config: { broadcast: { self: false }, presence: { key: id } } });
   const room = {
-    id, ch, host, conns: new Map(), onConn: null,
-    destroy: () => { room.conns.forEach(c => { c.open = false; }); room.conns.clear(); try { supa.removeChannel(ch); } catch (e) { } },
+    id, ch, host, conns: new Map(), onConn: null, onResub: null, dead: false,
+    destroy: () => { room.dead = true; room.conns.forEach(c => { c.open = false; }); room.conns.clear(); try { supa.removeChannel(ch); } catch (e) { } },
     others: () => Object.values(ch.presenceState()).flat().filter(x => x.id !== id),
   };
   ch.on('broadcast', { event: 'm' }, ({ payload: p }) => {
@@ -4438,13 +4504,21 @@ async function openRoom(code, host) {
     if (!c) { if (!host || !p.hello) return; c = relayConn(room, p.from); if (room.onConn) room.onConn(c); }
     if (p.m !== undefined) c._data(p.m);
   });
-  // quem fecha a página ou perde a internet sai da "presença" da sala
-  ch.on('presence', { event: 'leave' }, ({ leftPresences }) => leftPresences.forEach(x => { const c = room.conns.get(x.id); if (c) c._drop(); }));
+  // quem fecha a página ou perde a internet sai da "presença" da sala (se voltou com a mesma identidade, continua)
+  ch.on('presence', { event: 'leave' }, ({ leftPresences }) => leftPresences.forEach(x => {
+    if ((ch.presenceState()[x.id] || []).length) return;
+    const c = room.conns.get(x.id); if (c) c._drop();
+  }));
+  let subs = 0;
   await new Promise((res, rej) => {
     const t = setTimeout(() => rej(new Error('O servidor de salas não respondeu.')), 12000);
     ch.subscribe(st => {
-      if (st === 'SUBSCRIBED') { clearTimeout(t); res(); }
-      else if (st === 'CHANNEL_ERROR' || st === 'TIMED_OUT') { clearTimeout(t); rej(new Error('Não foi possível abrir a sala online.')); }
+      if (room.dead) return;
+      if (st === 'SUBSCRIBED') {
+        if (subs++ === 0) { clearTimeout(t); res(); }
+        else { ch.track({ id, host }).catch(() => { }); if (room.onResub) room.onResub(); }   // a internet voltou: entra de novo na presença
+      }
+      else if (subs === 0 && (st === 'CHANNEL_ERROR' || st === 'TIMED_OUT')) { clearTimeout(t); rej(new Error('Não foi possível abrir a sala online.')); }
     });
   });
   await ch.track({ id, host });
@@ -4462,19 +4536,24 @@ async function hostRoomSupa() {
   net.peer.onConn = c => {
     c.on('data', m => hostOnData(c, m));
     c.on('close', () => hostDrop(c));
+    net.conns = net.conns.filter(x => x.peer !== c.peer);   // a mesma pessoa voltou: fica só a conexão nova
     net.conns.push(c);
   };
 }
-async function joinRoomSupa(code, name, piece) {
-  const room = await openRoom(code, false);
-  net.peer = room; net.id = room.id; net.host = false; net.code = code;
+// opt.id: entra com a identidade de antes (reconexão) · opt.rejoin: pede a partida desde o começo
+async function joinRoomSupa(code, name, piece, opt = {}) {
+  try { net.peer && net.peer.destroy(); } catch (e) { }
+  const room = await openRoom(code, false, opt.id);
+  net.peer = room; net.id = room.id; net.host = false; net.code = code; net.me = { name, piece };
   let hostP = null;
-  for (let k = 0; k < 25 && !hostP; k++) { hostP = room.others().find(x => x.host); if (!hostP) await sleep(250); }
-  if (!hostP) { netLeave(); throw new Error('Sala não encontrada. Confira o código.'); }
+  for (let k = 0; k < 25 && !hostP; k++) { hostP = room.others().find(x => x.host); if (!hostP) await new Promise(r => setTimeout(r, 250)); }
+  if (!hostP) { room.destroy(); if (net.peer === room) net.peer = null; throw new Error(opt.rejoin ? 'A sala não existe mais (o anfitrião saiu).' : 'Sala não encontrada. Confira o código.'); }
   const c = relayConn(room, hostP.id); net.hostConn = c;
   c.on('data', clientOnData);
-  c.on('close', () => { if (net.peer) { banner('🔌 O anfitrião saiu da sala', 'var(--bad)'); log('🔌 <b>A conexão com o anfitrião caiu.</b> A partida não pode continuar.'); $('#waitMsg').textContent = 'A conexão com o anfitrião caiu.'; } });
-  c.send({ t: 'join', name, piece });
+  c.on('close', () => { if (net.peer === room) netReconnect(); });
+  room.onResub = () => { if (net.peer === room && net.hostConn) net.hostConn.send({ t: 'rejoin', name, piece }); };
+  c.send({ t: opt.rejoin ? 'rejoin' : 'join', name, piece });
+  salaSave();
 }
 async function hostRoom() {
   if (useSupa()) return hostRoomSupa();
@@ -4496,6 +4575,21 @@ async function hostRoom() {
 const broadcast = m => net.conns.forEach(c => { if (c.open) c.send(m); });
 const lobbyMsg = () => ({ t: 'lobby', code: net.code, roster: roster.map(r => ({ name: r.name, piece: r.piece, cpu: r.cpu, owner: r.owner })) });
 function hostOnData(c, m) {
+  if (m.t === 'rejoin') {
+    // 🔌 alguém voltou (a página fechou ou a internet caiu)
+    if (!net.playing) {   // ainda na sala de espera: entra de novo (ou continua, se nem chegou a sair)
+      if (roster.some(r => r.owner === c.peer)) { renderRoom(); return c.send(lobbyMsg()); }
+      return hostOnData(c, { ...m, t: 'join' });
+    }
+    const who = players.find(p => p.owner === c.peer && !p.cpu);
+    if (!who) return c.send({ t: 'full', why: 'Você não está nesta partida.' });
+    if (over) return c.send({ t: 'full', why: 'Esta partida já terminou.' });
+    const back = net.gone.delete(c.peer);
+    // manda a partida desde o começo: a configuração, todas as decisões já tomadas e quanto tempo passou
+    c.send({ t: 'resync', cfg: net.cfg, decs: [...decVals], el: Date.now() - startTime });
+    if (back) { const txt = `🔌 ${esc(who.name)} voltou para a partida`; log(txt); broadcast({ t: 'note', text: txt }); toast(`🔌 ${who.name} voltou`, 'As escolhas voltam a ser dele(a).', '🔌'); }
+    return;
+  }
   if (m.t === 'join') {
     if (net.playing) return c.send({ t: 'full', why: 'A partida desta sala já começou.' });
     if (roster.length >= MAX_PLAYERS) return c.send({ t: 'full', why: 'A sala já está cheia (6 jogadores).' });
@@ -4506,6 +4600,7 @@ function hostOnData(c, m) {
 }
 function hostDrop(c) {
   net.conns = net.conns.filter(x => x !== c);
+  if (net.conns.some(x => x.peer === c.peer && x.open)) return;   // já voltou por uma conexão nova
   if (!net.playing) { roster = roster.filter(r => r.owner !== c.peer); renderRoom(); broadcast(lobbyMsg()); return; }
   net.gone.add(c.peer);
   const who = players.find(p => p.owner === c.peer);
@@ -4535,8 +4630,9 @@ async function joinRoom(code, name, piece) {
 }
 function clientOnData(m) {
   if (m.t === 'lobby') { roster = m.roster; renderWait(); }
-  else if (m.t === 'full') { $('#waitMsg').textContent = m.why; netLeave(); }
+  else if (m.t === 'full') { $('#waitMsg').textContent = m.why; salaClear(); netLeave(); }
   else if (m.t === 'start') { closeModals(); net.on = true; net.playing = true; startGame(m); }
+  else if (m.t === 'resync') resumeGame(m);
   else if (m.t === 'in') applyDecision(m.seq, m.v);
   else if (m.t === 'note') log(m.text);
   else if (m.t === 'end') endGameNow(m.by);
@@ -6436,7 +6532,7 @@ function endTurn(extra) {
   // 🎁 sem internet, a vez de uma pessoa começa no botão de rolar: a caixinha abre antes, assim que a vez chega
   const q = players[turn];
   if (q.box && !q.cpu && !net.on) { const id = gid; busy = true; q.box = false; setTimeout(async () => { if (id !== gid) return; await mysteryBox(q); if (id !== gid || over) return; busy = false; if (q.out) return endTurn(false); renderPanel(); }, 600); return; }
-  if (players[turn].cpu || net.on) { const id = gid; setTimeout(() => { if (id === gid) takeTurn(); }, players[turn].cpu ? 900 : 300); }
+  if (players[turn].cpu || net.on) { const id = gid; setTimeout(() => { if (id === gid) takeTurn(); }, ff ? 0 : players[turn].cpu ? 900 : 300); }
 }
 // ---------- palco 3D pequeno num <canvas>: um personagem com o próprio renderizador ----------
 // Usado na tela de quem começa e no ranking. Devolve uma função que para e libera o renderizador.
@@ -6548,6 +6644,7 @@ async function winStage(ranked, winner) {
     return (dt, t) => { ticks.forEach(f => f(dt, t)); place(); };
   });
 }function finish(p, why) {
+  salaClear();   // a partida acabou: nada para reconectar
   $('#openFx').classList.remove('on');
   over = true; busy = false; renderPanel(); sfx.win(); updateClock();
   playerEmote(p, 'win');   // quem venceu faz a dança da vitória
@@ -6878,6 +6975,8 @@ const closeModals = () => document.querySelectorAll('.mb-modal').forEach(m => m.
 document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', closeModals));
 document.querySelectorAll('.mb-modal').forEach(m => m.addEventListener('click', e => { if (e.target === m && m.id !== 'mWait' && m.id !== 'mRoom' && m.id !== 'mShop') closeModals(); }));
 $('#btnPlay').onclick = () => { sfx.card(); show('panel'); setTimeout(() => $('#nameIn').focus(), 60); };
+// 🔌 a página fechou no meio de uma partida online: o botão da capa leva de volta para a mesma sala
+(() => { const s = salaGet(); if (!s) return; const b = $('#btnRejoin'); b.querySelector('b').textContent = s.code; b.hidden = false; b.onclick = () => { sfx.card(); rejoinSaved(); }; })();
 // Como jogar: cada aba mostra uma imagem; o botão "Entendi" muda um pouco de lugar em cada uma (x1, y1, x2, y2 em 1600 × 900)
 const HOW = [['visao-geral', 'visão geral', 1030, 795, 1475, 848], ['seu-turno', 'seu turno', 1060, 800, 1478, 848], ['imoveis', 'imóveis e estrelas', 1030, 800, 1475, 852],
   ['cartas', 'cartas e casas', 1095, 770, 1487, 822], ['pegadinhas', 'pegadinhas', 1045, 795, 1475, 850], ['hipotecas', 'hipotecas', 1030, 795, 1475, 850], ['fim', 'fim da partida', 1030, 795, 1475, 848]];
@@ -7131,7 +7230,7 @@ async function joinCode(code) {
   try { await joinRoom(code, myName(), myPiece); }
   catch (e) { $('#waitMsg').textContent = '❌ ' + (e.message || 'Não foi possível entrar na sala.'); netLeave(); }
 };
-$('#waitLeave').onclick = () => { netLeave(); closeModals(); };
+$('#waitLeave').onclick = () => { salaClear(); netLeave(); closeModals(); };
 $('#roomStart').onclick = () => { closeModals(); launch(); };
 $('#cfgCam').onchange = e => setFollow(e.target.value === '1');
 // botões do jogo: som, configurações, tela cheia, zoom e centralizar
@@ -7174,7 +7273,7 @@ setTimeout(() => { try { makeThumbs(); } catch (e) { console.warn(e); } }, 1200)
 function launch() {
   const cfg = { t: 'start', roster: roster.map(r => ({ ...r })), seed: Math.floor(Math.random() * 2 ** 31), duration: +$('#duration').value };
   net.on = !!(net.host && net.peer && roster.some(isRemote));
-  if (net.on) { net.playing = true; broadcast(cfg); }
+  if (net.on) { net.playing = true; net.cfg = cfg; broadcast(cfg); }
   startGame(cfg);
 }
 function startGame(cfg) {
@@ -7183,6 +7282,7 @@ function startGame(cfg) {
   $('#log').innerHTML = ''; $('#diceTxt').textContent = ''; $('#prompt').innerHTML = '';
   roster = cfg.roster; propPopK = -1;
   makeThumbs(); CARDS.forEach(c => c.img && cardImg(c.img)); seedRng(cfg.seed); thiefAt = 3; pensionAt = 2; trickCool = {}; decSeq = 0; decVals.clear(); decWait.clear(); net.pending = null;
+  if (cfg.decs) cfg.decs.forEach(([s, v]) => decVals.set(s, v));   // voltando para a partida: as decisões que já aconteceram
   players.forEach(p => scene.remove(p.ch));
   props = {}; SPACES.forEach((s, i) => { if (s.t === 'prop') props[i] = { owner: null, stars: 0, mort: 0 }; });
   players = roster.map((s, i) => {
@@ -7202,12 +7302,12 @@ function startGame(cfg) {
   const id = gid;
   opening().then(k => {
     if (id !== gid) return;
-    turn = firstTurn = k; busy = false; startTime = Date.now();
+    turn = firstTurn = k; busy = false; startTime = resumeT0 || Date.now(); resumeT0 = 0;
     renderPanel(); updateClock();
     log(`🌎 Partida de ${durationMin} minutos iniciada${net.on ? ` na sala online <b>${net.code}</b>` : ''}: hora de mudar o Brasil!`);
     log(`🏆 ${esc(players[k].name)} ganhou o sorteio e começa`);
     banner(`🎲 ${players[k].name} começa!`, '#1b8a3a');
-    if (players[k].cpu || net.on) setTimeout(() => { if (id === gid) takeTurn(); }, players[k].cpu ? 900 : 300);
+    if (players[k].cpu || net.on) setTimeout(() => { if (id === gid) takeTurn(); }, ff ? 0 : players[k].cpu ? 900 : 300);
   }).catch(() => { });
 }
 
